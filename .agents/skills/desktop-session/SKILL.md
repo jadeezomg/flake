@@ -112,7 +112,8 @@ Before a commit, follow these rules:
 
 ## Hazards from module comments
 
-- `noctalia/default.nix`: do not feed `settings.toml` into `programs.noctalia.settings` (see `theme-structure`). Do not import the Noctalia `homeModules.default`, because Home Manager declares `programs.noctalia` already.
+- `noctalia/default.nix`: do not feed `settings.toml` into `programs.noctalia.settings` (see `theme-structure`). The module imports Noctalia's own `homeModules.default`, which declares `extraPackages` and disables Home Manager's `programs.noctalia`. Do not import the module a second time or re-add HM's module; the two declare the same option. `gnome/home.nix` starts the shell from `config.home.profileDirectory/bin/noctalia`, which is that wrapper, because a systemd unit started from the system package would not get the plugin binaries.
+- `noctalia/extra-packages.nix` holds plugin runtime dependencies only. They reach Noctalia through `programs.noctalia.extraPackages`, not `home.packages`. A tool needed in an interactive shell belongs in a shell profile instead.
 - `noctalia/default.nix`: an app that saves with write-temp-then-rename replaces a live link with a plain file. `symlink-check` then reports a regular file.
 - `gnome/home.nix`: do not add `Environment=PATH=...` to the `noctalia` unit. systemd does not expand `$PATH` there, and the session buttons stop working.
 - `gnome/default.nix`: GDM 49 and later reads the greeter configuration only from `/var/lib/gdm/<seat>/config`.

@@ -1,8 +1,8 @@
 {
+  config,
   lib,
   osConfig,
   pkgs,
-  inputs,
   ...
 }:
 let
@@ -11,9 +11,6 @@ let
   useSessionUnits =
     (osConfig.dotfiles.profiles.desktop.loginManager or "dms-greeter") != "dms-greeter";
   dmsPackage = osConfig.programs.dank-material-shell.package or pkgs.dms-shell;
-  noctaliaPackage =
-    osConfig.programs.noctalia.package
-      or inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   config = lib.mkIf useSessionUnits (
@@ -43,15 +40,13 @@ in
             PartOf = [ "graphical-session.target" ];
           };
           Service = {
-            # Deliberately no `Environment=PATH=…` here. systemd does not expand
-            # variables in Environment=, so a `…:$PATH` entry appends the literal
-            # string and destroys the inherited PATH — which left noctalia unable
-            # to find systemctl/loginctl, so its session buttons logged
-            # "no supported command found" and did nothing. Units inherit the
-            # full session PATH from the user manager (niri.service and the
-            # autostart units all show /run/current-system/sw/bin), and the
-            # plugin binaries come from home.packages in ../noctalia/default.nix.
-            ExecStart = "${lib.getExe noctaliaPackage}";
+            # HM's wrapper, not the system package: `extraPackages` in
+            # ../noctalia/default.nix wraps it with the plugin binaries on
+            # PATH. No `Environment=PATH=…` here — systemd does not expand
+            # variables in Environment=, so a `…:$PATH` entry appends the
+            # literal string and destroys the inherited PATH (the session
+            # buttons then report "no supported command found").
+            ExecStart = "${config.home.profileDirectory}/bin/noctalia";
             Restart = "on-failure";
           };
           Install = {

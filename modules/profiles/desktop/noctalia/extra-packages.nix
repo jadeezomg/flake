@@ -1,17 +1,18 @@
-# Binaries Noctalia shells out to (plugins + screenshot pipe_to_command).
+# Binaries Noctalia shells out to for its plugins. `programs.noctalia.extraPackages`
+# wraps Noctalia with these on its PATH only (default.nix); they do not land in
+# the user profile. Missing tools only break the feature that needs them.
 { pkgs }:
 with pkgs;
 [
-  satty # shell.screenshot pipe_to_command in config.toml
+  satty # screen-toolkit annotation window
 
-  # alexander/screen-toolkit plugin. Missing tools only break the feature that
-  # needs them. `stat`, `pkill`, and `xdg-open` come from the system profile.
-  curl # share uploads, Google Lens
+  # alexander/screen-toolkit plugin. `jq` and `curl` come from the minimal
+  # profile (`lib/packages/minimal.nix`), and `stat`, `pkill`, and `xdg-open`
+  # from the system profile.
   ffmpeg # recording thumbnail, MP4 finalize, GIF conversion (ships ffprobe)
   gpu-screen-recorder # fullscreen recording backend (NVENC)
   hyprpicker # color picker
   imagemagick # `magick`: crops, palette, OCR preprocessing
-  jq # share/Lens JSON parsing
   pulseaudio # `pactl`: default audio source for wl-screenrec/wf-recorder
   qrencode # QR image for shared links
   slurp # region recording geometry, annotate-window click waiter

@@ -15,13 +15,19 @@ let
   settingsDir = "${config.dotfiles.flakeRoot}/modules/profiles/desktop/noctalia/config";
 in
 {
-  # `programs.noctalia` comes from Home Manager itself. Noctalia's own
-  # `homeModules.default` declares the same option, so importing it here made
-  # evaluation fail with "already declared". The two modules are the same code
-  # (HM upstreamed it); only `validateConfig` was renamed to `checkConfig`.
+  # Noctalia's own HM module, not the older copy in Home Manager. It disables
+  # HM's `programs/noctalia`, so the option is declared once, and adds
+  # `extraPackages`: those binaries go on Noctalia's PATH only, through a
+  # wrapper around the package, instead of the user profile. `gnome/home.nix`
+  # starts the shell with that wrapper. The modules diverged: HM has no
+  # `extraPackages`, and Noctalia's keeps the `validateConfig` →
+  # `checkConfig` rename.
+  imports = [ inputs.noctalia.homeModules.default ];
+
   programs.noctalia = {
     enable = true;
     package = noctaliaPkg;
+    extraPackages = extraPackages;
     systemd.enable = false;
     checkConfig = true;
     # Only Stylix writes `settings` (theme, font, wallpaper), so the generated
@@ -44,6 +50,4 @@ in
   # write-temp-then-rename would replace it with a plain file and drift again.
   home.file.".local/state/noctalia/settings.toml" =
     mkLiveSymlink "${settingsDir}/${hostSettingsFile}";
-
-  home.packages = extraPackages;
 }
