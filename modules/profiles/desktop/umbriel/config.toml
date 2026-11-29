@@ -38,8 +38,10 @@ sensitivity = 0.0
 accel_profile = "flat"
 
 # niri focus-follows-mouse max-scroll-amount="0%": focus on hover, never scroll.
+# Umbriel takes a mode string; "sloppy" is the niri behavior ("always" would
+# also refocus on every pointer motion and after scene changes).
 [input.focus]
-follows_mouse = true
+follows_mouse = "sloppy"
 follows_mouse_max_scroll = 0.0
 
 # niri layout {}. No default extent: windows pick their first width, like
