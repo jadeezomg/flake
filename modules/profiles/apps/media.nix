@@ -1,7 +1,4 @@
-{ dotfilesLib, lib, ... }@args:
-let
-  inherit (dotfilesLib.expiry { inherit lib; } "modules/profiles/apps/media.nix") todo;
-in
+{ dotfilesLib, ... }@args:
 dotfilesLib.mkProfile {
   path = [ "apps" ];
   # HM half: pear-desktop desktop entry and custom YouTube Music CSS.
@@ -32,8 +29,8 @@ dotfilesLib.mkProfile {
       readest # Modern, feature-rich ebook reader
     ];
 
-  # The bundled CEF browser plugin is about 2 GiB. Dropping it via
-  # `obs-studio.override { browserSupport = false; }` is not in the binary
-  # cache, so it forces a local OBS build. The guard warns until you decide.
-  extra.programs.obs-studio.enable = todo "OBS ships the 2 GiB CEF plugin; decide: keep, drop OBS, or install it as a flatpak" true;
+  # Keep the bundled CEF browser plugin: the default build (2.3 GiB closure)
+  # is in the binary cache, while `browserSupport = false` is not and would
+  # force a local OBS build.
+  extra.programs.obs-studio.enable = true;
 } args

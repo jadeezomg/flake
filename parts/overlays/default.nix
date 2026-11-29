@@ -45,10 +45,6 @@ in
     inherit lib system;
     expiry = expiryFor "whisparr-code-search";
   })
-  (import ./netwatch-landlock-fastopen-test.nix {
-    inherit lib system;
-    expiry = expiryFor "netwatch-landlock-fastopen-test";
-  })
   (import ./nix-update-flake-store-path.nix {
     inherit lib;
     expiry = expiryFor "nix-update-flake-store-path";

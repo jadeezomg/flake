@@ -5,7 +5,7 @@
     # --- nixpkgs channels ---
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-small.url = "github:NixOS/nixpkgs/nixos-unstable-small";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
     # Pin skhd from a fixed nixpkgs rev: macOS keys skhd's Accessibility grant to
     # its exact store path, so nixpkgs bumps silently break the Vicinae
     # Option+Space hotkey until re-granted. Freezing the rev means the path (and

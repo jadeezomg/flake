@@ -111,7 +111,7 @@ The Bash scripts in `scripts/shell/` back the Justfile, including the host-ops h
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `nixpkgs`                       | nixos-unstable                                                                                                                                         |
 | `nixpkgs-small`                 | nixos-unstable-small (exposed through `lib/pkgs.nix` → `getPkgsSmall`)                                                                                 |
-| `nixpkgs-stable`                | nixos-26.05 → `pkgs-stable` in modules                                                                                                                 |
+| `nixpkgs-stable`                | nixos-26.11 → `pkgs-stable` in modules                                                                                                                 |
 | `nixpkgs-skhd`                  | pinned nixpkgs for skhd, so that the macOS Accessibility grant stays valid. A standing pin, not a workaround (`parts/overlays/skhd-pinned-darwin.nix`) |
 | `systems`                       | this repo's `lib/systems.nix` (drops `x86_64-darwin` from the systems list)                                                                            |
 | `home-manager`, `nix-darwin`    | user / macOS system configuration                                                                                                                      |

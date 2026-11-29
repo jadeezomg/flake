@@ -10,7 +10,7 @@ let
   # dms-greeter brings its own DMS units; every other login manager needs these.
   useSessionUnits =
     (osConfig.dotfiles.profiles.desktop.loginManager or "dms-greeter") != "dms-greeter";
-  dmsPackage = osConfig.programs.dank-material-shell.package or pkgs.dms-shell;
+  dmsPackage = osConfig.programs.dank-material-shell.package or pkgs.dux-shell;
 in
 {
   config = lib.mkIf useSessionUnits (
