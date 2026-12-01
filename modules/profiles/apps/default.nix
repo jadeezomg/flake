@@ -18,6 +18,7 @@ in
     ./editors
     ./files
     ./notes
+    ./shrimply.nix
     ./terminals
   ]
   ++ lib.optionals (!isDarwin) [ ./media.nix ];

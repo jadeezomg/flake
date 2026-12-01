@@ -59,6 +59,7 @@ in
       "linearmouse" # mouse options
       "handy" # Offline speech-to-text desktop app
       "nkzw-tech/tap/codiff" # Visual diff tool for Git changes (own tap)
+      "soirihiroka/tap/shrimply" # Video editor (own tap)
       "vorssaint" # Menu bar toolkit: middle click, Hyper key, screenshots + OCR (brew-casks/vorssaint.nix)
 
       # --- Fonts (not in nixpkgs) ---

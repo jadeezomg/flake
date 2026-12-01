@@ -68,6 +68,12 @@
       darwin = false;
     }
     {
+      # Shrimply video editor (apps/shrimply.nix).
+      url = "https://shrimply.cachix.org";
+      key = "shrimply.cachix.org-1:cAgdyBbGPgJZMWUP4PAQPVENeCYtGT7OPPkocvo+uuA=";
+      darwin = false;
+    }
+    {
       # CachyOS kernel (nix-cachyos-kernel). The URL and key changed on
       # 2026-10-24 after the old server was compromised. Do not trust the old
       # key again. See xddxdd/nix-cachyos-kernel#110.

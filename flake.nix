@@ -119,6 +119,10 @@
       url = "github:nkzw-tech/homebrew-tap";
       flake = false;
     };
+    homebrew-shrimply-tap = {
+      url = "github:soirihiroka/homebrew-tap";
+      flake = false;
+    };
 
     # --- hardware ---
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
@@ -127,6 +131,13 @@
     # --- AI / agents ---
     llm-agents.url = "github:numtide/llm-agents.nix";
     hermes-agent.url = "github:NousResearch/hermes-agent";
+    # Shrimply video editor. Its flake needs git submodules (bundled ffmpeg),
+    # and pins its own nixpkgs for that recipe, so do not make nixpkgs follow
+    # ours. The github: fetcher cannot do submodules; use git+https.
+    shrimply = {
+      url = "git+https://github.com/soirihiroka/shrimply?submodules=1";
+      flake = true;
+    };
     # Rex server (superlogical, in beta) for mini (mini-nix/services/rex.nix).
     # The preview channel: tagged previews, since there is no stable release yet.
     rex = {

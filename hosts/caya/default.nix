@@ -54,7 +54,10 @@ in
     # nix-homebrew runs `brew trust` during the Homebrew setup phase, before the
     # bundle step, which makes a fresh install deterministic instead of needing a
     # second switch.
-    trust.taps = [ "nkzw-tech/tap" ]; # codiff
+    trust.taps = [
+      "nkzw-tech/tap" # codiff
+      "soirihiroka/tap" # shrimply
+    ];
 
     # One trust store for every brew invocation. This is baked into the brew
     # wrapper, so it covers activation — which drops XDG_CONFIG_HOME, since
@@ -69,6 +72,7 @@ in
       "homebrew/homebrew-cask" = inputs.homebrew-cask;
       "homebrew/homebrew-bundle" = inputs.homebrew-bundle;
       "nkzw-tech/homebrew-tap" = inputs.homebrew-nkzw-tap;
+      "soirihiroka/tap" = inputs.homebrew-shrimply-tap;
     };
     mutableTaps = true;
     autoMigrate = true;

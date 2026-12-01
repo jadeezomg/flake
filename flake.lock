@@ -923,6 +923,22 @@
         "type": "github"
       }
     },
+    "homebrew-shrimply-tap": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796091010,
+        "narHash": "sha256-Wzt4ePcAI37torh5i3SjDi6z8oYk5ObMCgAvnWNLyps=",
+        "owner": "soirihiroka",
+        "repo": "homebrew-tap",
+        "rev": "fcfd35d938f949440c4c62194b245cb84ede74a2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "soirihiroka",
+        "repo": "homebrew-tap",
+        "type": "github"
+      }
+    },
     "lanzaboote": {
       "inputs": {
         "crane": "crane",
@@ -1331,6 +1347,18 @@
     },
     "nixpkgs_10": {
       "locked": {
+        "lastModified": 1788752844,
+        "narHash": "sha256-VaWGJ6+cIYN2erfSecbRV+4ljI185Ty2wUrXyvQbgOw=",
+        "type": "tarball",
+        "url": "https://github.com/NixOS/nixpkgs/archive/dc5d91f840324650bac8c379428c7037a416959a.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://github.com/NixOS/nixpkgs/archive/dc5d91f840324650bac8c379428c7037a416959a.tar.gz"
+      }
+    },
+    "nixpkgs_11": {
+      "locked": {
         "lastModified": 1794042290,
         "narHash": "sha256-ziZn2PvCJE5JEEpqTdxXwJpPB+L3YqoCpTAMCzyaP3U=",
         "owner": "NixOS",
@@ -1345,7 +1373,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_11": {
+    "nixpkgs_12": {
       "locked": {
         "lastModified": 1779560665,
         "narHash": "sha256-tpyBcxPpcQb8ukyNF7DoCwfSY3VPsxHoYwj00Cayv5o=",
@@ -1658,6 +1686,23 @@
         "url": "https://pkgs.superlogical.com/rex/nix/preview.tar.gz"
       }
     },
+    "rhubarb": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1743666205,
+        "narHash": "sha256-w6TgklwHtwzSHsyz4akT6Nqr/mD8IOGppTMXpikMIHo=",
+        "owner": "DanielSWolf",
+        "repo": "rhubarb-lip-sync",
+        "rev": "9b9573cd21b253c9ba58739bbd1aa0b50b991bff",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DanielSWolf",
+        "repo": "rhubarb-lip-sync",
+        "rev": "9b9573cd21b253c9ba58739bbd1aa0b50b991bff",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "corecycler": "corecycler",
@@ -1674,6 +1719,7 @@
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
         "homebrew-nkzw-tap": "homebrew-nkzw-tap",
+        "homebrew-shrimply-tap": "homebrew-shrimply-tap",
         "lanzaboote": "lanzaboote",
         "lightforge": "lightforge",
         "llm-agents": "llm-agents",
@@ -1691,6 +1737,7 @@
         "noctalia": "noctalia",
         "quickshell": "quickshell",
         "rex": "rex",
+        "shrimply": "shrimply",
         "sops-nix": "sops-nix",
         "stylix": "stylix",
         "systems": "systems_2",
@@ -1718,6 +1765,50 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "type": "github"
+      }
+    },
+    "rust-overlay_2": {
+      "inputs": {
+        "nixpkgs": [
+          "shrimply",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795689650,
+        "narHash": "sha256-gvke5rg5P9S2TAXdOASCqEPc/OdvPKaHIGoMlbYLJ/E=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "8771c4aba509d6efb8bf376fd8cb657cce52b013",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "8771c4aba509d6efb8bf376fd8cb657cce52b013",
+        "type": "github"
+      }
+    },
+    "shrimply": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_10",
+        "rhubarb": "rhubarb",
+        "rust-overlay": "rust-overlay_2"
+      },
+      "locked": {
+        "lastModified": 1796089610,
+        "narHash": "sha256-M1ElXyOUmknpNlrov++KFSBDunihKXO+Tgqq5H3ux8E=",
+        "ref": "refs/heads/main",
+        "rev": "f24df99081f08d022b926d7c0ebe8e51cd9b766d",
+        "revCount": 1078,
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/soirihiroka/shrimply"
+      },
+      "original": {
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/soirihiroka/shrimply"
       }
     },
     "sops-nix": {
@@ -2014,7 +2105,7 @@
     },
     "vicinae": {
       "inputs": {
-        "nixpkgs": "nixpkgs_10",
+        "nixpkgs": "nixpkgs_11",
         "numen": "numen",
         "soulver-cpp": "soulver-cpp",
         "systems": "systems_3"
@@ -2036,7 +2127,7 @@
     "vicinae-extensions": {
       "inputs": {
         "flake-compat": "flake-compat_6",
-        "nixpkgs": "nixpkgs_11",
+        "nixpkgs": "nixpkgs_12",
         "systems": "systems_4",
         "vicinae": "vicinae_2"
       },
