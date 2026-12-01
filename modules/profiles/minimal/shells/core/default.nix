@@ -4,6 +4,5 @@
     ./zsh.nix
     ./bash.nix
     ./nushell.nix
-    ./tmux.nix
   ];
 }
