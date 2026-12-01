@@ -112,8 +112,8 @@ It is not stored there yet. You set the password in MEBx (§8, step 1).
 ## 5. Deploy & ops
 
 ```bash
-mini ship "msg"    # commit+push mini-nix, re-pin the input, deploy
-mini bump          # re-pin flake.lock to mini-nix main, push
+mini ship "msg"    # commit+push mini-nix, re-pin the pin, deploy
+mini bump          # re-pin .tack/pins.lock.json to mini-nix main, push
 mini deploy        # git pull --ff-only on mini + nh switch (switch-fast)
 mini deploy-dry    # build only, no activation
 mini deploy-boot   # stage for next reboot (kernel/bootloader)
@@ -123,10 +123,10 @@ mini llm <cmd>     # LLM service ops (nested module)
 ```
 
 - **`deploy` pulls `origin/main`** — commit _and push_ first, or you deploy the old tree.
-- **`mini-nix` is pinned to a commit in `flake.lock`.** A plain `deploy` never
+- **`mini-nix` is pinned to a commit in `.tack/pins.lock.json`.** A plain `deploy` never
   picks up new mini-nix commits: push mini-nix, then `mini bump` (or let
   `mini ship "msg"` do commit + push + bump + deploy). The deploy recipes
-  print a note when `flake.lock` is behind mini-nix `main`.
+  print a note when the pin is behind mini-nix `main`.
 - **The `mini-nix` input is private.** The build on mini fetches it over SSH
   with `jadee`'s own key, which has read access; no separate deploy key is
   configured. Without access the eval fails at input fetch, before any module

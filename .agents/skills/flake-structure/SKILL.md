@@ -12,7 +12,8 @@ This skill maps the tree outside `modules/profiles/**`. For profile and app layo
 
 ## Top-level map
 
-- `flake.nix`: inputs and the flake-parts `imports` list. `systems` is a `flake = false` path input that points at `lib/systems.nix`.
+- `flake.nix`: `determinate`, the one input tack cannot express yet, the tack resolver call, and the flake-parts `imports` list. All other inputs are pins in `.tack/pins.toml`.
+- `.tack/`: tack pins. `pins.toml` is edited by hand, `pins.lock.json` by `tack update`, `default.nix` is the resolver `flake.nix` imports. See § Inputs.
 - `hosts/`: host registry and per-machine config.
 - `parts/`: flake-parts modules.
 - `modules/`: NixOS, Darwin, and Home Manager modules (see `module-structure`).
@@ -27,10 +28,20 @@ This skill maps the tree outside `modules/profiles/**`. For profile and app layo
 
 ## Inputs
 
+Nearly every input is a tack pin in `.tack/pins.toml`. `tack update` locks them in `.tack/pins.lock.json`, and `flake.nix` resolves them with `import ./.tack`. `git add .tack` before any eval: flakes only see tracked files. Only one input stays in `flake.nix` because tack cannot express it yet:
+
+- `determinate`: a FlakeHub `*` URL; tack has no flakehub scheme.
+
+Input facts:
+
+- `mini-nix` is a private pin with mini's service modules and its `mini/**` secrets. Its layout is in `~/git/mini-nix/README.md`. `hosts/mini/default.nix` imports `inputs.mini-nix.nixosModules.default`. A new mini service goes into mini-nix, not into `hosts/mini/`. `.tack/pins.lock.json` pins its commit, so a push to mini-nix changes nothing here until `mini bump` re-pins it.
+
+Other input facts:
+
 - `nixpkgs` is the main channel. `nixpkgs-small` and `nixpkgs-stable` back `getPkgsSmall` and `getPkgsStable` in `lib/pkgs.nix`.
-- `nixpkgs-skhd` is a standing pin with no expiry guard. `parts/overlays/skhd-pinned-darwin.nix` consumes it.
-- `mini-nix` is a private flake with mini's service modules and its `mini/**` secrets. Its layout is in `~/git/mini-nix/README.md`. `hosts/mini/default.nix` imports `inputs.mini-nix.nixosModules.default`. A new mini service goes into mini-nix, not into `hosts/mini/`.
-- `flake.lock` pins the mini-nix commit. A push to mini-nix changes nothing here until `mini bump` updates the lock.
+- `nixpkgs-skhd` is a standing `?rev=` pin with no expiry guard. `parts/overlays/skhd-pinned-darwin.nix` consumes it. `tack update` never moves an exact rev.
+- `systems` is a `path:./lib/systems.nix` tack pin, so `import inputs.systems` yields the list. `stylix` follows it (`follows = { systems = "systems" }`). Keep them together.
+- Add inputs to `pins.toml` and run `tack update`. A new real flake input is the exception: add it and extend the re-check warning in `modules/shared/tack-guard.nix`.
 
 ## Hosts
 

@@ -33,6 +33,12 @@ in
   # this off; kept explicit so the intent survives if that module moves.
   nix.enable = false;
   system.primaryUser = user;
+
+  # nix-darwin wants an integer (1..7), unlike NixOS's "26.05" string. 7 is the
+  # current max, which is also what an unset option defaulted to. This is a
+  # separate fact from host.stateVersion, which stays the Home Manager string.
+  system.stateVersion = 7;
+
   users.users.${user} = {
     name = user;
     home = homeDir;

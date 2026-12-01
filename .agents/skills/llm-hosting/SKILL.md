@@ -51,8 +51,8 @@ Author changes locally. Never edit over SSH on mini.
 
 1. `git add -A` (flakes only see tracked files).
 2. `flake fmt` after `.nix` edits.
-3. Eval-check the unit: `nix eval --raw .#nixosConfigurations.mini.config.systemd.services.llama-cpp.serviceConfig.ExecStart`. The eval reads the mini-nix commit in `flake.lock`. To check mini-nix edits that are not pinned yet, add `--override-input mini-nix ~/git/mini-nix`.
-4. Commit and push. `deploy` pulls `origin/main` on mini. If you changed mini-nix, push it and run `mini bump` to pin the new commit in `flake.lock`. `mini ship "msg"` does the commit, push, bump, and deploy in one step.
+3. Eval-check the unit: `nix eval --raw .#nixosConfigurations.mini.config.systemd.services.llama-cpp.serviceConfig.ExecStart`. The eval reads the mini-nix rev in `.tack/pins.lock.json`. To check mini-nix edits that are not pinned yet, push mini-nix and run `tack update mini-nix` (or `mini bump`); there is no `--override-input` for a tack pin.
+4. Commit and push. `deploy` pulls `origin/main` on mini. If you changed mini-nix, push it and run `mini bump` to pin the new rev in `.tack/pins.lock.json`. `mini ship "msg"` does the commit, push, bump, and deploy in one step.
 5. `mini deploy` (pull, then `switch-fast`). Siblings: `mini deploy-dry` (build only), `mini deploy-boot` (stage for reboot).
 
 The first boot downloads about 10 GB into `/var/lib/llama-cpp/huggingface`.

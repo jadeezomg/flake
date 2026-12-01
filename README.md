@@ -17,7 +17,7 @@ Per-host metadata lives in `hosts/<name>/host.nix`. The registry is `hosts/hosts
 
 The flake reads the active host from `.flake-host`, which is not committed. To set it, run `just init` (it prompts) or `just _init <host>` (no prompt).
 
-`mini` is the headless server (Minisforum MS-01). It runs local LLM chat and embeddings (llama.cpp, `mini llm`), Beszel monitoring, and Atuin shell-history sync. It also runs the Nixflix media stack (Jellyfin, VPN-confined downloaders, payloads on Unraid) and an Immich photo library with off-host backups. Its service modules, `mini/**` secrets, service notes and service ADRs live in the private mini-nix repo. That repo is the `mini-nix` flake input, which `hosts/mini/default.nix` imports. The machine notes are in [`docs/hosts/mini.md`](docs/hosts/mini.md). To deploy, run `mini deploy`. Its recipes are in mini-nix.
+`mini` is the headless server (Minisforum MS-01). It runs local LLM chat and embeddings (llama.cpp, `mini llm`), Beszel monitoring, and Atuin shell-history sync. It also runs the Nixflix media stack (Jellyfin, VPN-confined downloaders, payloads on Unraid) and an Immich photo library with off-host backups. Its service modules, `mini/**` secrets, service notes and service ADRs live in the private mini-nix repo. That repo is the `mini-nix` pin, which `hosts/mini/default.nix` imports. The machine notes are in [`docs/hosts/mini.md`](docs/hosts/mini.md). To deploy, run `mini deploy`. Its recipes are in mini-nix.
 
 ## Conventions
 
@@ -61,7 +61,7 @@ just health          # git status, disk, nh os info
 | `backups`     | `backups`, `backups-clean`, `backups-clean-dry`                                                                                                                                                                                                                   |
 | `check`       | `update-packages`, `nix-update-pkg`, `symlink-check`, `symlink-check-dms`                                                                                                                                                                                         |
 | `config`      | `init`, `_init`, `secret-set`, `setup-age-editor`, `setup-age-darwin`, sops host-key lifecycle (`bootstrap-sops-host-key`, `bootstrap-sops-host-key-from-editor`, `rotate-sops-host-key`, `verify-sops-host-key`), `sync-1password`, `sync-media-secrets-to-pass` |
-| `system`      | `health`, `rollback`, `update`, `flatten-dir`, `flatten-dir-dry`, `wow-ui`                                                                                                                                                                                        |
+| `system`      | `health`, `rollback`, `update`, `flatten-dir`, `flatten-dir-dry`, `wow-ui`, `wow-addons`                                                                                                                                                                          |
 | `repo`        | `git` (quiet fmt + status/log + commit + push)                                                                                                                                                                                                                    |
 | `zen`         | `zen-sync`, `zen-check`                                                                                                                                                                                                                                           |
 | `vorssaint`   | `vorssaint-sync`, `vorssaint-check`                                                                                                                                                                                                                               |
@@ -77,10 +77,11 @@ just health          # git status, disk, nh os info
 
 ```text
 flake/
-├── flake.nix                 # inputs, per-system packages, formatter = nixfmt-tree
+├── flake.nix                 # tack wiring + determinate (the one real input)
 ├── Justfile                  # root recipes + module imports
 ├── just/                     # Justfile modules: unraid.just
 ├── .flake-host               # active host (local only)
+├── .tack/                    # pins.toml + pins.lock.json (tack update)
 ├── lib/                      # getPkgs / getPkgsStable / getPkgsSmall / getPkgsWithConfig
 ├── parts/
 │   ├── hosts.nix             # nixosConfigurations + darwinConfigurations
@@ -107,13 +108,15 @@ The Bash scripts in `scripts/shell/` back the Justfile, including the host-ops h
 
 ## Flake inputs (high level)
 
+Nearly every input is a pin in `.tack/pins.toml`; `tack update` locks them in `.tack/pins.lock.json` and `flake.nix` resolves them with `import ./.tack`. Only `determinate` (FlakeHub `*`) stays a real flake input. `modules/shared/tack-guard.nix` warns in a few months to re-check whether tack can now express it.
+
 | Input                           | Role                                                                                                                                                   |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `nixpkgs`                       | nixos-unstable                                                                                                                                         |
 | `nixpkgs-small`                 | nixos-unstable-small (exposed through `lib/pkgs.nix` → `getPkgsSmall`)                                                                                 |
 | `nixpkgs-stable`                | nixos-26.11 → `pkgs-stable` in modules                                                                                                                 |
 | `nixpkgs-skhd`                  | pinned nixpkgs for skhd, so that the macOS Accessibility grant stays valid. A standing pin, not a workaround (`parts/overlays/skhd-pinned-darwin.nix`) |
-| `systems`                       | this repo's `lib/systems.nix` (drops `x86_64-darwin` from the systems list)                                                                            |
+| `systems`                       | tack `path:` pin to this repo's `lib/systems.nix` (drops `x86_64-darwin` from the systems list)                                                        |
 | `home-manager`, `nix-darwin`    | user / macOS system configuration                                                                                                                      |
 | `flake-parts`                   | module structure                                                                                                                                       |
 | `determinate`                   | Determinate Nix                                                                                                                                        |

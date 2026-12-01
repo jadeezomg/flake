@@ -1,4 +1,8 @@
-{ ... }: {
+{ host, ... }: {
+  # Host-specific NixOS state version. The same host fact also feeds
+  # home.stateVersion in parts/hosts.nix. Do not change it on an installed host.
+  system.stateVersion = host.stateVersion;
+
   imports = [
     ./boot.nix
     ./gc.nix
