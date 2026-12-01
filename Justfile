@@ -578,6 +578,11 @@ health:
 wow-ui CMD:
     @bash "$FLAKE/scripts/shell/wow-ui.bash" {{ CMD }}
 
+[doc('WoW add-ons: check | apply | prune | add (URLs or stdin) the instawow manifest in data/wow-addons.nix')]
+[group('system')]
+wow-addons *ARGS:
+    @bash "$FLAKE/scripts/shell/wow-addons.bash" {{ ARGS }}
+
 
 [doc('Full external refresh: update-packages (packages/*/update.json, which includes nix-update entries), .tack pins, flake.lock, optional fwupdmgr; then just fmt. Set UPDATE_FORCE=1 for update-packages --force')]
 [group('system')]

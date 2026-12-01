@@ -60,7 +60,9 @@ in
       # `lightforge`) wraps it in steam-run-free for Proton's 32-bit loader.
       lightforge
       # instawow: WoW add-on manager. 7.3.0+ detects a "WoW Forever" client
-      # install (`wowf`, `_forever_`).
+      # install (`wowf`, `_forever_`). Add-ons are declared in
+      # data/wow-addons.nix; reconcile with `just wow-addons apply`; add with
+      # `just wow-addons add`.
       instawow
     ];
 
