@@ -1,8 +1,9 @@
 # Agents feature folder — agent CLI packages (system half) plus the HM halves:
-# the agent-review command (./agent-review.nix), global config links, herdr
-# configuration and plugins (./herdr-config.nix, ./herdr-plugins.nix), nono profiles, pi/omp package state,
-# the session push to mini (./session-push.nix), and the cross-host resume with its tv channel (./session-resume.nix). Skills and MCP registration belong to APM (./apm.nix);
-# nono profile data lives in `dotfilesLib.nonoProfiles`.
+# the agent-review command (./agent-review.nix), global config links, nono
+# profiles, pi/omp package state, the session push to mini (./session-push.nix),
+# and the cross-host resume with its tv channel (./session-resume.nix). Skills
+# and MCP registration belong to APM (./apm.nix); nono profile data lives in
+# `dotfilesLib.nonoProfiles`.
 {
   dotfilesLib,
   ...
@@ -15,8 +16,6 @@ dotfilesLib.mkProfile {
     ./apm.nix
     ./dsh.nix
     ./global-config.nix
-    ./herdr-config.nix
-    ./herdr-plugins.nix
     ./nono-agent.nix
     ./nono-profiles.nix
     ./pi-packages.nix
@@ -37,7 +36,6 @@ dotfilesLib.mkProfile {
       codex
       codex-acp
       dsh
-      herdr
       claude-agent-acp
       agent-browser
       terminal-browser

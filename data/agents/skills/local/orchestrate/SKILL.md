@@ -1,18 +1,18 @@
 ---
 
 name: orchestrate
-description: Run several interactive agent sessions in herdr worktrees for the user, in the herdr TUI or in Herdr.app. Pick independent work, start each session with a brief, keep the user in the loop, then review, land and clean up. Use when the user asks to start agents or sessions, or to pick work for agents. Also use it to check on sessions, to land or merge their work, or to clean up sessions and worktrees.
+description: Run several interactive agent sessions in Herdr.app worktrees for the user. Pick independent work, start each session with a brief, keep the user in the loop, then review, land and clean up. Use when the user asks to start agents or sessions, or to pick work for agents. Also use it to check on sessions, to land or merge their work, or to clean up sessions and worktrees.
 ---
 
 # Orchestrate agent sessions
 
-You are the orchestrator. You start agent sessions in herdr: one task, one worktree, one session each. The user stays in the loop. Each session works with the user, and you never decide in the user's place.
+You are the orchestrator. You start agent sessions in Herdr.app: one task, one worktree, one session each. The user stays in the loop. Each session works with the user, and you never decide in the user's place.
 
 **Edit this skill in the flake only:** `data/agents/skills/local/orchestrate/`. APM installs it on `flake switch`.
 
-Run `herdr --skill` once for the herdr command reference. The `terminal-browser` and `request-review` skills cover their own commands.
+Run `herdr-app --skill` and `hc --skill` once for the command reference. The `terminal-browser` and `request-review` skills cover their own commands.
 
-The steps below use the herdr TUI (`$HERDR_PANE_ID` is set). If `$HC_TERMINAL_ID` is set, you run in Herdr.app. Then use the commands of [Herdr app](#herdr-app) in each step.
+The steps below use Herdr.app (`$HC_TERMINAL_ID` is set). The [Herdr app](#herdr-app) section maps each step to its `herdr-app` and `hc` commands.
 
 ## Rules for every step
 
@@ -26,7 +26,7 @@ The steps below use the herdr TUI (`$HERDR_PANE_ID` is set). If `$HC_TERMINAL_ID
 
 ## 1. Pick the work
 
-1. Read the open tasks in the tracker, and the running sessions (`herdr agent list`, `git worktree list`).
+1. Read the open tasks in the tracker, and the running sessions (`hc ls`, `herdr-app ls`, `git worktree list`).
 2. Sort each task: code without a live system, live work that needs the user's yes at each step, or work that only a person can do.
 3. Build sets of tasks whose files do not overlap with each other or with a running session. Read each issue and the code it touches.
 4. Give the user 2 to 4 options, with one recommendation, through the ask tool. Name the model of each task.
@@ -43,23 +43,22 @@ Each session that you start runs Opus or Sonnet. You choose the model for each t
 
 ## 2. Start a session
 
-1. Make the worktree from the repo's parent herdr workspace: `herdr worktree create --workspace <parent> --branch <issue>-<slug> --base origin/<branch> --label <branch> --no-focus`. A repo with no herdr workspace: `git worktree add -b <branch> <path> origin/<branch>`, then `herdr workspace create --cwd <path> --label <branch> --no-focus`. If a clone holds someone's uncommitted work, leave it alone.
+1. Make the worktree: `git -C <repo> worktree add -b <branch> ~/.herdr/worktrees/<repo>/<branch> origin/<base>` (the app's worktree path, with `/` in the branch as `-`). If a clone holds someone's uncommitted work, leave it alone.
 2. Set the upstream (`git branch -u origin/<branch>`). Copy the gitignored state that the task needs, as the repo's `AGENTS.md` says.
-3. Start the agent in the root pane: `herdr agent start <issue-id> --kind claude --pane <pane> -- --permission-mode <the user's mode> --model <opus or sonnet>`.
-4. Write the brief from [`references/brief.md`](references/brief.md) into your scratchpad. Send it with `herdr agent prompt <issue-id> "$(cat <file>)"`, then check that `herdr agent get <issue-id>` shows `working`.
-5. Tell the user the agent, workspace, worktree, task and model, and what the session will ask them.
+3. Start the agent with the brief: follow [Start a session in Herdr.app](#start-a-session-in-herdrapp).
+4. Tell the user the agent, space, worktree, task and model, and what the session will ask them.
 
 ## 3. Watch
 
-- The status of `herdr agent get` lags, so `working` can mean done. Read the pane: `herdr pane read <pane> --source recent-unwrapped --lines 80`.
-- `agent_blocked` from `herdr agent prompt` means that a question waits. Read it with `herdr agent read <name> --source visible`, and tell the user.
-- Dim text in a session's input box is Claude Code's suggested next prompt, not the user's input. `herdr pane read <pane> --format ansi` shows it as dim (`\e[2m`).
-- To pass a decision or a change of plan: `herdr agent prompt <name> "From the orchestrator, with the user's decision: …"`.
+- `hc get <t>` shows the status; `working` can mean done. Read the terminal: `hc read <t> --lines 80`.
+- `hc get <t>` shows `blocked`, and `hc send` exits with code 9. Read the terminal with `hc read <t> --lines 80`, and tell the user.
+- Dim text in a session's input box is Claude Code's suggested next prompt, not the user's input. The app shows it dim; do not treat it as an answer.
+- To pass a decision or a change of plan: `hc send <t> "From the orchestrator, with the user's decision: …"`.
 - When a session finishes, read its whole report, and check the commits and files that it names.
 
 ## 4. Review and land
 
-1. Review each finished change before it lands. The session runs `request-review` (an omp reviewer in its own pane), or you start a review subagent with the diff and no conclusion of yours. A requested review is open until its report arrives. Read the report, and check that the agreed fixes passed the checks. The user decides each Must fix finding that is still open. Land only after that.
+1. Review each finished change before it lands. The session runs `request-review` (an omp reviewer in its own Herdr.app terminal), or you start a review subagent with the diff and no conclusion of yours. A requested review is open until its report arrives. Read the report, and check that the agreed fixes passed the checks. The user decides each Must fix finding that is still open. Land only after that.
 2. Check for conflicts: the changed files of each branch (`git diff --name-only <base>...<branch>`) and `git merge-tree --write-tree`. A rename in one branch can break the new code of another without a text conflict.
 3. Land in a worktree of the target branch. If the base did not move, fast-forward. Else cherry-pick, or merge as the repo does. Keep the intent of both sides in each conflict.
 4. Run the repo's full checks on the combined state. Fix only what the combination broke, in its own commit.
@@ -70,19 +69,19 @@ Each session that you start runs Opus or Sonnet. You choose the model for each t
 1. Clean up only a finished session: its report is done, no question waits, and its work landed or is pushed.
 2. Check the worktree: `git status --porcelain` is empty, and the target holds each commit (`git merge-base --is-ancestor`, or `git cherry` and `git range-diff` after a cherry-pick). Keep a worktree that holds untracked files of the user, and tell the user.
 3. Copy the gitignored state that other work still needs.
-4. Close the session with `herdr agent prompt <name> "/exit"` (in Herdr.app, see the table row "Close the session"). Read `claude --resume <id>` from the pane, and record it with the open item in your scratchpad.
-5. Remove the worktree: `herdr worktree remove --workspace <ws>`, or `herdr workspace close <ws>` and `git worktree remove <path>` for a plain git worktree. Then run `git worktree prune`, and delete the branch once the target holds it.
+4. Close the session with `hc keys <t> / e x i t`, then `hc keys <t> enter` (see the table row "Close the session"). Read `claude --resume <id>` with `hc read <t> --lines 40`, and record it with the open item in your scratchpad.
+5. Remove the worktree: `herdr-app do space.close …` for a worktree space, or `herdr-app do tab.close …` for a tab in the repo's main space, then `git worktree remove <worktree>`, `hc rm <issue-id>` and `hc rm <issue-id>-sh`. Then run `git worktree prune`, and delete the branch once the target holds it.
 
 ## The browser rule
 
 A web object is a sheet, a recipe, an issue, a file or a web app. If a session works on one, it opens the object in terminal-browser. This also applies to work through an MCP or an API:
 
-1. Open the object beside the session: `terminal-browser open <url> --split right --size 0.4`. This makes a herdr pane in the session's tab. Open a second object with `terminal-browser new-tab <url>`.
-2. Keep the active tab on the object that you change. After each write, run `terminal-browser action -- reload`, so the user sees the change.
+1. Open the object beside the session with the Herdr.app commands in the Browser section of [`references/brief.md`](references/brief.md). This makes a Herdr.app pane in the session's tab.
+2. Keep the active tab on the object that you change. After each write, reload with the same commands, so the user sees the change.
 3. The user logs in. Each page action that changes data needs the user's yes. Read the page with `snapshot` and `get`.
 4. When you are done with the browser, run `terminal-browser action done`. Leave the pane open for the user.
 
-In Herdr.app, steps 1 and 2 need other commands. herdr-core sets `TERM_PROGRAM=ghostty` in each terminal. terminal-browser then fails its graphics test, and it looks for a Ghostty pane that does not exist. The page still draws in a Herdr pane. The Browser section of [`references/brief.md`](references/brief.md) gives the Herdr.app commands, and agent-browser as the fallback. `PIXEL_SKIP_GRAPHICS_CHECK` is internal to terminal-browser (tested with 0.15.9). If a terminal-browser update breaks it, use agent-browser.
+terminal-browser sets `TERM_PROGRAM=ghostty` in each herdr-core terminal, so it fails its graphics test and looks for a Ghostty pane that does not exist. The page still draws in a Herdr.app pane. Use the commands in [`references/brief.md`](references/brief.md), and agent-browser as the fallback. `PIXEL_SKIP_GRAPHICS_CHECK` is internal to terminal-browser (tested with 0.15.9). If a terminal-browser update breaks it, use agent-browser.
 
 ### Linear
 
@@ -98,17 +97,17 @@ In all other cases, give the issue id and its URL in the chat. The app shows eac
 
 Herdr.app shows spaces, tabs and panes. herdr-core (`hc`) runs their terminals. `herdr-app` changes what the user sees, and `hc` starts, reads and messages agents. Run `herdr-app --skill` and `hc --skill` once. `<t>` is the session name (`--name <issue-id>`) or its terminal address (`t7`).
 
-| Step                           | herdr TUI                                                     | Herdr.app                                                                                                                                                                                                                                                                                                                                               |
-| ------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Running sessions               | `herdr agent list`                                            | `hc ls`, `herdr-app ls`                                                                                                                                                                                                                                                                                                                                 |
-| Make the worktree              | `herdr worktree create …`                                     | `git -C <repo> worktree add -b <branch> ~/.herdr/worktrees/<repo>/<branch> origin/<base>` (the path of the app's own worktree dialog, with `/` in the branch as `-`)                                                                                                                                                                                    |
-| Start the agent with the brief | `herdr agent start …`, then `herdr agent prompt …`            | The steps in [Start a session in Herdr.app](#start-a-session-in-herdrapp)                                                                                                                                                                                                                                                                               |
-| Status                         | `herdr agent get <name>`                                      | `hc get <t>`, or `hc wait --children any` for the next news of any session                                                                                                                                                                                                                                                                              |
-| Read the session               | `herdr pane read <pane> --source recent-unwrapped --lines 80` | `hc read <t> --lines 80`                                                                                                                                                                                                                                                                                                                                |
-| A question waits               | `agent_blocked`                                               | `hc get <t>` shows `blocked`, and `hc send` exits with code 9                                                                                                                                                                                                                                                                                           |
-| Send a decision                | `herdr agent prompt <name> "…"`                               | `hc send <t> "…"`                                                                                                                                                                                                                                                                                                                                       |
-| Close the session              | `herdr agent prompt <name> "/exit"`                           | `hc keys <t> / e x i t`, then `hc keys <t> enter`, then `hc read <t> --lines 40` for the resume id. See the note below the table.                                                                                                                                                                                                                       |
-| Remove the worktree            | `herdr worktree remove --workspace <ws>`                      | `herdr-app do space.close '{"id":"<sp>","confirmed":true}'` for a worktree space, or `herdr-app do tab.close '{"id":"<tb>","confirmed":true}'` for a tab in the repo's main space. Both end the session and its shell. Never close the repo's main space. Then `git -C <repo> worktree remove <worktree>`, `hc rm <issue-id>` and `hc rm <issue-id>-sh` |
+| Step                           | Herdr.app                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Running sessions               | `hc ls`, `herdr-app ls`                                                                                                                                                                                                                                                                                                                                 |
+| Make the worktree              | `git -C <repo> worktree add -b <branch> ~/.herdr/worktrees/<repo>/<branch> origin/<base>` (the path of the app's own worktree dialog, with `/` in the branch as `-`)                                                                                                                                                                                    |
+| Start the agent with the brief | The steps in [Start a session in Herdr.app](#start-a-session-in-herdrapp)                                                                                                                                                                                                                                                                               |
+| Status                         | `hc get <t>`, or `hc wait --children any` for the next news of any session                                                                                                                                                                                                                                                                              |
+| Read the session               | `hc read <t> --lines 80`                                                                                                                                                                                                                                                                                                                                |
+| A question waits               | `hc get <t>` shows `blocked`, and `hc send` exits with code 9                                                                                                                                                                                                                                                                                           |
+| Send a decision                | `hc send <t> "…"`                                                                                                                                                                                                                                                                                                                                       |
+| Close the session              | `hc keys <t> / e x i t`, then `hc keys <t> enter`, then `hc read <t> --lines 40` for the resume id. See the note below the table.                                                                                                                                                                                                                       |
+| Remove the worktree            | `herdr-app do space.close '{"id":"<sp>","confirmed":true}'` for a worktree space, or `herdr-app do tab.close '{"id":"<tb>","confirmed":true}'` for a tab in the repo's main space. Both end the session and its shell. Never close the repo's main space. Then `git -C <repo> worktree remove <worktree>`, `hc rm <issue-id>` and `hc rm <issue-id>-sh` |
 
 - Do not close a session with `hc send <t> "/exit"`. The session gets the text inside `<hc from="…">`, so Claude reads it as a message and does not exit. If the session runs a tool, press `hc keys <t> esc` first.
 - `hc rm` takes one terminal per call. If `hc ls` no longer lists the terminal, skip it.

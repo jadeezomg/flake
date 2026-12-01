@@ -106,9 +106,6 @@ in
     environment = {
       sessionVariables = {
         XDG_CURRENT_DESKTOP = "niri:GNOME";
-        # kitty reports Hyper (caps:hyper, Mod3) to apps only with this set.
-        # The herdr prefix (devenv/agents/herdr-config.nix) needs it.
-        KITTY_WAYLAND_DETECT_MODIFIERS = "1";
       };
 
       etc."wayland-sessions/niri.desktop".text = ''

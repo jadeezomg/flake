@@ -20,12 +20,11 @@ Do not request a review for unfinished work, a plan, or a question. For the same
 ## Request
 
 1. Run `agent-review request`. The default base is the merge base with the upstream branch. The review then covers unpushed commits and uncommitted changes. To set a different base, add `--base <ref>`.
-   - If the change has a page that the reviewer must see, open it in terminal-browser first (`terminal-browser open <url> --split right`). Then name the browser tab in a note: `agent-review request --note "The settings page is open in terminal-browser, tab 2."` The reviewer shares the browser with you, and only reads your tab.
-   - In Herdr.app (`$HC_TERMINAL_ID` is set), `--split` does not work. Open the page with the "In Herdr.app" commands in the Browser section of the orchestrate skill's `references/brief.md`. Name the browser key and the tab in the note.
+   - If the change has a page that the reviewer must see, open it in terminal-browser with the Herdr.app commands in the Browser section of the orchestrate skill's `references/brief.md` (`$HC_TERMINAL_ID` is set). Name the browser key and the tab in a note: `agent-review request --note "The settings page is open in terminal-browser, tab 2."` The reviewer shares the browser with you, and only reads your tab.
    - Use the note also for context that the diff does not show, for example how to start the app.
-2. End your turn. Tell the user the review name and the pane.
+2. End your turn. Tell the user the review name and the terminal.
 
-The command works inside a herdr pane or a Herdr.app terminal. If it fails, tell the user the error.
+The command works inside a Herdr.app terminal. If it fails, tell the user the error.
 
 ## Questions from the reviewer
 
