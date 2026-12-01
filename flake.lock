@@ -988,11 +988,11 @@
     },
     "mini-nix": {
       "locked": {
-        "lastModified": 1796088152,
-        "narHash": "sha256-9y6erJpBp5xr1iQY/EOC2p8eoIad9NEvh0P7XXTiqrc=",
+        "lastModified": 1796088722,
+        "narHash": "sha256-giU9eWb7MNcBwigq5WJv2dDkl44esqVLS87ChYeZO64=",
         "ref": "refs/heads/main",
-        "rev": "fb13365a2dab79edc5006d2edff2c57c00f36377",
-        "revCount": 124,
+        "rev": "eb84e14cea85ff195b2067d519309690e9feb9fd",
+        "revCount": 125,
         "type": "git",
         "url": "ssh://git@github.com/jadeezomg/mini-nix"
       },
