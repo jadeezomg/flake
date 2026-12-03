@@ -206,6 +206,10 @@ case "${1:-}" in
                 installed=$(instawow list --format json)
                 entry=$(installed_entry "$base")
             fi
+            if [[ -z $entry ]]; then
+                print_error "Instawow could not install $defn; not adding it."
+                continue
+            fi
 
             canonical=$(canonical_base "$entry")
             if manifest_has "$base" || manifest_has "$canonical"; then
@@ -229,6 +233,10 @@ case "${1:-}" in
             fi
 
             entry=$(installed_entry "$canonical")
+            if [[ -z $entry ]]; then
+                print_error "Instawow could not reconcile $canonical; not adding it."
+                continue
+            fi
             name=$(jq -r '.name' <<<"$entry" | tr '\n\r' '  ')
             add_manifest "${canonical}${pin}" "$name"
             print_success "Added $name: ${canonical}${pin}"
