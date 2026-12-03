@@ -105,7 +105,7 @@ A mod is a Claude Code plugin of function hooks: a pane, a command, or a hook on
 ## Sibling modules (`modules/profiles/devenv/agents/`)
 
 - `default.nix`: registers the HM modules below in `home-manager.sharedModules` and installs agent CLI packages in `environment.systemPackages`. Most come from `pkgs.llm-agents`. A new agent CLI goes here.
-- `agent-review.nix` and `agent-review.bash`: the `agent-review` command. It starts an omp reviewer in a new herdr pane for the change of the agent in the current pane. The agents send messages to each other with `herdr agent prompt`. The local skills `request-review` (author) and `peer-review` (reviewer) hold the protocol. State is in `<git dir>/agent-review/<review>/`.
+- `agent-review.nix` and `agent-review.bash`: the `agent-review` command. It starts an omp reviewer in a new Herdr.app terminal for the change of the agent in the current terminal. The agents send messages to each other with `hc send`. The local skills `request-review` (author) and `peer-review` (reviewer) hold the protocol. State is in `<git dir>/agent-review/<review>/`.
 - `apm.nix`: skills and MCP (above).
 - `dsh.nix`: an activation step that adds the `openai-codex` provider route to the dsh web profile (`~/.dsh/profiles/web/cordis.patch.yml`). dsh writes that file itself, so the step merges with `yq` and keeps the other entries.
 - `global-config.nix`: live symlinks for global config (above).

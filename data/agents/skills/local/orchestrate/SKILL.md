@@ -22,7 +22,9 @@ The steps below use Herdr.app (`$HC_TERMINAL_ID` is set). The [Herdr app](#herdr
 - **The user answers each question of a session.** A session can wait at a question or an approval. Then tell the user which pane waits, and the answer that fits the user's earlier decision. Do not answer it yourself.
 - **Web work is visible.** Follow the browser rule below, and put it into every brief.
 - **Models.** Follow the model rule below.
-- **Improve this skill.** After a few rounds of sessions, or after a problem that cost time, propose a change of this skill to the user. Say what happened and which line to add or change. Edit the skill only after a yes.
+- **System changes go to the flake session.** Follow the flake session rule below.
+- **Your own worktree.** Follow the orchestrator worktree rule below.
+- **Improve this skill.** After a few rounds of sessions, or after a problem that cost time, propose a change of this skill to the user. Say what happened and which line to add or change. After a yes, send the change to the flake session.
 
 ## 1. Pick the work
 
@@ -40,6 +42,40 @@ Each session that you start runs Opus or Sonnet. You choose the model for each t
 - `opus`: open design questions, a wide or unclear scope, several systems, live systems (a deploy, data, a recipe), security, a migration, or a hard bug.
 - `sonnet`: a clear scope with a testable "Done means", for example a small fix, a test, a doc or config change, or a mechanical refactor.
 - If you are not sure, choose `opus`. The user can change your choice.
+
+## The flake session rule
+
+One Claude session named `flake` always runs in the flake checkout of this host (`$FLAKE`). It makes each system change for you and for the other sessions:
+
+- a change of this skill, or of another skill or agent configuration that all repos use,
+- a package to install or to fix on this host,
+- any other change in the flake.
+
+Do not make a system change yourself, and do not let a task session make one. Send it to the flake session: `hc send flake "From the orchestrator: <the change, why, and the user's decision>"`.
+
+1. At the start, run `hc get flake`. If no session has that name, start one as a session without a worktree, as [Start a session in Herdr.app](#start-a-session-in-herdrapp) says: name `flake`, folder `$FLAKE`, model `opus`, a tab in the flake's main space.
+2. Its brief: "You are the flake session. Other sessions send you system changes. Follow the flake's AGENTS.md, and make each change only after the user's yes. The user runs `flake switch`. After each switch, reload the other Claude sessions."
+3. Never clean up the flake session in step 5.
+
+To reload a Claude session after a switch, type each command with `hc keys`, because `hc send` delivers text as a message, not as a command:
+
+```sh
+hc keys <t> $(printf %s /reload-plugins | fold -w1)
+hc keys <t> enter
+hc keys <t> $(printf %s /reload-skills | fold -w1)
+hc keys <t> enter
+```
+
+Type only into a session that `hc get` shows as `done` and whose input box is empty in `hc read <t> --lines 10`. Before each `enter`, make sure that the input box shows the command. When a working or blocked session is done, reload it.
+
+## The orchestrator worktree rule
+
+An orchestrator of a customer project runs in its own worktree and space, not in the repo's main checkout. Its branch is `orchestrator/<project>`. Its folder is `~/.herdr/worktrees/<repo>/orchestrator-<project>`. Herdr nests its space under the repo's main space.
+
+1. To start a new orchestrator, make that worktree from `origin/<base>`. Set its upstream to `origin/<base>`, and copy the gitignored state, as the repo's `AGENTS.md` says. Start it as [Start a session in Herdr.app](#start-a-session-in-herdrapp) says, in a new space. Name the space after the project: `herdr-app do space.rename '{"id":"<sp>","name":"<project>"}'`.
+2. If you run in the repo's main checkout, tell the user once, and offer to start a new orchestrator in a worktree. Do not move yourself. Your children report to your terminal, and a move gives you a new terminal.
+3. At the start of each round, update your worktree with `git pull --ff-only`. Do not commit on your branch. A code change goes to a task session, and a system change to the flake session.
+4. Land on the target branch in the repo's main checkout, with `git -C <main checkout>`. Other orchestrators land there too. So run `git -C <main checkout> status` first. If it shows changes that are not yours, stop and tell the user.
 
 ## 2. Start a session
 
@@ -120,9 +156,11 @@ Herdr.app shows spaces, tabs and panes. herdr-core (`hc`) runs their terminals. 
 3. Open the user's shell beside it, in the same tab:
    `hc run --bg --no-parent --name <issue-id>-sh --cwd <folder> --label herdr.space=$sp --label herdr.tab=$tb --label task=<issue-id>`
    The user runs commands and checks progress there. The session opens terminal-browser and tuicr reviews there, as the brief says. Put the shell's name into the brief.
+4. Record the real space and tab ids. Herdr.app can give the space and the tab other ids than your labels (seen on 2026-12-01: the space got its ticket name and new ids). So `space.close` with your own id fails. Read the ids by the session's address:
+   `herdr-app ls | jq -c --arg t <address> '.spaces[] | select([.tabs[].terminals[].terminal] | index($t)) | {id, tab: (.tabs[] | select([.terminals[].terminal] | index($t)) | .id)}'`
 
 - The session is your child, because you start it with `hc run` from your own terminal. The agents list shows it under you. If a child blocks, fails or exits, herdr-core types a note into your session. If your session ends, `--outlive-parent` keeps the child running. The shell has no parent, so it sends no notes.
-- Each repo has one main space on its main checkout, for example `automations`. A new space id makes Herdr open a space for the worktree. That space has no name, so it nests under the main space, and cockpit names it after its ticket. Do not open a second space on the main checkout. cockpit lists each worktree space under every space of the main checkout. Without the labels, a terminal gets no pane.
+- Each repo has one main space on its main checkout, for example `automations`. A new space id makes Herdr open a space for the worktree. That space has no name, so it nests under the main space. Do not open a second space on the main checkout. Without the labels, a terminal gets no pane.
 - To move a placed session into another space, first park each of its terminals with `herdr-app do terminal.park`. Then set new `herdr.space` and `herdr.tab` labels with `hc label`. A label change alone does not move a placed pane. After each move, compare `herdr-app ls` with the list from before the move, and tell the user about each tab that is gone.
 - `hc ls --label task=<issue-id>` lists the session and its shell.
 - At the start, pin your own session to the top of the agents list: `herdr-app do terminal.pin "$(jq -n --arg t "$HC_TERMINAL_ID" '{terminal:$t, pinned:true}')"`.

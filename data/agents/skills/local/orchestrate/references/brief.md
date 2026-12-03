@@ -1,6 +1,6 @@
 # Session brief
 
-Fill in each `<…>`. Keep the fixed sections as they are: understand first, work with the user, the browser rule, the review and the report. A short brief that names its sources beats a long one that copies them. In the herdr TUI, drop the parts for Herdr.app: the "In Herdr.app" part of the Browser section, and the tuicr paragraph of the Review section.
+Fill in each `<…>`. Keep the fixed sections as they are: understand first, work with the user, the browser rule, the review and the report. A short brief that names its sources beats a long one that copies them.
 
 ```markdown
 # Your task: <issue id> (<short title>)
@@ -15,6 +15,8 @@ You own <paths>. Other sessions work at the same time:
 
 - <session> (worktree <name>): <task>, <paths>.
   If you must change a file of another session, stop and ask the user.
+
+Do not make system changes: a skill or agent configuration that all repos use, or a package on this host. Tell the user, and send the change with its reason to the flake session: `hc send flake "<the change and why>"`.
 
 ## Understand first
 
@@ -40,8 +42,8 @@ You work with the user, not in place of the user.
 
 Each web object that you work on (a sheet, a recipe, an issue, a file, a web app) goes into terminal-browser, also when you work through an MCP or an API:
 
-- `terminal-browser open <url> --split right --size 0.4` for the first object, `terminal-browser new-tab <url>` for the next.
-- Keep the active tab on the object that you change, and run `terminal-browser action -- reload` after each write.
+- Open each object with the commands in "In Herdr.app" below.
+- Keep the active tab on the object that you change, and reload it after each write.
 - The user logs in. Each page action that changes data needs the user's yes.
 - At the end, run `terminal-browser action done`, and leave the pane open.
 - A Linear issue goes into the Linear app (`open -a Linear <linear.app url>`), not into terminal-browser. The app takes the focus, so open it only when the user must read the whole issue: before a yes to a new issue, a new description or a status change, when your question depends on the issue text, or when the user asks. Else give the issue id and its URL in the chat.
