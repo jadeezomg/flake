@@ -48,7 +48,7 @@ let
     inputs.stylix.homeModules.stylix
     inputs.vicinae.homeManagerModules.default
     ../lib/home/dotfiles.nix
-    ../lib/home/nixpkgs-release-check.nix
+    ../lib/home/stylix-release-check.nix
     ../lib/home/theme.nix
   ];
 

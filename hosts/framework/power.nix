@@ -3,7 +3,7 @@ _: {
   hardware = {
     fw-fanctrl = {
       enable = true;
-      config = {
+      settings = {
         defaultStrategy = "laziest";
         strategyOnDischarging = "laziest";
       };

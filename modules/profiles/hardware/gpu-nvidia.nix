@@ -21,7 +21,7 @@
       xserver.videoDrivers = [ "nvidia" ];
     };
 
-    environment.systemPackages = with pkgs; [ nvtopPackages.nvidia ];
+    environment.systemPackages = with pkgs; [ nvtop ];
 
     # Niri + NVIDIA: limit VRAM usage (driver heap quirk)
     # https://github.com/niri-wm/niri/wiki/Nvidia
