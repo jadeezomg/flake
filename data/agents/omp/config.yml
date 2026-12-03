@@ -125,6 +125,13 @@ defaultThinkingLevel: auto
 hideThinkingBlock: true
 retry:
   fallbackRevertPolicy: cooldown-expiry
+  # One config for all hosts: caya has only a codex login, the NixOS hosts
+  # only OpenCode Go. A model without a login falls back to the other provider.
+  fallbackChains:
+    opencode-go/*:
+      - openai-codex/gpt-6.2-sol
+    openai-codex/*:
+      - opencode-go/deepseek-v4.1-flash
 steeringMode: one-at-a-time
 loop:
   mode: prompt
