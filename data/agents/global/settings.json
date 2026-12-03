@@ -355,8 +355,7 @@
 		"cc-plugin-diff@builtin": false,
 		"cc-plugin-telemetry@builtin": false,
 		"caya-engineering@synced": false,
-		"caya-plugin-maintenance@synced": false,
-		"cockpit@cockpit": true
+		"caya-plugin-maintenance@synced": false
 	},
 	"extraKnownMarketplaces": {
 		"caya": {
@@ -379,12 +378,6 @@
 				"repo": "DietrichGebert/ponytail"
 			},
 			"autoUpdate": true
-		},
-		"cockpit": {
-			"source": {
-				"source": "github",
-				"repo": "quaresc/cockpit"
-			}
 		}
 	},
 	"feedbackDrafts": "notify",
