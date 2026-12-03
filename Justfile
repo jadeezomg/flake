@@ -578,7 +578,7 @@ health:
 wow-ui CMD:
     @bash "$FLAKE/scripts/shell/wow-ui.bash" {{ CMD }}
 
-[doc('WoW add-ons: check | apply | prune | add (URLs or stdin) the instawow manifest in data/wow-addons.nix')]
+[doc('WoW add-ons: check | apply | prune | add (URLs or stdin) the instawow manifest in data/wow-addons.nix; local:<folder> marks manual add-ons')]
 [group('system')]
 wow-addons *ARGS:
     @bash "$FLAKE/scripts/shell/wow-addons.bash" {{ ARGS }}

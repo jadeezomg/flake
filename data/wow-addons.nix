@@ -3,7 +3,9 @@
 # Each entry is an instawow definition URI. Append
 #   #version_eq=<version>
 # to pin an exact release; use the version string from `instawow list`.
-# Unpinned entries follow the latest release.
+# Unpinned entries follow the latest release. Entries prefixed with
+# "local:" name a manually installed add-on folder; instawow does not manage
+# those, so check/apply skip them and prune keeps their folders.
 #
 # Add more with `just wow-addons add <url>`, or run `just wow-addons add`
 # and paste URLs one per line (Ctrl-D to finish).
@@ -18,12 +20,9 @@
 
   # Everything else tracks the latest release.
   "curse:1727417" # auxForever
-  "curse:1744154" # BootyBayBroker
-  "curse:1627314" # BugJar | Lua Error Browser
   "curse:1818770" # Clout
   "curse:1752523" # Crafter's Journal
   "curse:1822686" # CraftPath
-  "curse:1745567" # Crate Expectations
   "curse:989270" # Dialogue UI
   "curse:1709161" # Does It Die
   "curse:1477613" # EllesmereUI
@@ -33,7 +32,6 @@
   "curse:1724751" # Forever Simple Visibility
   "curse:1728535" # Forever Simple World Map
   "curse:1710286" # Layer-Swap
-  "curse:1707849" # LFG Forever
   "curse:1736834" # LuaWorkbench
   "curse:1731901" # NeedRoll
   "curse:1833538" # Questweaver
@@ -44,4 +42,10 @@
   "curse:questiedb" # QuestieDB (Questie dependency)
   "github:pjeli/terminal" # Terminal
   "github:galacticwandereraddon/waymark" # Waymark
+
+  # Manual add-ons: instawow does not manage these; apply leaves them alone.
+  "local:LootRollFrames" # EUI Loot Rolls (forever-irs; CurseForge distribution disabled)
+  "local:EUI_GCDSpark" # EUI Extras
+  "local:ForeverCombatTextFonts" # Forever Combat Text fonts
+  "local:SharedMedia_Iosevka" # SharedMedia: Iosevka
 ]

@@ -62,7 +62,7 @@ in
       # instawow: WoW add-on manager. 7.3.0+ detects a "WoW Forever" client
       # install (`wowf`, `_forever_`). Add-ons are declared in
       # data/wow-addons.nix; reconcile with `just wow-addons apply`; add with
-      # `just wow-addons add`.
+      # `just wow-addons add`; local:<folder> marks manual add-ons.
       instawow
     ];
 

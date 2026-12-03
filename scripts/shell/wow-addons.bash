@@ -24,6 +24,15 @@ mapfile -t defns < <(nix eval --json -f "$manifest" | jq -r '.[]')
     exit 1
 }
 
+local_folders=()
+instawow_defns=()
+for item in "${defns[@]}"; do
+    case $item in
+        local:*) local_folders+=("${item#local:}") ;;
+        *) instawow_defns+=("$item") ;;
+    esac
+done
+
 base_of() { printf '%s' "${1%%#*}"; }
 has_pin() { [[ $1 == *'#version_eq='* ]]; }
 
@@ -110,15 +119,23 @@ manifest_has() {
 case "${1:-}" in
     check)
         print_header "WOW ADDONS CHECK"
+        if (( ${#local_folders[@]} )); then
+            print_info "Manual add-ons (not managed by instawow): ${local_folders[*]}"
+        fi
         # instawow exits non-zero when it has changes to report, so the
         # dry-run status is not a failure of the check.
-        instawow update --dry-run "${defns[@]}" || true
+        if (( ${#instawow_defns[@]} )); then
+            instawow update --dry-run "${instawow_defns[@]}" || true
+        fi
         ;;
     apply)
         print_header "WOW ADDONS APPLY"
+        if (( ${#local_folders[@]} )); then
+            print_info "Manual add-ons (not managed by instawow): ${local_folders[*]}"
+        fi
         missing=()
         unpin=()
-        for defn in "${defns[@]}"; do
+        for defn in "${instawow_defns[@]}"; do
             base=$(base_of "$defn")
             entry=$(installed_entry "$base")
             if [[ -z $entry ]]; then
@@ -141,7 +158,9 @@ case "${1:-}" in
         fi
 
         print_info "Reconciling versions and pins"
-        instawow update "${defns[@]}" || true
+        if (( ${#instawow_defns[@]} )); then
+            instawow update "${instawow_defns[@]}" || true
+        fi
         print_success "Manifest applied. Pinned entries stay fixed; unpinned entries follow latest."
         ;;
     prune)
@@ -153,7 +172,15 @@ case "${1:-}" in
 
         extras=()
         names=()
-        while IFS=$'\t' read -r source id slug name; do
+        while IFS=$'\t' read -r source id slug name folders; do
+            keep_local=0
+            IFS=, read -ra folder_list <<<"$folders"
+            for folder in "${folder_list[@]}"; do
+                for local_folder in "${local_folders[@]}"; do
+                    [[ $folder == "$local_folder" ]] && keep_local=1
+                done
+            done
+            (( keep_local )) && continue
             [[ -n ${keep["$source:$id"]:-} || -n ${keep["$source:$slug"]:-} ]] && continue
             if [[ $source == github ]]; then
                 extras+=("github:$slug")
@@ -161,7 +188,7 @@ case "${1:-}" in
                 extras+=("$source:$id")
             fi
             names+=("$name")
-        done < <(jq -r '.[] | [.source, .id, .slug, .name] | @tsv' <<<"$installed")
+        done < <(jq -r '.[] | [.source, .id, .slug, .name, ([.folders[]?.name] | join(","))] | @tsv' <<<"$installed")
 
         if (( ${#extras[@]} == 0 )); then
             print_success "Nothing to prune."
