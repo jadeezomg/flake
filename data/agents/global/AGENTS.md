@@ -19,6 +19,22 @@ Host is nixpkgs based. Packages live in a read-only Nix store — `npm install -
 - Never print or use commands that expose secrets (tokens, private keys, credentials) to terminal output.
 - Prefer existing authenticated CLIs; redact sensitive strings in any displayed output.
 
+## Work files
+
+Keep the files of each task in `~/Agents`, so that you and later sessions find them again:
+
+- `~/Agents/<project>/<issue>/` for work on one issue.
+- `~/Agents/<project>/` for work that spans the whole project.
+
+`<project>` is the customer project or the repo, in lower case, for example `acme`. `<issue>` is the tracker key, for example `ENG-123`. If the folder already exists, use it.
+
+- Put scratch files, temp files, notes, exports and helper scripts there. Use this folder instead of `/tmp` or a session scratchpad.
+- Move each input file that the user gives you from `~/Downloads`, `~/Desktop` or another drop folder into the task folder. If the file is in a git repo or a synced folder, copy it instead.
+- If a file has no descriptive name, for example `Download (3).pdf`, rename it. Keep its extension.
+- If a folder holds many files, group them in subfolders, for example `input/`, `output/` and `scripts/`.
+- Code and docs that belong to a repo stay in that repo.
+- Tell the user the full path of each file that you move, rename or make.
+
 ## Uncertainty
 
 Ask before changes to behavior, API, UX, naming, persistence, auth, dependencies, or config. One targeted question; if bundling, each must be independently answerable. When proceeding under low-risk ambiguity, state the assumption.

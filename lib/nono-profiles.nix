@@ -133,7 +133,8 @@ let
         ++ extraServiceList;
       };
       filesystem = {
-        allow = dotDirs;
+        # ~/Agents holds every agent's work files (the global AGENTS.md).
+        allow = dotDirs ++ [ "$HOME/Agents" ];
         allow_file = sharedUnixSockets;
       };
       workdir.access = "readwrite";

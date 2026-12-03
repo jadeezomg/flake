@@ -1,4 +1,9 @@
-{ config, dotfilesLib, ... }:
+{
+  config,
+  dotfilesLib,
+  lib,
+  ...
+}:
 let
   inherit (config.lib.dotfiles)
     mkLiveSymlink
@@ -34,4 +39,10 @@ in
     ".omp/agent/config.yml" = mkLiveSymlink agentFiles.ompConfig;
     ".omp/agent/themes/birds-of-paradise.json" = mkLiveSymlink agentFiles.ompTheme;
   };
+
+  # AGENTS.md sends work files to ~/Agents. nono drops a grant for a folder
+  # that does not exist, so the folder must exist before a sandboxed agent starts.
+  home.activation.agentsWorkDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    $DRY_RUN_CMD mkdir -p "$HOME/Agents"
+  '';
 }

@@ -100,6 +100,7 @@
 			"Bash(mkdir *)",
 			"Bash(echo *)"
 		],
+		"additionalDirectories": ["~/Agents"],
 		"defaultMode": "auto"
 	},
 	"model": "opus",
