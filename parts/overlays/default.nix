@@ -53,6 +53,10 @@ in
     inherit lib system;
     expiry = expiryFor "protonup-rs-system-zstd";
   })
+  (import ./slidev-cli-darwin-hmr-test.nix {
+    inherit lib system;
+    expiry = expiryFor "slidev-cli-darwin-hmr-test";
+  })
   # Standing pin, not a workaround — no expiry guard (see the file's header).
   (import ./skhd-pinned-darwin.nix { inherit inputs system; })
 ]

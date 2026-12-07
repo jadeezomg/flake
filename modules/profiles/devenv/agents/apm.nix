@@ -238,13 +238,21 @@ in
       # Non-fatal: it needs network, and a failed switch must not be the cost
       # of being offline. The next switch retries. Runs after linkGeneration:
       # before it, ~/.apm/apm.yml still links to the previous generation's
-      # manifest, and APM applies that one.
-      apmInstall = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-        ${dropSkillLinks}
-        ${adoptMcpServers}
-        PATH=${gitBinPath}:$PATH $DRY_RUN_CMD ${apm}/bin/apm update -g --yes \
-          || echo "apm: update -g failed (will retry next switch)"
-      '';
+      # manifest, and APM applies that one. Runs after directFlakeSymlinks:
+      # before it, ~/.claude/settings.json links through the root-owned Nix
+      # store, and apm 0.39.3 refuses to manage hooks through that link.
+      apmInstall =
+        lib.hm.dag.entryAfter
+          [
+            "linkGeneration"
+            "directFlakeSymlinks"
+          ]
+          ''
+            ${dropSkillLinks}
+            ${adoptMcpServers}
+            PATH=${gitBinPath}:$PATH $DRY_RUN_CMD ${apm}/bin/apm update -g --yes \
+              || echo "apm: update -g failed (will retry next switch)"
+          '';
 
       # `tee` writes into the existing file, so its mode stays as it is. An
       # unreadable file is left alone.
@@ -271,13 +279,14 @@ in
       # settings.json is known. Skips `@synced` plugins: claude.ai manages them.
       # Skips `@inline` plugins: those are the mods from CLAUDE_CODE_PLUGIN_DIRS,
       # which load from the checkout and have no marketplace to update from.
+      # Skips `@builtin` plugins: they come with Claude Code itself.
       # Non-fatal for the same reason as apmInstall.
       claudePluginsUpdate = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         claude="${claude}"
         PATH=${gitBinPath}:$PATH $DRY_RUN_CMD $claude plugin marketplace update \
           || echo "claude: marketplace update failed (will retry next switch)"
         $claude plugin list --json 2>/dev/null \
-          | ${pkgs.jq}/bin/jq -r '.[].id | select(endswith("@synced") or endswith("@inline") | not)' \
+          | ${pkgs.jq}/bin/jq -r '.[].id | select(endswith("@synced") or endswith("@inline") or endswith("@builtin") | not)' \
           | while read -r p; do
               PATH=${gitBinPath}:$PATH $DRY_RUN_CMD $claude plugin update "$p" \
                 || echo "claude: plugin update $p failed (will retry next switch)"
