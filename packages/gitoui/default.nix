@@ -13,11 +13,11 @@
   autoPatchelfHook,
 }:
 let
-  version = "0.5.0";
+  version = "0.5.5";
 
   # update_packages.py rewrites these top-level attrs for each release asset.
-  linuxX64Hash = "sha256-JUJSt8NIjAeyIa3+Nc/K3vdq5cZv2rgKi4/NEUCckxc=";
-  darwinArm64Hash = "sha256-QG6mgxQAObBHcdj1aKpDuSedFVPkxC6dGm8bFL0TMBY=";
+  linuxX64Hash = "sha256-A2QrYhd23nLwWXwIwI0FXi7A+B8g7GI5re9p9kLpNS8=";
+  darwinArm64Hash = "sha256-J+wQSMiMUED4NyY5TVAQcC73het+vc/agHi3IBHfnPs=";
 
   platforms = {
     "x86_64-linux" = {
