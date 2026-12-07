@@ -44,8 +44,12 @@
   "github:galacticwandereraddon/waymark" # Waymark
 
   # Manual add-ons: instawow does not manage these; apply leaves them alone.
-  "local:LootRollFrames" # EUI Loot Rolls (forever-irs; CurseForge distribution disabled)
   "local:EUI_GCDSpark" # EUI Extras
   "local:ForeverCombatTextFonts" # Forever Combat Text fonts
   "local:SharedMedia_Iosevka" # SharedMedia: Iosevka
+  "curse:1824630" # Profession Cooldowns
+  "curse:574050" # Profession Master - Guild Craft & Personal Trade Skills
+  "curse:1847436" # RestedUI
+  "curse:7474" # WIM (WoW Instant Messenger) v3
+  "curse:1853910" # Driver Guild Lottery
 ]
