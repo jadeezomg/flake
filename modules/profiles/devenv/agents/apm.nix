@@ -212,37 +212,6 @@ let
     done
   '';
 
-  # APM copies `path:` deps into ~/.apm/apm_modules/_local with `copystat`, so
-  # a dep from the read-only Nix store lands as mode 0555. When APM later
-  # refreshes that copy, `rmtree` fails on the read-only tree and its onerror
-  # hook runs `chmod(path, stat.S_IWRITE)`, which on Linux leaves mode 0200:
-  # write-only, unreadable. Every later `apm install -g` then dies with
-  # "Permission denied" before it deploys anything to ~/.claude/skills. The
-  # deployed copies under ~/.claude/skills/<local skill> and
-  # ~/.agents/skills/<local skill> carry the same mode and fail the same way on
-  # refresh.
-  # Verified 2026-09-03 with apm 0.29.0, re-verified 2026-09-27 with 0.32.0
-  # and 2026-11-23 with 0.38.0 (utils/file_ops.py `_on_readonly_retry`).
-  # A read-only ~/.agents copy is worse: APM writes the new ~/.claude copy,
-  # fails on ~/.agents, and does not write the lock. The next run then refuses
-  # the ~/.claude files as "unmanaged". Verified 2026-10-29 with apm 0.35.0.
-  # Make every copy owner-writable and readable before each install.
-  # The same bug also hits a copy that APM makes during one run;
-  # parts/overlays/apm-local-copy-writable.nix covers that case.
-  fixLocalCopyPerms =
-    (dotfilesLib.expiry { inherit lib; } "modules/profiles/devenv/agents/apm.nix").recheckWhen
-      {
-        stale = lib.versionAtLeast apm.version "0.42";
-        reason = "apm reached 0.42 (chmod workaround verified needed at 0.38.0); check whether _on_readonly_retry still uses S_IWRITE alone and drop fixLocalCopyPerms if fixed.";
-      }
-      ''
-        for d in "$HOME/.apm/apm_modules/_local" ${skillDirs}; do
-          if [ -d "$d" ]; then
-            $DRY_RUN_CMD chmod -R u+rwX "$d"
-          fi
-        done
-      '';
-
   skillDirs = lib.concatMapStringsSep " " (
     name: ''"$HOME/.claude/skills/${name}" "$HOME/.agents/skills/${name}"''
   ) (lib.attrNames storeSkills);
@@ -272,7 +241,6 @@ in
       # manifest, and APM applies that one.
       apmInstall = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         ${dropSkillLinks}
-        ${fixLocalCopyPerms}
         ${adoptMcpServers}
         PATH=${gitBinPath}:$PATH $DRY_RUN_CMD ${apm}/bin/apm update -g --yes \
           || echo "apm: update -g failed (will retry next switch)"
