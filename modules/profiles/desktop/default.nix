@@ -53,7 +53,7 @@ in
         enable = useDms && useDmsGreeter;
         compositor.name = "niri";
         configHome = host.homeDirectory;
-        configFiles = [ "${host.homeDirectory}/.config/DankMaterialShell/settings.json" ];
+        configFiles = [ "${host.homeDirectory}/.config/dms/settings.json" ];
       };
 
       niri.enable = true;

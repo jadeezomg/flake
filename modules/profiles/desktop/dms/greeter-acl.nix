@@ -70,8 +70,8 @@ in
 
             setfacl -m g:greeter:rx ${home}
             setfacl -m g:greeter:rx ${home}/.config
-            setfacl -R -m g:greeter:rX ${home}/.config/DankMaterialShell
-            # Live symlinks under DankMaterialShell point into the flake checkout.
+            setfacl -R -m g:greeter:rX ${home}/.config/dms
+            # Live symlinks under dms point into the flake checkout.
             # ~/git holds all repos, so the greeter may only pass through it
             # (x), not list it.
             setfacl -m g:greeter:x ${home}/git

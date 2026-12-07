@@ -1,7 +1,7 @@
 {
 	"currentThemeName": "custom",
 	"currentThemeCategory": "custom",
-	"customThemeFile": "/home/jadee/.config/DankMaterialShell/themes/birds-of-paradise/theme.json",
+	"customThemeFile": "/home/jadee/.config/dms/themes/birds-of-paradise/theme.json",
 	"registryThemeVariants": {
 		"everforest": "hard",
 		"gruvboxMaterial": "hard"
