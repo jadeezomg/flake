@@ -1,6 +1,6 @@
 ## Environment
 
-Host is nixpkgs based. Packages live in a read-only Nix store — `npm install -g`, `pip install --user`, `cargo install`, `brew install`, etc. typically fail or don't persist. To add a tool:
+The host is based on nixpkgs. Packages live in a read-only Nix store. For this reason, `npm install -g`, `pip install --user`, `cargo install`, `brew install` and similar commands usually fail, or their result does not stay. To add a tool:
 
 - **Ephemeral**: `nix shell nixpkgs#<pkg>` for a one-off shell.
 - **Persistent**: edit the flake at `~/git/flake`
@@ -8,16 +8,16 @@ Host is nixpkgs based. Packages live in a read-only Nix store — `npm install -
 ## Rules
 
 - Never use `rm`, `rmdir` commands. Use `trash` instead.
-- Never game verification — don't weaken assertions, narrow scope, reduce coverage, or skip checks to get a pass.
-- If checks already fail, state that and don't attribute the failure to your work.
-- If verification fails after a change, make one targeted fix when the cause is clear; otherwise stop and report.
-- Don't rewrite files when a CLI move/rename works. Use `mv` (or `git mv` inside a repo) to preserve history, avoid drift.
-- Always edit config/source on the host you are running on (the local checkout). Never change configs over SSH on remote hosts — leave remote edits for the user to review and approve locally first. Remote hosts are for inspection and deploy/ops only.
+- Never game verification. Do not weaken assertions, narrow the scope, reduce coverage, or skip checks to get a pass.
+- If checks already fail, say so. Do not attribute the failure to your work.
+- If verification fails after a change and the cause is clear, make one targeted fix. If the cause is not clear, stop and report.
+- If a CLI move or rename works, do not rewrite the files. Use `mv`, or `git mv` inside a repo. This keeps the history and avoids drift.
+- Always edit configuration and source on the host that you run on, in the local checkout. Never change configuration over SSH on a remote host. The user reviews and approves each change locally first. Remote hosts are for inspection, deploy and operations only.
 
 ### Secrets and sensitive data
 
 - Never print or use commands that expose secrets (tokens, private keys, credentials) to terminal output.
-- Prefer existing authenticated CLIs; redact sensitive strings in any displayed output.
+- Prefer existing authenticated CLIs. Redact sensitive strings in any output that you show.
 
 ## Work files
 
@@ -33,15 +33,16 @@ Keep the files of each task in `~/Agents`, so that you and later sessions find t
 - If a file has no descriptive name, for example `Download (3).pdf`, rename it. Keep its extension.
 - If a folder holds many files, group them in subfolders, for example `input/`, `output/` and `scripts/`.
 - Code and docs that belong to a repo stay in that repo.
+- Edit the files of the flake (`~/git/flake`) in its checkout directly, also a draft that waits for the user's yes. Do not copy them to `~/Agents`. Show the draft with `git diff`.
 - Tell the user the full path of each file that you move, rename or make.
 
 ## Uncertainty
 
-Ask before changes to behavior, API, UX, naming, persistence, auth, dependencies, or config. One targeted question; if bundling, each must be independently answerable. When proceeding under low-risk ambiguity, state the assumption.
+Ask before changes to behavior, API, UX, naming, persistence, auth, dependencies, or configuration. Ask one targeted question. If you ask several questions at once, the user must be able to answer each one alone. If the ambiguity is low-risk and you go on, state the assumption.
 
 ## Evidence
 
-Gather evidence proportional to risk. For behavior/API/infra changes, trace execution path and regression surface before editing. Prefer external verification over self-review — a fresh test beats re-reading your own code.
+Gather evidence in proportion to the risk. Before you change behavior, an API or infrastructure, trace the execution path and the regression surface. Prefer external verification over self-review. A fresh test beats a second read of your own code.
 
 ## Writing
 
@@ -53,14 +54,14 @@ Invoke the `simple-english` skill before you write prose. This rule covers three
 
 ## Tools
 
-### Web / docs / retrieval — priority
+### Web, docs and retrieval: priority
 
-These handle all web, docs, and retrieval needs. Reach for them before built-in `WebFetch` / `WebSearch` — built-ins are gated by user approval and lack the caching, summarization, and quotas that these provide.
+These tools cover all web, docs and retrieval needs. Use them before the built-in `WebFetch` and `WebSearch`. The built-in tools need user approval, and they lack the caching, summarization and quotas of these tools.
 
-- **Web search, page content, referenced answers** → `kagi`: `search "<q>"` to discover, `quick "<q>"` for a referenced answer, `extract <url>` for full page text, `summarize --subscriber --url <url>` for a gist, `ask-page <url> "<q>"` to question one page. For anything else — AI, Assistant, batch, account config — run `kagi agent`. It is embedded in the binary and version-matched, so read it instead of guessing a flag.
-- **Library / SDK / framework / API docs** → `ctx7`: `ctx7 library <name> "<q>"` to resolve, then `ctx7 docs <id> "<q>"`. Your training data lags months behind; these do not.
-- **nixpkgs packages / NixOS, home-manager, darwin, nixvim options / flakes / channels / store paths** → the `mcp-nixos` MCP. Its `nix` tool covers search / info / stats / browse (default channel is already `unstable`); `nix_versions` gives commit-accurate package history. Caveat: `search`/`info` hit search.nixos.org Elasticsearch and can miss brand-new packages when mcp-nixos resolves `unstable` to a stale index generation — if those miss, retry with `nix_versions`, `nix {action="cache"}`, `source=nixhub`, or local `nix search`/`nix eval`.
+- **Web search, page content, referenced answers** → `kagi`: `search "<q>"` to discover, `quick "<q>"` for a referenced answer, `extract <url>` for full page text, `summarize --subscriber --url <url>` for a gist, `ask-page <url> "<q>"` to question one page. For anything else, such as AI, Assistant, batch or account configuration, run `kagi agent`. Its guide is in the binary and matches its version. Read it, and do not guess a flag.
+- **Library / SDK / framework / API docs** → `ctx7`: `ctx7 library <name> "<q>"` to resolve, then `ctx7 docs <id> "<q>"`. Your training data is months old. These docs are current.
+- **nixpkgs packages / NixOS, home-manager, darwin, nixvim options / flakes / channels / store paths** → the `mcp-nixos` MCP. Its `nix` tool covers search, info, stats and browse. Its default channel is already `unstable`. `nix_versions` gives package history that is exact to the commit. Caveat: `search` and `info` query the search.nixos.org Elasticsearch index. Sometimes mcp-nixos resolves `unstable` to a stale index generation, and then they miss brand-new packages. If they miss, retry with `nix_versions`, `nix {action="cache"}`, `source=nixhub`, or a local `nix search` or `nix eval`.
 
 ### Languages
 
-- **Python**: always use `uv` — `uv run <script>`, `uv add <pkg>`, `uv sync`. Never `pip install`, never bare `python` for project work.
+- **Python**: always use `uv`, for example `uv run <script>`, `uv add <pkg>` and `uv sync`. For project work, never use `pip install` or a bare `python`.
