@@ -130,6 +130,14 @@ terminal-browser sets `TERM_PROGRAM=ghostty` in each herdr-core terminal, so it 
 
 In all other cases, give the issue id and its URL in the chat. The app shows each change live, so it needs no reload.
 
+Keep the Linear status of each issue that your sessions work on current. If an issue has a plan issue, keep its status current too.
+
+1. When a session starts on an issue, set the issue to In Progress.
+2. When the work is pushed and waits for a review, a PR merge or a yes, set the issue to In Review.
+3. Every other status change, such as Done or Canceled, needs the user's yes. Add a comment to the issue that gives the reason.
+
+The changes of items 1 and 2 need no yes. Tell the user about each one in one line. Look at the statuses each time a session starts, pushes or finishes. On 2026-12-09, six SE issues stayed in Todo while sessions worked on them.
+
 ## Herdr app
 
 Herdr.app shows spaces, tabs and panes. herdr-core (`hc`) runs their terminals. `herdr-app` changes what the user sees, and `hc` starts, reads and messages agents. Run `herdr-app --skill` and `hc --skill` once. `<t>` is the session name (`--name <issue-id>`) or its terminal address (`t7`).
