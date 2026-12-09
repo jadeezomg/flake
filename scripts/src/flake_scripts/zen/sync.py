@@ -22,7 +22,6 @@ from flake_scripts.zen.session import (
     iter_space_nix_rows,
     load_pinned_per_space,
     nix_escape,
-    normalize_zen_tab_id,
     slug,
 )
 
@@ -108,11 +107,23 @@ def _private_pin_ids() -> set[str]:
             "not writing pins.nix"
         )
     return {
-        str(pin["id"]).lower()
+        pin_id
         for src in sources
         for space in src.values()
-        for pin in space.values()
+        for pin_id in _pin_ids(space)
     }
+
+
+def _pin_ids(pins: dict) -> set[str]:
+    """Every live pin id in a space, including pins nested under folders."""
+    found: set[str] = set()
+    for pin in pins.values():
+        if pin.get("id"):
+            found.add(str(pin["id"]).lower())
+        nested = pin.get("pins")
+        if isinstance(nested, dict):
+            found |= _pin_ids(nested)
+    return found
 
 
 def _unique_nix_key(base: str, seen: set[str]) -> str:
@@ -127,8 +138,8 @@ def _unique_nix_key(base: str, seen: set[str]) -> str:
 
 def _render_spaces(spaces_list):
     lines = [
-        f'    "{key}" = {{ id = "{sid}"; icon = "{icon}"; position = {pos}; }};'
-        for key, sid, icon, pos in iter_space_nix_rows(spaces_list)
+        f'    "{key}" = {{ icon = "{icon}"; position = {pos}; }};'
+        for key, _, icon, pos in iter_space_nix_rows(spaces_list)
     ]
     body = "\n".join(lines)
     return (
@@ -138,48 +149,56 @@ def _render_spaces(spaces_list):
     )
 
 
-def _pin_frag(
+# A pin or folder is (key, props, children): props maps option names to Nix
+# expressions, and children are the pins nested under a folder pin. The module
+# derives every id from the attribute path, so the generator writes no ids:
+# child pins nest under their folder instead of naming it in folderParentId.
+Node = tuple[str, dict[str, str], list]
+
+
+def _pin_node(
     *,
-    pin_id: str,
+    key: str,
     url: str,
     essential: bool,
     position: int,
-    folder_id: str | None = None,
     container_id: int | None = None,
-) -> str:
-    lines = [
-        f'      id = "{pin_id}";',
-        f'      url = "{nix_escape(url)}";',
-        f"      isEssential = {'true' if essential else 'false'};",
-        f"      position = {position};",
-    ]
-    if folder_id:
-        lines.append(f'      folderParentId = "{folder_id}";')
+) -> Node:
+    props = {
+        "url": f'"{nix_escape(url)}"',
+        "isEssential": "true" if essential else "false",
+        "position": str(position),
+    }
     if container_id is not None:
-        lines.append(f"      container = {int(container_id)};")
+        props["container"] = str(int(container_id))
+    return (key, props, [])
+
+
+def _folder_node(*, key: str, position: int) -> Node:
+    return (
+        key,
+        {
+            "isGroup": "true",
+            "isFolderCollapsed": "true",
+            "editedTitle": "true",
+            "position": str(position),
+        },
+        [],
+    )
+
+
+def _render_attrset(entries, depth: int) -> str:
+    pad = "  " * depth
+    lines = []
+    for key, props, children in entries:
+        lines.append(f'{pad}"{key}" = {{')
+        lines.extend(f"{pad}  {name} = {value};" for name, value in props.items())
+        if children:
+            lines.append(f"{pad}  pins = {{")
+            lines.append(_render_attrset(children, depth + 2))
+            lines.append(f"{pad}  }};")
+        lines.append(f"{pad}}};")
     return "\n".join(lines)
-
-
-def _folder_frag(
-    *,
-    fid: str,
-    position: int,
-    parent_id: str | None = None,
-) -> str:
-    lines = [
-        f'      id = "{fid}";',
-        "      isGroup = true;",
-        "      isFolderCollapsed = true;",
-        "      editedTitle = true;",
-        f"      position = {position};",
-    ]
-    if parent_id:
-        lines.append(f'      folderParentId = "{parent_id}";')
-    return "\n".join(lines)
-
-
-def _attrset_body(entries) -> str:
-    return "\n".join('    "' + k + '" = {\n' + v + "\n    };" for k, v in entries)
 
 
 def _render_pins(windows, folders, spaces_list, private_ids=frozenset()):
@@ -187,20 +206,27 @@ def _render_pins(windows, folders, spaces_list, private_ids=frozenset()):
 
     Essentials stay in the flat `pins` set. With
     `zen.workspaces.separate-essentials = false` they belong to every space, so
-    they have no owning space to nest under. Every other pin and folder nests
-    under its space, which makes the `workspace = spaces."X".id` pairing
-    unnecessary — the module derives it from the owning space.
+    they have no owning space to nest under. Every other pin nests under its
+    space, and pins inside a folder nest under that folder pin, which makes
+    both `id` and `folderParentId` unnecessary.
     """
     space_rows = iter_space_nix_rows(spaces_list)
     space_to_key = {sid: key for key, sid, _, _ in space_rows}
-    essentials: list[tuple[str, str]] = []
-    scoped: dict[str, list[tuple[str, str]]] = {}
+    essentials: list[Node] = []
+    scoped: dict[str, list[Node]] = {}
+    # Folder nodes per space, keyed by the live folder id, for the pin nesting.
+    folders_by_space: dict[str, dict[str, Node]] = {}
+    # (space, folder id) -> live parent folder id.
+    folder_parents: dict[tuple[str, str], str] = {}
     seen_urls_essential: set[str] = set()
     # Keys are namespaced per space, so equal titles in different spaces keep
     # their name instead of getting a _1 suffix.
     seen_keys: dict[str, set[str]] = {}
     pos_essential = 101
     pos_pin = 201
+
+    def space_of(raw_space: str | None, name: str | None) -> str:
+        return space_to_key.get(raw_space or "", nix_escape(name or "Default"))
 
     def key_for(namespace: str, base: str) -> str:
         return _unique_nix_key(base, seen_keys.setdefault(namespace, set()))
@@ -218,54 +244,69 @@ def _render_pins(windows, folders, spaces_list, private_ids=frozenset()):
             seen_urls_essential.add(url)
             title = p.get("title") or slug(None, url)
             key = key_for("", title or slug(None, url))
-            frag = _pin_frag(
-                pin_id=normalize_zen_tab_id(p.get("tabId")),
-                url=url,
-                essential=True,
-                position=pos_essential,
-                container_id=p.get("containerId"),
+            essentials.append(
+                _pin_node(
+                    key=key,
+                    url=url,
+                    essential=True,
+                    position=pos_essential,
+                    container_id=p.get("containerId"),
+                )
             )
-            essentials.append((key, frag))
             pos_essential += 1
 
+    # Folders first, so a pin can nest under the folder that owns it.
     for f in folders:
-        nix_space = space_to_key.get(
-            f.get("spaceId") or "", nix_escape(f.get("spaceName") or "Default")
-        )
-        key = key_for(nix_space, (f.get("name") or "").strip() or "Folder")
-        frag = _folder_frag(
-            fid=f.get("id") or "",
-            position=f.get("position", 1000),
-            parent_id=f.get("parentId"),
-        )
-        scoped.setdefault(nix_space, []).append((key, frag))
+        space = space_of(f.get("spaceId"), f.get("spaceName"))
+        key = key_for(space, (f.get("name") or "").strip() or "Folder")
+        node = _folder_node(key=key, position=f.get("position", 1000))
+        scoped.setdefault(space, []).append(node)
+        fid = str(f.get("id") or "")
+        if fid:
+            folders_by_space.setdefault(space, {})[fid] = node
+            if f.get("parentId"):
+                folder_parents[(space, fid)] = str(f["parentId"])
+
+    # Then hang each folder under its parent folder (nested folders).
+    for (space, fid), parent_id in folder_parents.items():
+        node = folders_by_space[space][fid]
+        parent = folders_by_space[space].get(parent_id)
+        if parent is None or parent is node:
+            continue
+        siblings = scoped[space]
+        for i, item in enumerate(siblings):
+            if item is node:
+                del siblings[i]
+                break
+        parent[2].append(node)
 
     for group in windows:
-        nix_space = space_to_key.get(
-            group.get("spaceId") or "", nix_escape(group.get("spaceName") or "Default")
-        )
+        space = space_of(group.get("spaceId"), group.get("spaceName"))
         for p in group["pins"]:
             if p.get("isEssential") or is_private(p):
                 continue
             url = p["url"]
             title = p.get("title") or slug(None, url)
-            key = key_for(nix_space, slug(title, url))
-            frag = _pin_frag(
-                pin_id=normalize_zen_tab_id(p.get("tabId")),
+            key = key_for(space, slug(title, url))
+            node = _pin_node(
+                key=key,
                 url=url,
                 essential=False,
                 position=pos_pin,
-                folder_id=p.get("folderId"),
                 container_id=p.get("containerId"),
             )
             pos_pin += 1
-            scoped.setdefault(nix_space, []).append((key, frag))
+            folder = folders_by_space.get(space, {}).get(str(p.get("folderId") or ""))
+            if folder is not None:
+                folder[2].append(node)
+            else:
+                scoped.setdefault(space, []).append(node)
 
     ordered = [key for key, _, _, _ in space_rows if key in scoped]
     ordered += [key for key in scoped if key not in set(ordered)]
     space_blocks = "\n".join(
         f'    "{key}" = baseSpaces."{key}" // {{\n      pins = {{\n'
-        + _attrset_body(scoped[key])
+        + _render_attrset(scoped[key], 3)
         + "\n      };\n    };"
         for key in ordered
     )
@@ -278,7 +319,7 @@ def _render_pins(windows, folders, spaces_list, private_ids=frozenset()):
         f"# access to zen-sessions.jsonlz4, and silently skips the update otherwise.\n"
         f"_: let\n  baseSpaces = (import ./spaces.nix {{}}).spaces;\nin {{\n"
         f"  pinsForce = true;\n  pins = {{\n"
-        + _attrset_body(essentials)
+        + _render_attrset(essentials, 2)
         + "\n  };\n"
         + spaces_attr
         + "}\n"

@@ -9,73 +9,61 @@ in
   pinsForce = true;
   pins = {
     "Inbox | me@jadee.fyi | Proton Mail" = {
-      id = "0ba4edca-7793-4f99-bb51-da870b58f8bf";
       url = "https://mail.proton.me/u/1/inbox";
       isEssential = true;
       position = 101;
     };
     "(2) YouTube" = {
-      id = "9b78642f-0c6b-4caf-af02-9136b6363b5f";
       url = "https://www.youtube.com/";
       isEssential = true;
       position = 102;
     };
     "Reddit - The heart of the internet" = {
-      id = "78d70083-a115-4ea1-a25a-be9bc67ca1df";
       url = "https://www.reddit.com/";
       isEssential = true;
       position = 103;
     };
     "GitHub" = {
-      id = "3a024515-6733-42bc-b698-4982f30c2be6";
       url = "https://github.com/";
       isEssential = true;
       position = 104;
     };
     "(216) Discord | #poe2-builds | Rentner mit Keyboard" = {
-      id = "5fb91047-d89a-47fd-8a68-0eb8f1ac0f9e";
       url = "https://discord.com/channels/1143944016535228419/1311062719453069324";
       isEssential = true;
       position = 105;
     };
     "WhatsApp" = {
-      id = "153b7d18-01a9-4159-abb5-92973ed5318b";
       url = "https://web.whatsapp.com/";
       isEssential = true;
       position = 106;
     };
-    "AgentsView" = {
-      id = "556d605c-d935-43ec-a665-1a628a331d05";
+    "Sessions · AgentsView" = {
       url = "https://sessions.jadee.fyi/";
       isEssential = true;
       position = 107;
     };
     "unraid/Login" = {
-      id = "98dbc3e9-ee34-44a2-8d1a-5539fa7dea98";
       url = "https://unraid.jadee.fyi/";
       isEssential = true;
       position = 108;
     };
     "Cinny | Site" = {
-      id = "acd60e5b-e366-4d3b-923e-f136240146d8";
       url = "https://cinny.in/";
       isEssential = true;
       position = 109;
     };
     "Hermes Agent - Dashboard" = {
-      id = "05f3ae1b-e6d9-493c-9d96-82b6a9fdd8ee";
       url = "https://hermes.jadee.fyi/sessions";
       isEssential = true;
       position = 110;
     };
     "All Systems / Beszel" = {
-      id = "37f38f75-dd77-4669-845d-016505050dd3";
       url = "https://beszel.jadee.fyi/";
       isEssential = true;
       position = 111;
     };
     "jadee" = {
-      id = "d4e09ba4-df20-47c9-ad63-e24469583379";
       url = "https://home.jadee.fyi/";
       isEssential = true;
       position = 112;
@@ -85,13 +73,11 @@ in
     "Home" = baseSpaces."Home" // {
       pins = {
         "Home - Mastodon" = {
-          id = "9f74dc7f-0ec6-4984-ba38-e9a1b39e092a";
           url = "https://mastodon.social/home";
           isEssential = false;
           position = 201;
         };
         "Bsky" = {
-          id = "f1fe4232-6099-4c13-98d8-8578bd5822ac";
           url = "https://bsky.app/";
           isEssential = false;
           position = 202;
@@ -101,99 +87,81 @@ in
     "Development" = baseSpaces."Development" // {
       pins = {
         "Hosting" = {
-          id = "{1781804380368-15}";
           isGroup = true;
           isFolderCollapsed = true;
           editedTitle = true;
-          position = 1003;
+          position = 1000;
+          pins = {
+            "OpenRouter" = {
+              url = "https://openrouter.ai/";
+              isEssential = false;
+              position = 204;
+            };
+            "Machines - Tailscale" = {
+              url = "https://login.tailscale.com/admin/machines";
+              isEssential = false;
+              position = 205;
+            };
+            "Cloudflare" = {
+              url = "https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fregistrar%2Fregister%2Fcheckout%2FeyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkb21haW4iOiJqYWRlZS5meWkiLCJpYXQiOjE3NDMyNjQxNzV9.Q3jeCws--S7Nu2MfntaX45NQ6M4f_ZSfSsh1R9eEW8s";
+              isEssential = false;
+              position = 206;
+            };
+            "OpenCode Console" = {
+              url = "https://opencode.ai/console/";
+              isEssential = false;
+              position = 207;
+            };
+          };
         };
         "Nix" = {
-          id = "{1775769307141-35}";
           isGroup = true;
           isFolderCollapsed = true;
           editedTitle = true;
-          position = 1004;
+          position = 1001;
+          pins = {
+            "NixOS Search - Packages" = {
+              url = "https://search.nixos.org/packages?type=packages&channel=unstable&query=asd";
+              isEssential = false;
+              position = 208;
+            };
+            "Home Manager - Option Search" = {
+              url = "https://home-manager-options.extranix.com/?query&release=master";
+              isEssential = false;
+              position = 209;
+            };
+            "NixOS Wiki" = {
+              url = "https://nixos.wiki/";
+              isEssential = false;
+              position = 210;
+            };
+            "nixoffical wiki - Google Search" = {
+              url = "https://www.google.com/search?client=firefox-b-d&channel=entpr&q=nixoffical%20wiki";
+              isEssential = false;
+              position = 211;
+            };
+          };
         };
         "Open WebUI" = {
-          id = "7ed6893c-7d52-4493-b74a-81d1fccd40a5";
           url = "https://chat.jadee.fyi/";
           isEssential = false;
           position = 203;
-        };
-        "OpenRouter" = {
-          id = "c6796b44-ce0e-4301-80e9-4a7580b504ed";
-          url = "https://openrouter.ai/";
-          isEssential = false;
-          position = 204;
-          folderParentId = "{1781804380368-15}";
-        };
-        "Machines - Tailscale" = {
-          id = "02b17117-aeee-4c2a-a944-4bcc2c7f656d";
-          url = "https://login.tailscale.com/admin/machines";
-          isEssential = false;
-          position = 205;
-          folderParentId = "{1781804380368-15}";
-        };
-        "Cloudflare" = {
-          id = "dea65fe2-aca7-43e6-80f3-66cb8c4d0700";
-          url = "https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fregistrar%2Fregister%2Fcheckout%2FeyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkb21haW4iOiJqYWRlZS5meWkiLCJpYXQiOjE3NDMyNjQxNzV9.Q3jeCws--S7Nu2MfntaX45NQ6M4f_ZSfSsh1R9eEW8s";
-          isEssential = false;
-          position = 206;
-          folderParentId = "{1781804380368-15}";
-        };
-        "OpenCode Console" = {
-          id = "8b741cf1-22a4-4962-bd73-d60f43b0e9a2";
-          url = "https://opencode.ai/console/";
-          isEssential = false;
-          position = 207;
-          folderParentId = "{1781804380368-15}";
-        };
-        "NixOS Search - Packages" = {
-          id = "ff1c9c5d-10a5-4792-9bff-48ed684fa7a1";
-          url = "https://search.nixos.org/packages?type=packages&channel=unstable&query=asd";
-          isEssential = false;
-          position = 208;
-          folderParentId = "{1775769307141-35}";
-        };
-        "Home Manager - Option Search" = {
-          id = "ecae3cd0-f530-479f-9308-62c33b0b13a8";
-          url = "https://home-manager-options.extranix.com/?query&release=master";
-          isEssential = false;
-          position = 209;
-          folderParentId = "{1775769307141-35}";
-        };
-        "NixOS Wiki" = {
-          id = "14113b39-2a39-406b-b987-531863321d28";
-          url = "https://nixos.wiki/";
-          isEssential = false;
-          position = 210;
-          folderParentId = "{1775769307141-35}";
-        };
-        "nixoffical wiki - Google Search" = {
-          id = "7ea2c191-5af8-45e6-9470-f08d25c48b2d";
-          url = "https://www.google.com/search?client=firefox-b-d&channel=entpr&q=nixoffical%20wiki";
-          isEssential = false;
-          position = 211;
-          folderParentId = "{1775769307141-35}";
         };
       };
     };
     "Shopping" = baseSpaces."Shopping" // {
       pins = {
         "Mydealz" = {
-          id = "d37bad11-fbf6-43db-a280-2aaf4c506609";
           url = "https://www.mydealz.de/deals-new";
           isEssential = false;
           position = 212;
         };
         "Geizhals Preisvergleich Deutschland" = {
-          id = "97196af9-eb6a-425b-acdf-39e19e996151";
           url = "https://geizhals.de/";
           isEssential = false;
           position = 213;
         };
         "hhv" = {
-          id = "a173efd9-49cc-467d-938b-4f3a0d0a9328";
           url = "https://www.hhv.de/en-DE-EUR-us/clothing";
           isEssential = false;
           position = 214;
@@ -203,19 +171,16 @@ in
     "Themes" = baseSpaces."Themes" // {
       pins = {
         "Introduction - Stylix" = {
-          id = "4e38f77f-020d-47f5-b250-429c30b93123";
           url = "https://nix-community.github.io/stylix/";
           isEssential = false;
           position = 233;
         };
         "Danklinux" = {
-          id = "2403cb1d-efd1-437c-afc0-6c107f675735";
           url = "https://danklinux.com/";
           isEssential = false;
           position = 234;
         };
         "Github_1" = {
-          id = "ec56b7ed-f746-4f38-b62e-024f0656f39c";
           url = "https://github.com/AvengeMedia/DankMaterialShell?tab=readme-ov-file";
           isEssential = false;
           position = 235;
@@ -225,265 +190,211 @@ in
     "Games" = baseSpaces."Games" // {
       pins = {
         "War Thunder" = {
-          id = "{1776271316796-17}";
-          isGroup = true;
-          isFolderCollapsed = true;
-          editedTitle = true;
-          position = 1000;
-        };
-        "Diablo 2" = {
-          id = "{1776271297993-96}";
-          isGroup = true;
-          isFolderCollapsed = true;
-          editedTitle = true;
-          position = 1001;
-        };
-        "World of Warcraft" = {
-          id = "{1792876051266-98}";
           isGroup = true;
           isFolderCollapsed = true;
           editedTitle = true;
           position = 1002;
+          pins = {
+            "Warthunder" = {
+              url = "https://warthunder.com/en/news/";
+              isEssential = false;
+              position = 216;
+            };
+            "Gaijin" = {
+              url = "https://store.gaijin.net/catalog.php?category=WarThunder&partner=News&partner_val=8jrteghy";
+              isEssential = false;
+              position = 217;
+            };
+            "Gaijin Market" = {
+              url = "https://trade.gaijin.net/";
+              isEssential = false;
+              position = 218;
+            };
+            "Warthunder_1" = {
+              url = "https://live.warthunder.com/feed/camouflages/?q=%23vrcc";
+              isEssential = false;
+              position = 219;
+            };
+            "War Thunder Partner Bonuses" = {
+              url = "https://wtpb.net/";
+              isEssential = false;
+              position = 220;
+            };
+            "Google" = {
+              url = "https://docs.google.com/spreadsheets/d/1oNwp_MXszU5J2dcaz5IoCtSAQ-infPdOWhwtJXqtrwU/edit?pli=1&gid=325556979#gid=325556979";
+              isEssential = false;
+              position = 221;
+            };
+          };
+        };
+        "Diablo 2" = {
+          isGroup = true;
+          isFolderCollapsed = true;
+          editedTitle = true;
+          position = 1003;
+          pins = {
+            "Diablo 2 Runeword Calculator - PureDiabl" = {
+              url = "https://www.purediablo.com/diablo-2/runeword-calculator";
+              isEssential = false;
+              position = 222;
+            };
+            "Diablo 2 Resurrected and Diablo 2 Classi" = {
+              url = "https://www.purediablo.com/diablo-2";
+              isEssential = false;
+              position = 223;
+            };
+            "D2runewizard" = {
+              url = "https://d2runewizard.com/runeword-calculator?__cf_chl_tk=YKkhsYiICwms7rvueW_rAXMQ3nUmmF7S59dcL5jQtmM-1777134630-1.0.1.1-Ko1H2VL1fbflV_PoXc5cmAUo4oGvqu02IcIw36QSQIk";
+              isEssential = false;
+              position = 224;
+            };
+            "Summoner Warlock Endgame Build Guide for" = {
+              url = "https://maxroll.gg/d2/guides/summoner-warlock-guide";
+              isEssential = false;
+              position = 225;
+            };
+            "All Diablo 2 Resurrected Cube Recipes •" = {
+              url = "https://diablo2.io/recipes/";
+              isEssential = false;
+              position = 226;
+            };
+          };
+        };
+        "World of Warcraft" = {
+          isGroup = true;
+          isFolderCollapsed = true;
+          editedTitle = true;
+          position = 1004;
+          pins = {
+            "Forever News and Guides" = {
+              url = "https://www.wowhead.com/forever/news";
+              isEssential = false;
+              position = 227;
+            };
+            "WoW Forever Map - interactive map for Wo" = {
+              url = "https://wowforevermap.com/";
+              isEssential = false;
+              position = 228;
+            };
+            "Blizzard" = {
+              url = "https://us.forums.blizzard.com/en/wow/c/wow-forever/346";
+              isEssential = false;
+              position = 229;
+            };
+            "World of Warcraft Addons - CurseForge" = {
+              url = "https://www.curseforge.com/wow";
+              isEssential = false;
+              position = 230;
+            };
+            "Patch Notes - EllesmereUI" = {
+              url = "https://ellesmereui.com/patch-notes";
+              isEssential = false;
+              position = 231;
+            };
+            "Talentsforever" = {
+              url = "https://talentsforever.com/";
+              isEssential = false;
+              position = 232;
+            };
+          };
         };
         "Protondb" = {
-          id = "cf6593e6-54f8-4c98-89c8-1c628664c2cf";
           url = "https://www.protondb.com/app/236390";
           isEssential = false;
           position = 215;
-        };
-        "Warthunder" = {
-          id = "78a9def4-f240-4cfa-b853-cb7d833e5e1f";
-          url = "https://warthunder.com/en/news/";
-          isEssential = false;
-          position = 216;
-          folderParentId = "{1776271316796-17}";
-        };
-        "Gaijin" = {
-          id = "d7c98010-35ea-470d-9b7c-3b2650a879ad";
-          url = "https://store.gaijin.net/catalog.php?category=WarThunder&partner=News&partner_val=8jrteghy";
-          isEssential = false;
-          position = 217;
-          folderParentId = "{1776271316796-17}";
-        };
-        "Gaijin Market" = {
-          id = "217f5056-565c-4131-9209-2efbe19aaffb";
-          url = "https://trade.gaijin.net/";
-          isEssential = false;
-          position = 218;
-          folderParentId = "{1776271316796-17}";
-        };
-        "Warthunder_1" = {
-          id = "b9323a7a-f3e7-439f-ac7d-0a56ab56b4e1";
-          url = "https://live.warthunder.com/feed/camouflages/?q=%23vrcc";
-          isEssential = false;
-          position = 219;
-          folderParentId = "{1776271316796-17}";
-        };
-        "War Thunder Partner Bonuses" = {
-          id = "eab057de-7c16-4696-81c7-093deada68a8";
-          url = "https://wtpb.net/";
-          isEssential = false;
-          position = 220;
-          folderParentId = "{1776271316796-17}";
-        };
-        "Google" = {
-          id = "9fc59755-81f5-4826-8fac-fb8f81256197";
-          url = "https://docs.google.com/spreadsheets/d/1oNwp_MXszU5J2dcaz5IoCtSAQ-infPdOWhwtJXqtrwU/edit?pli=1&gid=325556979#gid=325556979";
-          isEssential = false;
-          position = 221;
-          folderParentId = "{1776271316796-17}";
-        };
-        "Diablo 2 Runeword Calculator - PureDiabl" = {
-          id = "6743c503-2f65-4f56-9946-ee3c1347b2fa";
-          url = "https://www.purediablo.com/diablo-2/runeword-calculator";
-          isEssential = false;
-          position = 222;
-          folderParentId = "{1776271297993-96}";
-        };
-        "Diablo 2 Resurrected and Diablo 2 Classi" = {
-          id = "b5b20d50-ad58-4152-a399-1a0b1a959284";
-          url = "https://www.purediablo.com/diablo-2";
-          isEssential = false;
-          position = 223;
-          folderParentId = "{1776271297993-96}";
-        };
-        "D2runewizard" = {
-          id = "f22f858e-39f6-433c-8eae-4f4d85b62978";
-          url = "https://d2runewizard.com/runeword-calculator?__cf_chl_tk=YKkhsYiICwms7rvueW_rAXMQ3nUmmF7S59dcL5jQtmM-1777134630-1.0.1.1-Ko1H2VL1fbflV_PoXc5cmAUo4oGvqu02IcIw36QSQIk";
-          isEssential = false;
-          position = 224;
-          folderParentId = "{1776271297993-96}";
-        };
-        "Summoner Warlock Endgame Build Guide for" = {
-          id = "f3283e15-0f38-4911-abce-c84ed4f4a040";
-          url = "https://maxroll.gg/d2/guides/summoner-warlock-guide";
-          isEssential = false;
-          position = 225;
-          folderParentId = "{1776271297993-96}";
-        };
-        "All Diablo 2 Resurrected Cube Recipes •" = {
-          id = "be8c0181-ace3-424f-b187-1f80cfd8991f";
-          url = "https://diablo2.io/recipes/";
-          isEssential = false;
-          position = 226;
-          folderParentId = "{1776271297993-96}";
-        };
-        "Forever News and Guides" = {
-          id = "0a9bda9a-cc27-4eaf-868e-bfce6f7c8327";
-          url = "https://www.wowhead.com/forever/news";
-          isEssential = false;
-          position = 227;
-          folderParentId = "{1792876051266-98}";
-        };
-        "WoW Forever Map - interactive map for Wo" = {
-          id = "e0c53691-0b73-4320-b31d-526cbccf20b4";
-          url = "https://wowforevermap.com/";
-          isEssential = false;
-          position = 228;
-          folderParentId = "{1792876051266-98}";
-        };
-        "Blizzard" = {
-          id = "576b0ca4-bed8-4f61-a44d-32169e22f66c";
-          url = "https://us.forums.blizzard.com/en/wow/c/wow-forever/346";
-          isEssential = false;
-          position = 229;
-          folderParentId = "{1792876051266-98}";
-        };
-        "World of Warcraft Addons - CurseForge" = {
-          id = "0a84da60-6ef6-4083-bc9e-5cebf9f27029";
-          url = "https://www.curseforge.com/wow";
-          isEssential = false;
-          position = 230;
-          folderParentId = "{1792876051266-98}";
-        };
-        "Patch Notes - EllesmereUI" = {
-          id = "26f5ae2e-77a1-4a46-87c2-60ab55c84fde";
-          url = "https://ellesmereui.com/patch-notes";
-          isEssential = false;
-          position = 231;
-          folderParentId = "{1792876051266-98}";
-        };
-        "Talentsforever" = {
-          id = "0d5efc2b-f0cf-422f-8fd8-c443b9d42f8f";
-          url = "https://talentsforever.com/";
-          isEssential = false;
-          position = 232;
-          folderParentId = "{1792876051266-98}";
         };
       };
     };
     "Downloads" = baseSpaces."Downloads" // {
       pins = {
         "Download Clients" = {
-          id = "2eeb86a1-ed2e-4608-8faf-2fff492b1464";
           isGroup = true;
           isFolderCollapsed = true;
           editedTitle = true;
           position = 1005;
+          pins = {
+            "JDownloader 2" = {
+              url = "https://jdownloader.jadee.fyi/";
+              isEssential = false;
+              position = 237;
+            };
+            "qBittorrent" = {
+              url = "https://qbittorrent.jadee.fyi/";
+              isEssential = false;
+              position = 238;
+            };
+            "LinkSnappy - Get your files as a premium" = {
+              url = "https://linksnappy.com/home";
+              isEssential = false;
+              position = 239;
+            };
+            "SABnzbd" = {
+              url = "https://sabnzbd.jadee.fyi/";
+              isEssential = false;
+              position = 240;
+            };
+            "Premiumize" = {
+              url = "https://www.premiumize.me/";
+              isEssential = false;
+              position = 241;
+            };
+          };
         };
         "Arr Stack" = {
-          id = "99e147cc-4caf-47d8-9aff-4173cae0badb";
           isGroup = true;
           isFolderCollapsed = true;
           editedTitle = true;
           position = 1006;
+          pins = {
+            "Sonarr" = {
+              url = "https://sonarr.jadee.fyi/";
+              isEssential = false;
+              position = 242;
+            };
+            "Radarr" = {
+              url = "https://radarr.jadee.fyi/";
+              isEssential = false;
+              position = 243;
+            };
+            "Lidarr" = {
+              url = "https://lidarr.jadee.fyi/";
+              isEssential = false;
+              position = 244;
+            };
+            "Prowlarr" = {
+              url = "https://prowlarr.jadee.fyi/";
+              isEssential = false;
+              position = 245;
+            };
+            "Bazarr" = {
+              url = "https://bazarr.jadee.fyi/";
+              isEssential = false;
+              position = 246;
+            };
+          };
         };
         "Media Servers" = {
-          id = "013163e2-4100-4d25-8698-189f8fb27f2d";
           isGroup = true;
           isFolderCollapsed = true;
           editedTitle = true;
           position = 1007;
+          pins = {
+            "Jellyfin" = {
+              url = "https://jellyfin.jadee.fyi/";
+              isEssential = false;
+              position = 247;
+            };
+            "Plex" = {
+              url = "https://plex.jadee.fyi/";
+              isEssential = false;
+              position = 248;
+            };
+          };
         };
         "Seerr" = {
-          id = "7be8383b-0734-4547-af55-1d6d4026d568";
           url = "https://seerr.jadee.fyi/";
           isEssential = false;
           position = 236;
-        };
-        "JDownloader 2" = {
-          id = "71c66a44-3f74-4149-9714-fb2a5b5af39b";
-          url = "https://jdownloader.jadee.fyi/";
-          isEssential = false;
-          position = 237;
-          folderParentId = "2eeb86a1-ed2e-4608-8faf-2fff492b1464";
-        };
-        "qBittorrent" = {
-          id = "4d625060-e07c-4486-a418-3a6ec5f88bc6";
-          url = "https://qbittorrent.jadee.fyi/";
-          isEssential = false;
-          position = 238;
-          folderParentId = "2eeb86a1-ed2e-4608-8faf-2fff492b1464";
-        };
-        "LinkSnappy - Get your files as a premium" = {
-          id = "b19c8441-18b9-4cfb-ad0d-c6151f2cd526";
-          url = "https://linksnappy.com/home";
-          isEssential = false;
-          position = 239;
-          folderParentId = "2eeb86a1-ed2e-4608-8faf-2fff492b1464";
-        };
-        "SABnzbd" = {
-          id = "b5d1e5de-cb08-4f4e-9a3d-36be211e1a9c";
-          url = "https://sabnzbd.jadee.fyi/";
-          isEssential = false;
-          position = 240;
-          folderParentId = "2eeb86a1-ed2e-4608-8faf-2fff492b1464";
-        };
-        "Premiumize" = {
-          id = "ba982a0b-5742-433c-9aea-e094f469a452";
-          url = "https://www.premiumize.me/";
-          isEssential = false;
-          position = 241;
-          folderParentId = "2eeb86a1-ed2e-4608-8faf-2fff492b1464";
-        };
-        "Sonarr" = {
-          id = "e1f41415-ac6e-454b-89bc-a9d834709996";
-          url = "https://sonarr.jadee.fyi/";
-          isEssential = false;
-          position = 242;
-          folderParentId = "99e147cc-4caf-47d8-9aff-4173cae0badb";
-        };
-        "Radarr" = {
-          id = "df2e7f9d-9dd7-4a99-b0df-20a86f1bbc9e";
-          url = "https://radarr.jadee.fyi/";
-          isEssential = false;
-          position = 243;
-          folderParentId = "99e147cc-4caf-47d8-9aff-4173cae0badb";
-        };
-        "Lidarr" = {
-          id = "2fcb532d-ab4e-4389-b4f3-80353e929aee";
-          url = "https://lidarr.jadee.fyi/";
-          isEssential = false;
-          position = 244;
-          folderParentId = "99e147cc-4caf-47d8-9aff-4173cae0badb";
-        };
-        "Prowlarr" = {
-          id = "8f6f65ec-86a1-4211-be9e-e6c6d8decf72";
-          url = "https://prowlarr.jadee.fyi/";
-          isEssential = false;
-          position = 245;
-          folderParentId = "99e147cc-4caf-47d8-9aff-4173cae0badb";
-        };
-        "Bazarr" = {
-          id = "ef2fcc8b-fb84-4a8c-809e-8ef256e07fb1";
-          url = "https://bazarr.jadee.fyi/";
-          isEssential = false;
-          position = 246;
-          folderParentId = "99e147cc-4caf-47d8-9aff-4173cae0badb";
-        };
-        "Jellyfin" = {
-          id = "50a08368-d776-4aab-86d5-c4eb03753e6d";
-          url = "https://jellyfin.jadee.fyi/";
-          isEssential = false;
-          position = 247;
-          folderParentId = "013163e2-4100-4d25-8698-189f8fb27f2d";
-        };
-        "Plex" = {
-          id = "8e096e61-6265-482a-9434-be6a99942cb4";
-          url = "https://plex.jadee.fyi/";
-          isEssential = false;
-          position = 248;
-          folderParentId = "013163e2-4100-4d25-8698-189f8fb27f2d";
         };
       };
     };
