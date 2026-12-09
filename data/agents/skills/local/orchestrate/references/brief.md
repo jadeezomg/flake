@@ -1,6 +1,6 @@
 # Session brief
 
-Fill in each `<…>`. Keep the fixed sections as they are: understand first, work with the user, the browser rule, the review and the report. A short brief that names its sources beats a long one that copies them.
+Fill in each `<…>`. Keep the fixed sections as they are: understand first, work with the user, the browser rule, the review and the report. If the sessions share no numbered record, leave out the shared record line (item 4 of "Work with the user"). A short brief that names its sources beats a long one that copies them.
 
 ```markdown
 # Your task: <issue id> (<short title>)
@@ -37,6 +37,7 @@ You work with the user, not in place of the user.
 1. Ask through the ask tool whenever the code, the docs and the tracker leave a choice open. Ask, and do not guess.
 2. Ask before each commit, each push, each change outside this worktree (a sheet, a recipe, a table, a deploy) and each tracker change. Show what it changes.
 3. After each part of the task, report in 2 or 3 lines what you did and what comes next.
+4. Do not write into <the shared record> yourself. Send your entry to the orchestrator with `hc send <orchestrator name> "<entry>"`, and use the number that it sends back.
 
 ## Browser
 

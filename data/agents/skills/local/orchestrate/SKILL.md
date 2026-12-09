@@ -24,6 +24,7 @@ The steps below use Herdr.app (`$HC_TERMINAL_ID` is set). The [Herdr app](#herdr
 - **Models.** Follow the model rule below.
 - **System changes go to the flake session.** Follow the flake session rule below.
 - **Your own worktree.** Follow the orchestrator worktree rule below.
+- **One writer for a shared record.** You are the only writer of a shared document with numbered entries, such as a decision record. A Linear document has no lock, so two sessions that append at the same time can take the same number. Put the shared record line of the brief into each brief. A session sends you its entry with `hc send <your name>`. Take the next number and write the entry. If the entry replaces an older one, mark the older one. Send the number back to the session.
 - **Improve this skill.** After a few rounds of sessions, or after a problem that cost time, propose a change of this skill to the user. Say what happened and which line to add or change. After a yes, send the change to the flake session.
 
 ## 1. Pick the work
@@ -40,7 +41,7 @@ The user chooses your own model. Do not change it, and do not ask the user to ch
 Each session that you start runs Opus or Sonnet. You choose the model for each task:
 
 - `opus`: open design questions, a wide or unclear scope, several systems, live systems (a deploy, data, a recipe), security, a migration, or a hard bug.
-- `sonnet`: a clear scope with a testable "Done means", for example a small fix, a test, a doc or config change, or a mechanical refactor.
+- `sonnet`: a clear scope with a testable "Done means", for example a small fix, a test, a doc or configuration change, or a mechanical refactor.
 - If you are not sure, choose `opus`. The user can change your choice.
 
 ## The flake session rule
@@ -86,15 +87,15 @@ An orchestrator of a customer project runs in its own worktree and space, not in
 
 ## 3. Watch
 
-- `hc get <t>` shows the status; `working` can mean done. Read the terminal: `hc read <t> --lines 80`.
+- `hc get <t>` shows the status. A session that shows `working` can be done. Read the terminal: `hc read <t> --lines 80`.
 - `hc get <t>` shows `blocked`, and `hc send` exits with code 9. Read the terminal with `hc read <t> --lines 80`, and tell the user.
-- Dim text in a session's input box is Claude Code's suggested next prompt, not the user's input. The app shows it dim; do not treat it as an answer.
+- Dim text in a session's input box is Claude Code's suggested next prompt, not the user's input. The app shows it dim. Do not treat it as an answer.
 - To pass a decision or a change of plan: `hc send <t> "From the orchestrator, with the user's decision: …"`.
 - When a session finishes, read its whole report, and check the commits and files that it names.
 
 ## 4. Review and land
 
-1. Review each finished change before it lands. The session runs `request-review` (an omp reviewer in its own Herdr.app terminal), or you start a review subagent with the diff and no conclusion of yours. A requested review is open until its report arrives. Read the report, and check that the agreed fixes passed the checks. The user decides each Must fix finding that is still open. Land only after that.
+1. Review each finished change before it lands. The session runs `request-review`, which starts an omp reviewer in its own Herdr.app terminal. As an alternative, you start a review subagent with the diff and no conclusion of yours. A requested review is open until its report arrives. Read the report, and check that the agreed fixes passed the checks. The user decides each Must fix finding that is still open. Land only after that.
 2. Check for conflicts: the changed files of each branch (`git diff --name-only <base>...<branch>`) and `git merge-tree --write-tree`. A rename in one branch can break the new code of another without a text conflict.
 3. Land in a worktree of the target branch. If the base did not move, fast-forward. Else cherry-pick, or merge as the repo does. Keep the intent of both sides in each conflict.
 4. Run the repo's full checks on the combined state. Fix only what the combination broke, in its own commit.
