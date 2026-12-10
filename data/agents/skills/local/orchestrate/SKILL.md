@@ -120,24 +120,6 @@ A web object is a sheet, a recipe, an issue, a file or a web app. If a session w
 
 terminal-browser sets `TERM_PROGRAM=ghostty` in each herdr-core terminal, so it fails its graphics test and looks for a Ghostty pane that does not exist. The page still draws in a Herdr.app pane. Use the commands in [`references/brief.md`](references/brief.md), and agent-browser as the fallback. `PIXEL_SKIP_GRAPHICS_CHECK` is internal to terminal-browser (tested with 0.15.9). If a terminal-browser update breaks it, use agent-browser.
 
-### Linear
-
-`open -a Linear <linear.app url>` opens an issue or a project in the Linear app. The app takes the focus each time, also with `open -g`. So open it only in these cases, in which the user must read the whole issue:
-
-1. Before the user says yes to a new issue, a new description, or a status change such as closing.
-2. When a question to the user depends on the text of the issue or its plan.
-3. When the user asks to see the issue.
-
-In all other cases, give the issue id and its URL in the chat. The app shows each change live, so it needs no reload.
-
-Keep the Linear status of each issue that your sessions work on current. If an issue has a plan issue, keep its status current too.
-
-1. When a session starts on an issue, set the issue to In Progress.
-2. When the work is pushed and waits for a review, a PR merge or a yes, set the issue to In Review.
-3. Every other status change, such as Done or Canceled, needs the user's yes. Add a comment to the issue that gives the reason.
-
-The changes of items 1 and 2 need no yes. Tell the user about each one in one line. Look at the statuses each time a session starts, pushes or finishes. On 2026-12-09, six SE issues stayed in Todo while sessions worked on them.
-
 ## Herdr app
 
 Herdr.app shows spaces, tabs and panes. herdr-core (`hc`) runs their terminals. `herdr-app` changes what the user sees, and `hc` starts, reads and messages agents. Run `herdr-app --skill` and `hc --skill` once. `<t>` is the session name (`--name <issue-id>`) or its terminal address (`t7`).

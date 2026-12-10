@@ -88,8 +88,21 @@ let
     tuicr = "${tuicrSkill}/tuicr";
   };
 
+  # Work hosts get the orchestrate skill with the caya rules appended. The
+  # private core stays in local/orchestrate, so a shared rule exists once.
+  orchestrateCaya = pkgs.runCommand "orchestrate-caya-skill" { } ''
+    mkdir $out
+    cp -r ${localSkillsDir}/orchestrate $out/orchestrate
+    chmod -R u+w $out
+    printf '\n' >> $out/orchestrate/SKILL.md
+    cat ${dotfilesLib.agentSkillsDir}/work/orchestrate/caya.md >> $out/orchestrate/SKILL.md
+  '';
+
   # Name → store path of each skill that APM copies to both targets.
-  storeSkills = lib.genAttrs localSkills (name: "${localSkillsDir}/${name}") // packageSkills;
+  storeSkills =
+    lib.genAttrs localSkills (name: "${localSkillsDir}/${name}")
+    // packageSkills
+    // lib.optionalAttrs workEnabled { orchestrate = "${orchestrateCaya}/orchestrate"; };
 
   workEnabled = osConfig.dotfiles.profiles.work.enable or false;
 

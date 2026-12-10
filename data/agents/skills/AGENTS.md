@@ -17,5 +17,6 @@ Authored agent skills for global install. APM installs them from `local/`; see
 - Repo-specific skill bundles do not go here or into the global plugins. Each repo declares them in its own project `apm.yml`.
 - A plugin comes whole; one skill cannot be excluded. The former `.upstream-ignore` opt-out no longer exists.
 - Edit authored skills only under `local/`; project-only skills belong in `.agents/skills/`.
+- `work/<name>/` holds work-only additions to a `local/` skill. `apm.nix` appends them on work hosts. Keep caya rules there, not in `local/`.
 - Do not edit installed copies under `~/.claude/skills/`. APM overwrites them on switch.
 - Each switch runs `apm update -g` and updates the Claude plugins. `just update` does neither.
