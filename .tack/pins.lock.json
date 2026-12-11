@@ -216,9 +216,9 @@
     "type": "git",
     "url": "ssh://git@github.com/jadeezomg/mini-nix",
     "ref": "HEAD",
-    "rev": "a354ccdb75508c56942a0dcfa954195b59dec56e",
-    "narHash": "sha256-c+M5I9zQcdS7OZ2rpOBVS+j4ctf1FETdmbhO+TY4bDE=",
-    "lastModified": 1796095829
+    "rev": "b093b1e0e02cc04250830e502af62b3326f946c0",
+    "narHash": "sha256-y8q6A1/SoLOVuArhDHMGTOvAivVDpzODzVA4/ioTNIw=",
+    "lastModified": 1796839197
   },
   "nix-cachyos-kernel": {
     "type": "github",
