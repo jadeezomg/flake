@@ -1,11 +1,11 @@
 # Plan: Linux remote builders, Cachix warm, store hygiene, backups
 
 **Status:** proposed  
-**Related:** mini-nix `docs/services.md` § Known gaps, [mini-nix/services/flake-cache-warm.nix](../../mini-nix/services/flake-cache-warm.nix), [per-host-and-pass-plan.md](../secrets/per-host-and-pass-plan.md), Mic92 `nixosModules/{builder,remote-builder}.nix`.
+**Related:** mini-nix `docs/services.md` § Known gaps, [per-host-and-pass-plan.md](../secrets/per-host-and-pass-plan.md), Mic92 `nixosModules/{builder,remote-builder}.nix`.
 
 **Implementation (status on 2026-11-02):** mostly open.
 
-- Phase 1 is open. Nothing imports `flake-cache-warm.nix` in mini-nix. The `jadee-flake` substituter in `lib/nix-caches.nix` is still commented out.
+- Phase 1 is open. The `flake-cache-warm` module was removed; the design is in this plan. The `jadee-flake` substituter in `lib/nix-caches.nix` is still commented out.
 - Phase 2 is open. The flake has no `nix.buildMachines` and no `nix.distributedBuilds`.
 - Phase 3 is open. There is no `fast-nix-gc` and no `keep-outputs`. `modules/shared/environment.nix` still sets `max-jobs = 1`.
 - Phase 4 is partial, with restic instead of borg. mini backs up its own service data to Unraid (`scripts/shell/mini-immich-drill.bash`). framework and desktop have no backup job.
@@ -26,7 +26,7 @@
 So:
 
 - **Remote `buildMachines`:** Linux hosts only (framework → mini/desktop; optionally desktop → mini).
-- **Cachix warm on mini:** keep building **only** the three NixOS tops (`mini`, `desktop`, `framework`) — already what [`flake-cache-warm.nix`](../../mini-nix/services/flake-cache-warm.nix) does. Do **not** add caya to that job.
+- **Cachix warm on mini:** keep building **only** the three NixOS tops (`mini`, `desktop`, `framework`) — the design below. Do **not** add caya to that job.
 - **caya still benefits from substituters** for any _cached_ paths that happen to match (nixpkgs fixed-output, some pure deps) — leave `jadee-flake.cachix.org` in shared nix settings — but expect most Darwin-native paths to build locally on caya.
 - **Optional later (not this plan):** after a successful caya switch, push _that Mac’s_ closure to Cachix from caya itself so a second Mac (or reinstall) can pull. That is “Darwin self-push,” not remote build.
 

@@ -37,10 +37,6 @@ in
     inherit lib system;
     expiry = expiryFor "dsh-official-node";
   })
-  (import ./open-webui-otel-system-metrics.nix {
-    inherit lib;
-    expiry = expiryFor "open-webui-otel-system-metrics";
-  })
   (import ./whisparr-code-search.nix {
     inherit lib system;
     expiry = expiryFor "whisparr-code-search";

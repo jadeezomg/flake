@@ -6,9 +6,6 @@
   host,
   ...
 }:
-let
-  inherit (dotfilesLib.expiry { inherit lib; } "hosts/mini/default.nix") todo;
-in
 {
   imports = [
     ./hardware-configuration.nix
@@ -22,12 +19,7 @@ in
     # (services/, secrets/, module.nix). It imports the external input modules
     # those services need and picks them by the host.mini* toggles.
     inputs.mini-nix.nixosModules.default
-  ]
-  # disko.nix is only forced when disko runs, so its own guards stay silent on
-  # a normal eval. Mirror them here.
-  ++
-    todo "hosts/mini/disko.nix still carries REPLACE_ME device ids; resolve before any disko run"
-      [ ];
+  ];
   # NOPASSWD wheel — quality-of-life over SSH on a key-only headless host.
   # Desktop/framework keep password-required sudo (gated by hostKey == "mini"
   # is unnecessary because this file only loads for the mini host).
