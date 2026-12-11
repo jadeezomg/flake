@@ -31,7 +31,12 @@ let
 
       # --no-cache: treefmt's cache keys on mtime and size, so a revert followed
       # by a re-stage can be skipped. The staged file count is small.
-      treefmt --quiet --no-cache -- "''${files[@]}"
+      # Absolute paths: treefmt makes a relative path absolute from its working
+      # folder. On macOS that can come back in another letter case (Git/flake
+      # for git/flake), and treefmt then says the path is "not inside the tree
+      # root". The tree root comes from `git rev-parse`, so build paths from it.
+      root=$(git rev-parse --show-toplevel)
+      treefmt --quiet --no-cache -- "''${files[@]/#/$root/}"
       git add -- "''${files[@]}"
     '';
   };
