@@ -578,8 +578,13 @@ health:
 wow-ui CMD:
     @bash "$FLAKE/scripts/shell/wow-ui.bash" {{ CMD }}
 
+[doc('WoW add-ons: check | apply | prune | add (URLs or stdin) the instawow manifest in data/wow-addons.nix; local:<folder> marks manual add-ons')]
+[group('system')]
+wow-addons *ARGS:
+    @bash "$FLAKE/scripts/shell/wow-addons.bash" {{ ARGS }}
 
-[doc('Full external refresh: update-packages (packages/*/update.json, which includes nix-update entries), flake.lock, optional fwupdmgr; then just fmt. Set UPDATE_FORCE=1 for update-packages --force')]
+
+[doc('Full external refresh: update-packages (packages/*/update.json, which includes nix-update entries), .tack pins, flake.lock, optional fwupdmgr; then just fmt. Set UPDATE_FORCE=1 for update-packages --force')]
 [group('system')]
 update:
     #!/usr/bin/env bash
@@ -592,7 +597,17 @@ update:
     [[ "${UPDATE_FORCE:-}" == 1 ]] && up+=(--force)
     uv run --project "$FLAKE/scripts" update-packages ${up[@]+"${up[@]}"}
     print_success "update-packages  done"
-    print_pending "nix              updating flake.lock..."
+    command -v tack >/dev/null || {
+      echo "update: tack not found (the minimal profile installs pkgs.tack)" >&2
+      exit 1
+    }
+    print_pending "tack             updating .tack pins..."
+    if [[ -z "${GITHUB_TOKEN:-}" && -z "${GH_TOKEN:-}" ]] && command -v gh >/dev/null; then
+      export GITHUB_TOKEN="$(gh auth token 2>/dev/null || true)"
+    fi
+    (cd "$FLAKE" && tack update)
+    print_success "tack             .tack pins updated"
+    print_pending "nix              updating flake.lock (determinate)..."
     nix flake update --flake "$FLAKE"
     print_success "nix              flake.lock updated"
     print_pending "fmt              formatting..."
@@ -651,11 +666,10 @@ nix-update-pkg:
       set -- "$attr"
     fi
     attr="$1"; shift
-    if command -v nix-update >/dev/null 2>&1; then
-      nix-update --flake "$@" "$attr"
-    else
-      nix develop "$FLAKE" --command nix-update --flake "$@" "$attr"
-    fi
+    # The flake's nix-update, never one from PATH: a copy left by an older
+    # profile generation can lag this tree's overrides and fail where it works
+    # (parts/overlays/nix-update-flake-store-path.nix).
+    nix develop "$FLAKE" --command nix-update --flake "$@" "$attr"
     just --justfile "${JUSTFILE:?}" fmt
 
 [doc('DMS / Noctalia / niri symlink report (uv symlink-check all)')]

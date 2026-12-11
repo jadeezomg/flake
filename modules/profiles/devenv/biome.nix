@@ -1,7 +1,7 @@
 { pkgs, ... }: {
   home.file."biome.json".source = pkgs.writeText "biome.json" (
     builtins.toJSON {
-      "$schema" = "https://biomejs.dev/schemas/2.4.15/schema.json";
+      "$schema" = "https://biomejs.dev/schemas/2.6.8/schema.json";
       vcs = {
         enabled = true;
         clientKind = "git";

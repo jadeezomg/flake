@@ -15,6 +15,11 @@
     overlays.enable = false;
     polarity = "dark";
 
+    # Stylix master's release check compares the home-manager it was built
+    # against with the one in this flake. The versions can differ; the check
+    # is advisory, so keep it off.
+    enableReleaseChecks = false;
+
     # The palette follows the host's variant (lib/home/theme.nix).
     base16Scheme = dotfilesLib.mkThemeBase16 config.dotfiles.theme.palette;
 

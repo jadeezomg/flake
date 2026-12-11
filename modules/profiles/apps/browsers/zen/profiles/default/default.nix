@@ -5,9 +5,13 @@
 #
 # `privatePins` come from the private mini-nix repo, keyed by space name. They
 # join their space here, and zen-sync leaves their ids out of pins.nix.
+#
+# The zen-browser module derives every id from the attribute path, so pins and
+# folders carry no ids. The private JSON is hand-written and may still name the
+# live ids it had in the flat format: drop them here, and nest its folders into
+# the public tree instead of replacing them.
 {
   extensions,
-  lib,
   privatePins ? { },
   sharedSearch,
   sharedSettings,
@@ -16,9 +20,36 @@
 let
   spaces = import ./spaces.nix { };
   publicPins = import ./pins.nix { };
+
+  stripLiveIds =
+    pin:
+    builtins.removeAttrs pin [
+      "id"
+      "folderParentId"
+    ]
+    // (if pin ? pins then { pins = builtins.mapAttrs (_: stripLiveIds) pin.pins; } else { });
+
+  mergePins =
+    base: extra:
+    base
+    // builtins.mapAttrs (
+      name: pin:
+      if base ? ${name} && ((base.${name}.pins or { }) != { } || (pin.pins or { }) != { }) then
+        base.${name}
+        // builtins.removeAttrs pin [
+          "id"
+          "folderParentId"
+        ]
+        // {
+          pins = mergePins (base.${name}.pins or { }) (pin.pins or { });
+        }
+      else
+        stripLiveIds pin
+    ) extra;
+
   pinsModule = publicPins // {
-    spaces = lib.mapAttrs (
-      name: space: space // { pins = (space.pins or { }) // (privatePins.${name} or { }); }
+    spaces = builtins.mapAttrs (
+      name: space: space // { pins = mergePins (space.pins or { }) (privatePins.${name} or { }); }
     ) publicPins.spaces;
   };
 in

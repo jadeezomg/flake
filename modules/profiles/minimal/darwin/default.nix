@@ -8,6 +8,6 @@
   xdg.enable = true;
 
   home.packages = with pkgs; [
-    nvtopPackages.apple
+    nvtop
   ];
 }

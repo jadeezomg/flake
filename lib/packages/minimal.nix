@@ -47,4 +47,5 @@ pkgs: with pkgs; [
   git-lfs
   nh
   nix-index
+  tack
 ]

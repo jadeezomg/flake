@@ -37,19 +37,33 @@ in
     inherit lib system;
     expiry = expiryFor "dsh-official-node";
   })
-  (import ./sesh-skip-mockery.nix {
-    inherit lib;
-    expiry = expiryFor "sesh-skip-mockery";
-  })
-  (import ./open-webui-otel-system-metrics.nix {
-    inherit lib;
-    expiry = expiryFor "open-webui-otel-system-metrics";
-  })
   (import ./whisparr-code-search.nix {
     inherit lib system;
     expiry = expiryFor "whisparr-code-search";
   })
+  (import ./nix-update-flake-store-path.nix {
+    inherit lib;
+    expiry = expiryFor "nix-update-flake-store-path";
+  })
+  (import ./protonup-rs-system-zstd.nix {
+    inherit lib system;
+    expiry = expiryFor "protonup-rs-system-zstd";
+  })
+  (import ./slidev-cli-darwin-hmr-test.nix {
+    inherit lib system;
+    expiry = expiryFor "slidev-cli-darwin-hmr-test";
+  })
   # Standing pin, not a workaround — no expiry guard (see the file's header).
   (import ./skhd-pinned-darwin.nix { inherit inputs system; })
 ]
-++ (if isX86_64Linux then [ inputs.nix-cachyos-kernel.overlays.pinned ] else [ ])
+++ (
+  if isX86_64Linux then
+    [
+      inputs.nix-cachyos-kernel.overlays.pinned
+      # Upstream's own derivation (source build wrapped in steam-run-free).
+      # Their flake only supports x86_64-linux, hence the gate.
+      inputs.lightforge.overlays.default
+    ]
+  else
+    [ ]
+)

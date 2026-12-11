@@ -1,19 +1,10 @@
-{ dotfilesLib, lib, ... }:
-let
-  inherit (dotfilesLib.expiry { inherit lib; } "hosts/mini/disko.nix") todo;
-in
+{ ... }:
 {
   disko.devices.disk = {
     system = {
       type = "disk";
-      # TODO(blocker): REPLACE_ME is still in place while mini is deployed and
-      # serving. Either this file is stale after the install and must be
-      # updated from `ls -l /dev/disk/by-id/` on mini, or a reinstall would
-      # target a device that does not exist. Resolve before any disko run.
-      # TODO: replace with the real 256 GB system SSD /dev/disk/by-id/nvme-... path
-      # before running `disko --mode disko --flake .#mini`. Identify on the live ISO
-      # via `ls -l /dev/disk/by-id/ | grep nvme` and verify by model/serial/size.
-      device = todo "system disk id is the REPLACE_ME placeholder; read the real id from /dev/disk/by-id on mini" "/dev/disk/by-id/nvme-SYSTEM_256GB_REPLACE_ME";
+      # 238.5 GB LENSE20256GMSP34MEAT2TA (serial 1153532505619), the / root disk.
+      device = "/dev/disk/by-id/nvme-LENSE20256GMSP34MEAT2TA_1153532505619";
       content = {
         type = "gpt";
         partitions = {
@@ -87,11 +78,8 @@ in
 
     applications = {
       type = "disk";
-      # TODO: replace with the real 2 TB application-storage SSD
-      # /dev/disk/by-id/nvme-... path before running disko. This disk is mounted
-      # at /srv for service/application data; the Nix store stays on the 256 GB
-      # system SSD.
-      device = todo "applications disk id is the REPLACE_ME placeholder; read the real id from /dev/disk/by-id on mini" "/dev/disk/by-id/nvme-APPLICATIONS_2TB_REPLACE_ME";
+      # 1.8 TB WD Blue SN5000 2TB (serial 25301D803030), mounted at /srv.
+      device = "/dev/disk/by-id/nvme-WD_Blue_SN5000_2TB_25301D803030";
       content = {
         type = "gpt";
         partitions.srv = {

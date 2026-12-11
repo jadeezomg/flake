@@ -1,0 +1,199 @@
+# tack pins
+# edit by hand or with tack add / rm / alias
+# nix reads pins.lock.json
+# this file drives tack update
+#
+# Only `determinate` stays a real flake input in flake.nix (FlakeHub `*`;
+# tack has no flakehub scheme). See modules/shared/tack-guard.nix.
+
+[all_follow]
+# nixpkgs = "nixpkgs"
+
+[omit_inputs]
+# names = ["flake-compat"]
+
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs/nixos-unstable"
+
+[inputs.nixpkgs-small]
+url = "github:NixOS/nixpkgs/nixos-unstable-small"
+
+[inputs.nixpkgs-stable]
+url = "github:NixOS/nixpkgs/nixos-26.11"
+
+# Pin skhd to a nixpkgs rev. macOS keys skhd's Accessibility grant to its exact
+# store path, so a nixpkgs bump silently breaks the Vicinae Option+Space hotkey
+# until re-granted. The overlay lives in parts/overlays/skhd-pinned-darwin.nix.
+# Bump `?rev=` + re-grant Accessibility together.
+[inputs.nixpkgs-skhd]
+url = "github:NixOS/nixpkgs?rev=61b7c44c4073f0b827768aff0049561b5110ea5a"
+
+# Shared by inputs that otherwise evaluate nix-systems/default, which still
+# includes x86_64-darwin. nixpkgs 26.11 dropped Intel macOS support.
+[inputs.systems]
+url = "path:./lib/systems.nix"
+type = "fetch"
+
+[inputs.flake-parts]
+url = "github:hercules-ci/flake-parts"
+
+[inputs.home-manager]
+url = "github:nix-community/home-manager/master"
+
+[inputs.home-manager.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.nix-darwin]
+url = "github:nix-darwin/nix-darwin/master"
+
+[inputs.nix-darwin.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.nixos-hardware]
+url = "github:NixOS/nixos-hardware/master"
+
+[inputs.sops-nix]
+url = "github:Mic92/sops-nix"
+
+[inputs.sops-nix.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.lanzaboote]
+url = "github:nix-community/lanzaboote"
+
+[inputs.disko]
+url = "github:nix-community/disko"
+
+[inputs.disko.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.nixflix]
+url = "github:kiriwalawren/nixflix"
+
+[inputs.nixflix.follows]
+nixpkgs = "nixpkgs"
+
+# Private: mini's service modules and their secrets. `mini bump` in mini-nix
+# moves this pin; the SSH URL is required because the repo is private.
+[inputs.mini-nix]
+url = "git+ssh://git@github.com/jadeezomg/mini-nix"
+
+[inputs.stylix]
+url = "github:danth/stylix"
+
+[inputs.stylix.follows]
+nixpkgs = "nixpkgs"
+systems = "systems"
+
+[inputs.dms]
+url = "github:AvengeMedia/DankMaterialShell"
+
+[inputs.dms.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.noctalia]
+url = "github:noctalia-dev/noctalia"
+
+[inputs.noctalia.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.dank-greeter]
+url = "github:AvengeMedia/dank-greeter"
+
+[inputs.dank-greeter.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.dankcalendar]
+url = "github:duxlabs-dev/dux-calendar"
+
+[inputs.dankcalendar.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.quickshell]
+url = "git+https://git.outfoxxed.me/quickshell/quickshell"
+
+[inputs.quickshell.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.zen-browser]
+url = "github:0xc000022070/zen-browser-flake"
+
+[inputs.zen-browser.follows]
+nixpkgs = "nixpkgs"
+home-manager = "home-manager"
+
+[inputs.vicinae]
+url = "github:vicinaehq/vicinae"
+
+[inputs.vicinae-extensions]
+url = "github:vicinaehq/extensions"
+
+# Declarative `services.flatpak.{remotes,packages}`; nixpkgs only ships the
+# daemon. Wired in modules/profiles/integrations.nix. Tag refs are immutable.
+[inputs.nix-flatpak]
+url = "github:gmodena/nix-flatpak/v0.7.0"
+
+# Native WoW/Battle.net launcher. x86_64-linux only; the overlay is
+# system-gated in parts/overlays/default.nix.
+[inputs.lightforge]
+url = "github:LightforgeProject/lightforge"
+
+[inputs.lightforge.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.nix-homebrew]
+url = "github:zhaofengli/nix-homebrew"
+
+[inputs.homebrew-bundle]
+url = "github:homebrew/homebrew-bundle"
+type = "fetch"
+
+[inputs.homebrew-core]
+url = "github:homebrew/homebrew-core"
+type = "fetch"
+
+[inputs.homebrew-cask]
+url = "github:homebrew/homebrew-cask"
+type = "fetch"
+
+[inputs.homebrew-nkzw-tap]
+url = "github:nkzw-tech/homebrew-tap"
+type = "fetch"
+
+[inputs.homebrew-shrimply-tap]
+url = "github:soirihiroka/homebrew-tap"
+type = "fetch"
+
+# Uses the kernel flake's own nixpkgs for cache.lantian.pub, so no nixpkgs follow.
+[inputs.nix-cachyos-kernel]
+url = "github:xddxdd/nix-cachyos-kernel/release"
+
+[inputs.corecycler]
+url = "github:Daaboulex/linux-corecycler"
+
+[inputs.llm-agents]
+url = "github:numtide/llm-agents.nix"
+
+[inputs.hermes-agent]
+url = "github:NousResearch/hermes-agent"
+
+# Shrimply video editor. Needs git submodules (bundled ffmpeg) and pins its own
+# nixpkgs for that recipe, so no nixpkgs follow.
+[inputs.shrimply]
+url = "git+https://github.com/soirihiroka/shrimply"
+submodules = true
+
+# Rex server (superlogical, in beta) for mini (mini-nix/services/rex.nix).
+[inputs.rex]
+url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz"
+
+[inputs.rex.follows]
+nixpkgs = "nixpkgs"
+
+# Zed's Delta (proprietary binary, Linux only). Follows our nixpkgs so its
+# glibc matches the host Mesa/LLVM in /run/opengl-driver.
+[inputs.delta]
+url = "github:zed-industries/delta-nix"
+
+[inputs.delta.follows]
+nixpkgs = "nixpkgs"

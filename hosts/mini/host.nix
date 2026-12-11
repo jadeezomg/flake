@@ -43,7 +43,7 @@ sharedNixOSHost
   # Plan: docs/agents/session-management-plan.md.
   miniAgentSessions = true;
 
-  # Agents run on mini in herdr or tuios sessions. mini-nix/services/agent-host.nix caps
+  # Agents run on mini in herdr-core or tuios sessions. mini-nix/services/agent-host.nix caps
   # their memory. Mode `mini` in the same plan.
   miniAgentHost = true;
 

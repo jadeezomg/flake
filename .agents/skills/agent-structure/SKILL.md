@@ -1,4 +1,5 @@
 ---
+
 name: agent-structure
 description: Apply this flake's agent configuration layout rules. Use when editing agent skills, Claude Code mods (data/agents/mods), global agent instructions (AGENTS.md), Claude settings, OMP agent config, MCP server registration in apm.nix, agent CLI packages, or deciding between project .agents/skills and data/agents/skills/local.
 ---
@@ -14,6 +15,7 @@ Use this skill for agent-facing files: `.agents/skills/`, `data/agents/**` (incl
 - Project-only skills for this repo live in `.agents/skills/<name>/SKILL.md`.
 - `.claude/skills` is a symlink to `../.agents/skills`. The `linkFlakeProjectSkills` activation step in `apm.nix` creates it on switch.
 - Global-install skills that you author live in `data/agents/skills/local/<name>/`.
+- Work-only additions live in `data/agents/skills/work/<name>/`. APM does not read that folder. `apm.nix` appends the file to the `local/` skill of the same name on work hosts (`dotfiles.profiles.work.enable`). Today only `orchestrate` has one: `work/orchestrate/caya.md`.
 - Upstream global skills are Claude Code plugins. `data/agents/global/settings.json` names the marketplace under `extraKnownMarketplaces` and turns the plugin on under `enabledPlugins` (`ponytail@ponytail`, `simple-english@simple-english`). Claude Code installs them on start into `~/.claude/plugins`. They are not flake inputs and are not vendored in this repo.
 - omp loads the Claude Code plugins too, through its `claude-plugins` source. omp treats the sources of other agents as opt-in, so `data/agents/omp/config.yml` lists it under `enabledProviders`. It loads the skills, slash commands, rules, tools, and MCP servers of each installed plugin. Of the plugin hooks, it runs only `hooks/pre/*.sh` and `hooks/post/*.sh`, not Claude's `hooks.json`. Checked with omp 18.13.2.
 - omp loads an installed plugin unless `enabledPlugins` sets it to `false`. Claude Code loads it only when `enabledPlugins` sets it to `true`. So set each installed plugin that you do not use to `false`, or omp loads it.
@@ -54,10 +56,10 @@ Ask: must this skill follow the user into unrelated repos?
 - `targets = [ "claude" "agent-skills" ]`. `claude` writes the skills to `~/.claude/skills` and the MCP servers to Claude's config, which Zed's Claude ACP agent also reads. `agent-skills` writes the skills to `~/.agents/skills` for pi and omp.
 - omp reads MCP servers from its own `~/.omp/agent/mcp.json`. APM does not write that file, so a server change in `apm.nix` does not reach omp. Edit that file by hand on each host.
 - The `apmInstall` activation step runs `apm update -g --yes` after `linkGeneration`. Before that step, `~/.apm/apm.yml` still links to the previous generation's manifest. It is non-fatal. An offline switch leaves installed skills stale; the next switch retries.
-- Before the update, `fixLocalCopyPerms` runs `chmod -R u+rwX` on `~/.apm/apm_modules/_local` and on each local skill in `~/.claude/skills` and `~/.agents/skills`. APM copies the store-path skills with their read-only mode. Its `rmtree` fallback then sets mode 0200 (write-only), and every later install fails with "Permission denied". The step carries a `recheckWhen` guard on the apm version. If `~/.claude/skills` is missing while `~/.apm/apm_modules` is populated, this is the first thing to check.
+- APM 0.39.3 and later make local skill copies owner-writable and repair read-only copies during removal (`_copy_owner_writable`, `_on_readonly_retry` in `utils/file_ops.py`). Versions up to 0.38 left 0555/0200 copies that broke every later install with "Permission denied"; the flake needed a chmod step and an overlay for that, both now gone. If `~/.claude/skills` is missing while `~/.apm/apm_modules` is populated, rerun the switch before suspecting anything else.
 - If APM fails part way, it can deploy files but not write `~/.apm/apm.lock.yaml`. The next run then refuses them: "conflicts with unmanaged file". To repair, compare each deployed skill folder with the lock. Move the unrecorded folders that are unchanged copies of the store source to the trash, then switch again.
 - Ad-hoc `apm install <pkg>` fails by design. Add new packages to `manifest` in `apm.nix` instead.
-- Each switch updates both: `apmInstall` runs `apm update -g`, and `claudePluginsUpdate` updates the marketplaces and plugins. The switch steps that run `claude` pass a settings file with `disableAllHooks`, so the session hooks of `settings.json` do not fire. `just update` does not touch either. It runs `update-packages`, `nix flake update`, `just fmt`, and optional `fwupdmgr`.
+- Each switch updates both: `apmInstall` runs `apm update -g`, and `claudePluginsUpdate` updates the marketplaces and plugins. The switch steps that run `claude` pass a settings file with `disableAllHooks`, so the session hooks of `settings.json` do not fire. `just update` does not touch either. It runs `update-packages`, `tack update`, `nix flake update`, `just fmt`, and optional `fwupdmgr`.
 
 ## Claude Code mods
 
@@ -104,11 +106,10 @@ A mod is a Claude Code plugin of function hooks: a pane, a command, or a hook on
 ## Sibling modules (`modules/profiles/devenv/agents/`)
 
 - `default.nix`: registers the HM modules below in `home-manager.sharedModules` and installs agent CLI packages in `environment.systemPackages`. Most come from `pkgs.llm-agents`. A new agent CLI goes here.
-- `agent-review.nix` and `agent-review.bash`: the `agent-review` command. It starts an omp reviewer in a new herdr pane for the change of the agent in the current pane. The agents send messages to each other with `herdr agent prompt`. The local skills `request-review` (author) and `peer-review` (reviewer) hold the protocol. State is in `<git dir>/agent-review/<review>/`.
+- `agent-review.nix` and `agent-review.bash`: the `agent-review` command. It starts an omp reviewer in a new Herdr.app terminal for the change of the agent in the current terminal. The agents send messages to each other with `hc send`. The local skills `request-review` (author) and `peer-review` (reviewer) hold the protocol. State is in `<git dir>/agent-review/<review>/`.
 - `apm.nix`: skills and MCP (above).
 - `dsh.nix`: an activation step that adds the `openai-codex` provider route to the dsh web profile (`~/.dsh/profiles/web/cordis.patch.yml`). dsh writes that file itself, so the step merges with `yq` and keeps the other entries.
 - `global-config.nix`: live symlinks for global config (above).
-- `retired-cleanup.nix`: one-time steps that remove what a retired tool left on each host. They remove the opencode state folders, the herdr-sidebar plugin folders, the openwork MCP entries and cask, and the global mattpocock-skills plugin. It is a profile leaf with a Home Manager part and a darwin `preActivation` part, because the cask zap must run before `brew bundle`. Each step does nothing once its target is gone. A `todo` warns on every evaluation until you delete the file, after every host has switched once.
 - `herdr-config.nix`: owns `~/.config/herdr/config.toml` as a read-only file, including the Caps prefix chords for Linux and macOS. herdr cannot save settings from its UI, so change the values in the module.
 - `herdr-plugins.nix`: links herdr plugin folders from flake packages (`share/herdr/plugins/<id>`) with `herdr plugin link` on switch. It unlinks a store-path plugin that left the list. herdr writes its registry (`~/.config/herdr/plugins.json`) itself, so the flake cannot own that file. Hand-linked and `herdr plugin install` plugins stay as they are.
 - `nono-agent.nix` and `nono-profiles.nix`: nono dispatcher and profiles. Profile data lives in `lib/nono-profiles.nix`.

@@ -65,9 +65,10 @@ let
       }
       (
         pkgs.runCommand "tuicr-skill-${tuicr.version}" { } ''
-          cp -r ${tuicr}/share/skills/tuicr/tuicr $out
+          mkdir $out
+          cp -r ${tuicr}/share/skills/tuicr/tuicr $out/tuicr
           chmod -R u+w $out
-          substituteInPlace $out/tuicr-wrapper-herdr.sh --replace-fail \
+          substituteInPlace $out/tuicr/tuicr-wrapper-herdr.sh --replace-fail \
             ${lib.escapeShellArg ''pane_command="bash -c '$escaped_inner_script'"''} \
             ${lib.escapeShellArg (
               lib.concatStringsSep "\n  " [
@@ -83,11 +84,25 @@ let
   # skills, and deploys them again when the package changes.
   packageSkills = {
     terminal-browser = "${pkgs.llm-agents.terminal-browser}/lib/terminal-browser/skills/default/terminal-browser";
-    tuicr = "${tuicrSkill}";
+    # A bare store path would name the skill after its hash, so the skill sits in $out/tuicr.
+    tuicr = "${tuicrSkill}/tuicr";
   };
 
+  # Work hosts get the orchestrate skill with the caya rules appended. The
+  # private core stays in local/orchestrate, so a shared rule exists once.
+  orchestrateCaya = pkgs.runCommand "orchestrate-caya-skill" { } ''
+    mkdir $out
+    cp -r ${localSkillsDir}/orchestrate $out/orchestrate
+    chmod -R u+w $out
+    printf '\n' >> $out/orchestrate/SKILL.md
+    cat ${dotfilesLib.agentSkillsDir}/work/orchestrate/caya.md >> $out/orchestrate/SKILL.md
+  '';
+
   # Name → store path of each skill that APM copies to both targets.
-  storeSkills = lib.genAttrs localSkills (name: "${localSkillsDir}/${name}") // packageSkills;
+  storeSkills =
+    lib.genAttrs localSkills (name: "${localSkillsDir}/${name}")
+    // packageSkills
+    // lib.optionalAttrs workEnabled { orchestrate = "${orchestrateCaya}/orchestrate"; };
 
   workEnabled = osConfig.dotfiles.profiles.work.enable or false;
 
@@ -210,35 +225,6 @@ let
     done
   '';
 
-  # APM copies `path:` deps into ~/.apm/apm_modules/_local with `copystat`, so
-  # a dep from the read-only Nix store lands as mode 0555. When APM later
-  # refreshes that copy, `rmtree` fails on the read-only tree and its onerror
-  # hook runs `chmod(path, stat.S_IWRITE)`, which on Linux leaves mode 0200:
-  # write-only, unreadable. Every later `apm install -g` then dies with
-  # "Permission denied" before it deploys anything to ~/.claude/skills. The
-  # deployed copies under ~/.claude/skills/<local skill> and
-  # ~/.agents/skills/<local skill> carry the same mode and fail the same way on
-  # refresh.
-  # Verified 2026-09-03 with apm 0.29.0, re-verified 2026-09-27 with 0.32.0
-  # (utils/file_ops.py `_on_readonly_retry`).
-  # A read-only ~/.agents copy is worse: APM writes the new ~/.claude copy,
-  # fails on ~/.agents, and does not write the lock. The next run then refuses
-  # the ~/.claude files as "unmanaged". Verified 2026-10-29 with apm 0.35.0.
-  # Make every copy owner-writable and readable before each install.
-  fixLocalCopyPerms =
-    (dotfilesLib.expiry { inherit lib; } "modules/profiles/devenv/agents/apm.nix").recheckWhen
-      {
-        stale = lib.versionAtLeast apm.version "0.36";
-        reason = "apm reached 0.36 (chmod workaround verified needed at 0.32.0); check whether _on_readonly_retry still uses S_IWRITE alone and drop fixLocalCopyPerms if fixed.";
-      }
-      ''
-        for d in "$HOME/.apm/apm_modules/_local" ${skillDirs}; do
-          if [ -d "$d" ]; then
-            $DRY_RUN_CMD chmod -R u+rwX "$d"
-          fi
-        done
-      '';
-
   skillDirs = lib.concatMapStringsSep " " (
     name: ''"$HOME/.claude/skills/${name}" "$HOME/.agents/skills/${name}"''
   ) (lib.attrNames storeSkills);
@@ -265,14 +251,21 @@ in
       # Non-fatal: it needs network, and a failed switch must not be the cost
       # of being offline. The next switch retries. Runs after linkGeneration:
       # before it, ~/.apm/apm.yml still links to the previous generation's
-      # manifest, and APM applies that one.
-      apmInstall = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-        ${dropSkillLinks}
-        ${fixLocalCopyPerms}
-        ${adoptMcpServers}
-        PATH=${gitBinPath}:$PATH $DRY_RUN_CMD ${apm}/bin/apm update -g --yes \
-          || echo "apm: update -g failed (will retry next switch)"
-      '';
+      # manifest, and APM applies that one. Runs after directFlakeSymlinks:
+      # before it, ~/.claude/settings.json links through the root-owned Nix
+      # store, and apm 0.39.3 refuses to manage hooks through that link.
+      apmInstall =
+        lib.hm.dag.entryAfter
+          [
+            "linkGeneration"
+            "directFlakeSymlinks"
+          ]
+          ''
+            ${dropSkillLinks}
+            ${adoptMcpServers}
+            PATH=${gitBinPath}:$PATH $DRY_RUN_CMD ${apm}/bin/apm update -g --yes \
+              || echo "apm: update -g failed (will retry next switch)"
+          '';
 
       # `tee` writes into the existing file, so its mode stays as it is. An
       # unreadable file is left alone.
@@ -299,13 +292,14 @@ in
       # settings.json is known. Skips `@synced` plugins: claude.ai manages them.
       # Skips `@inline` plugins: those are the mods from CLAUDE_CODE_PLUGIN_DIRS,
       # which load from the checkout and have no marketplace to update from.
+      # Skips `@builtin` plugins: they come with Claude Code itself.
       # Non-fatal for the same reason as apmInstall.
       claudePluginsUpdate = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         claude="${claude}"
         PATH=${gitBinPath}:$PATH $DRY_RUN_CMD $claude plugin marketplace update \
           || echo "claude: marketplace update failed (will retry next switch)"
         $claude plugin list --json 2>/dev/null \
-          | ${pkgs.jq}/bin/jq -r '.[].id | select(endswith("@synced") or endswith("@inline") | not)' \
+          | ${pkgs.jq}/bin/jq -r '.[].id | select(endswith("@synced") or endswith("@inline") or endswith("@builtin") | not)' \
           | while read -r p; do
               PATH=${gitBinPath}:$PATH $DRY_RUN_CMD $claude plugin update "$p" \
                 || echo "claude: plugin update $p failed (will retry next switch)"

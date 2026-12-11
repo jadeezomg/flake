@@ -23,12 +23,12 @@ let
 in
 {
   xdg.configFile = {
-    "DankMaterialShell/settings.json" = mkLiveSymlink "${dmsConfigDir}/${hostSettingsFile}";
+    "dms/settings.json" = mkLiveSymlink "${dmsConfigDir}/${hostSettingsFile}";
   }
   // xdgConfigDirSymlinks {
     readDirPath = ./config;
     liveDirAbs = dmsConfigDir;
-    relPrefix = "DankMaterialShell";
+    relPrefix = "dms";
     exclude = settingsBasenames;
   };
 }

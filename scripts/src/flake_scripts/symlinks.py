@@ -58,7 +58,7 @@ def _audit_config_file(label: str, config_file: Path, config_dir: Path) -> int:
 
 def cmd_all(flake: Path) -> int:
     ch = C.xdg_config_home()
-    dms, noctalia, niri = ch / "DankMaterialShell", ch / "noctalia", ch / "niri"
+    dms, noctalia, niri = ch / "dms", ch / "noctalia", ch / "niri"
 
     issues = 0
 
@@ -96,7 +96,7 @@ def cmd_all(flake: Path) -> int:
 
 
 def cmd_dms_settings(flake: Path) -> int:
-    dms_file = C.xdg_config_home() / "DankMaterialShell" / "settings.json"
+    dms_file = C.xdg_config_home() / "dms" / "settings.json"
     dms_config_dir = (flake / "modules/profiles/desktop/dms/config").resolve()
     issues = _audit_config_file("DMS settings.json", dms_file, dms_config_dir)
     if issues:

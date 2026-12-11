@@ -1,13 +1,14 @@
 ---
+
 name: flake-update
-description: Update this flake's inputs and local packages, and fix a build that breaks after an update. Use it to run `just update`, `just update-packages`, `just nix-update-pkg`, or `nix flake update` for all or one input. Also use it to fix a build or evaluation that broke after a `flake.lock` or package bump.
+description: Update this flake's inputs and local packages, and fix a build that breaks after an update. Use it to run `just update`, `just update-packages`, `just nix-update-pkg`, `tack update` for the pins, or `nix flake update` for the remaining real inputs. Also use it to fix a build or evaluation that broke after a pin, `flake.lock`, or package bump.
 ---
 
 # Flake update
 
 ## Scope
 
-This skill covers the update recipes in `Justfile`, the `update-packages` script (`scripts/src/flake_scripts/update_packages.py`), `flake.lock`, and the fixes after a bump. For overlays and expiry guards, use `overlays`. For package layout and `update.json` fields, use `flake-structure` and `packages/AGENTS.md`.
+This skill covers the update recipes in `Justfile`, the `update-packages` script (`scripts/src/flake_scripts/update_packages.py`), `.tack/pins.toml` + `pins.lock.json`, `flake.lock`, and the fixes after a bump. For overlays and expiry guards, use `overlays`. For package layout and `update.json` fields, use `flake-structure` and `packages/AGENTS.md`.
 
 If the user asks for an update, you can run the update recipes. Do not run `just build*`, `just switch`, or a full system evaluation. Ask the user to run `just build` and send you the output.
 
@@ -15,20 +16,24 @@ If the user asks for an update, you can run the update recipes. Do not run `just
 
 The recipe runs these steps in order, with `set -euo pipefail`:
 
-| Step | Effect |
-| --- | --- |
-| 1. `update-packages` | `uv run --project scripts update-packages` updates every `packages/<name>/` that has an `update.json`, in parallel. `UPDATE_FORCE=1` adds `--force`. |
-| 2. `nix flake update` | Moves every input that has no rev or tag in its URL. |
-| 3. `just fmt` | Runs `treefmt`, the same as `flake fmt`. |
-| 4. `fwupdmgr` | Looks for firmware updates, on framework only. |
+| Step                  | Effect                                                                                                                                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. `update-packages`  | `uv run --project scripts update-packages` updates every `packages/<name>/` that has an `update.json`, in parallel. `UPDATE_FORCE=1` adds `--force`.                                                      |
+| 2. `tack update`      | Moves every pin without an exact rev or `frozen`. Needs `tack` on `PATH`; the recipe exports `GITHUB_TOKEN` from `gh auth token` when unset, because the GitHub API otherwise rate-limits the pin lookup. |
+| 3. `nix flake update` | Moves `determinate`, the only real input left in `flake.nix`. `mini-nix` is a tack pin, so nothing else lives in `flake.lock`.                                                                            |
+| 4. `just fmt`         | Runs `treefmt`, the same as `flake fmt`.                                                                                                                                                                  |
+| 5. `fwupdmgr`         | Looks for firmware updates, on framework only.                                                                                                                                                            |
 
-If one package fails in step 1, the script exits with 1 and the recipe stops before step 2.
+If one package fails in step 1, the script exits with 1 and the recipe stops before step 2. A pin that fails inside `tack update` prints `FAILED:` and the recipe stops before `nix flake update`, so other pins may already be locked.
 
 Other entry points:
 
 - `just update-packages [--force] [PACKAGE...]` runs step 1 alone. It does not format.
 - `just nix-update-pkg <attr> [nix-update flags]` runs `nix-update --flake` on one package attribute, then `just fmt`. It reads no `update.json`, so it ignores the cooldown and the `hold`. Always pass `<attr>`, because without it the recipe opens an interactive picker.
-- `nix flake update <input>...` bumps only the named inputs.
+- `tack update <pin>...` moves only the named pins. `tack look [-v]` shows what would move (with the commit list); `tack tree` shows the locked graph; `tack undo` walks back the last operation.
+- `nix flake update <input>...` works for `determinate` only. To test a mini-nix edit, push it and run `mini bump` (or `tack update mini-nix`); there is no `--override-input` for a pin.
+
+Both `update-packages` and `nix-update-pkg` run `nix-update` from the flake devShell, never the copy on `PATH`. A profile generation can install an older one whose bundled Nix disagrees with this store, which fails with `error: opening file "/nix/store/…-source": No such file or directory` (see `parts/overlays/nix-update-flake-store-path.nix`).
 
 ## How `update-packages` decides
 
@@ -42,33 +47,34 @@ Other entry points:
 
 1. Read `git status` first. Other sessions can work in the same checkout. Stage and touch only your own files.
 2. Run the update that the user asked for.
-3. Read `git diff --stat flake.lock packages/`. List the moved inputs and package versions. Compare them with "Known hazards".
+3. Read `git diff --stat .tack/pins.lock.json flake.lock packages/`. List the moved pins, inputs and package versions. Compare them with "Known hazards".
 4. If you edit a `.nix` file, run `flake fmt`. If you add a file, run `git add` before any eval, because flakes only see tracked files.
 5. Ask the user to run `just build` and send the output. A lock bump changes every host, so name the other hosts that the user must build (desktop, framework, caya, mini).
 6. Read the warnings and errors in the output. Choose one fix per failure from the table below, then ask for a new build.
 
 ## Choose a fix after a bump
 
-| Break | Fix | Model |
-| --- | --- | --- |
-| A nixpkgs package fails to build or test, and upstream will fix it | Overlay with `expireWhen` or `recheckWhen` | `parts/overlays/`, rules in `overlays` |
-| The fixed version is already in nixos-unstable-small | `pkgs-small.<pkg>` behind `expireWhen` on `pkgs.<pkg>.version` | `tuios` in `modules/profiles/devenv/agents/default.nix` |
-| A local package in `packages/<name>` got a bad release | `hold` in `update.json`, not `--version=skip` (it never expires) | `packages/AGENTS.md` |
-| A module option or unit changed | Fix the module. If the fix is a workaround, add a guard | `overlays` § Module-level guards |
-| A `permittedInsecurePackages` entry no longer matches | Move the version in `lib/pkgs.nix` | commit `1f04971f` (ventoy) |
-| A fixed-output hash mismatch | Set `lib.fakeHash`, ask for a build, paste the `got:` hash | Caddy below |
-| A store path must stay fixed | Pin the input to a rev in `flake.nix`, with a comment. No guard | `nixpkgs-skhd` |
+| Break                                                              | Fix                                                              | Model                                                   |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------- |
+| A nixpkgs package fails to build or test, and upstream will fix it | Overlay with `expireWhen` or `recheckWhen`                       | `parts/overlays/`, rules in `overlays`                  |
+| The fixed version is already in nixos-unstable-small               | `pkgs-small.<pkg>` behind `expireWhen` on `pkgs.<pkg>.version`   | `tuios` in `modules/profiles/devenv/agents/default.nix` |
+| A local package in `packages/<name>` got a bad release             | `hold` in `update.json`, not `--version=skip` (it never expires) | `packages/AGENTS.md`                                    |
+| A module option or unit changed                                    | Fix the module. If the fix is a workaround, add a guard          | `overlays` § Module-level guards                        |
+| A `permittedInsecurePackages` entry no longer matches              | Move the version in `lib/pkgs.nix`                               | commit `1f04971f` (ventoy)                              |
+| A fixed-output hash mismatch                                       | Set `lib.fakeHash`, ask for a build, paste the `got:` hash       | Caddy below                                             |
+| A store path must stay fixed                                       | Pin the input to a rev in `flake.nix`, with a comment. No guard  | `nixpkgs-skhd`                                          |
 
 ## Known hazards
 
-- Immich on mini: `nix flake update` can move Immich to a new major version, which runs irreversible database migrations at the next start. Compare `nix eval --raw --inputs-from . nixpkgs#immich.version` before and after. On a major change, tell the user to read the release notes and run `mini immich-backup-now` before the deploy. Postgres stays pinned to 17. Evidence: `~/git/mini-nix/services/immich.nix` and mini-nix `docs/services.md` § 3.
-- skhd on caya: macOS keys the Accessibility grant to the skhd store path. `nixpkgs-skhd` is pinned to a rev, so `nix flake update` does not move it. If you bump that rev, tell the user to grant Accessibility again to the new skhd on caya, or the Vicinae hotkey stops. Evidence: `parts/overlays/skhd-pinned-darwin.nix`, `flake.nix`.
+- Immich on mini: a nixpkgs pin bump (`tack update`) can move Immich to a new major version, which runs irreversible database migrations at the next start. Compare `nix eval --raw --inputs-from . nixpkgs#immich.version` before and after. On a major change, tell the user to read the release notes and run `mini immich-backup-now` before the deploy. Postgres stays pinned to 17. Evidence: `~/git/mini-nix/services/immich.nix` and mini-nix `docs/services.md` § 3.
+- skhd on caya: macOS keys the Accessibility grant to the skhd store path. `nixpkgs-skhd` is an exact `?rev=` pin, so `tack update` does not move it. To bump it, edit the rev in `.tack/pins.toml`, run `tack update nixpkgs-skhd`, and tell the user to grant Accessibility again to the new skhd on caya, or the Vicinae hotkey stops. Evidence: `parts/overlays/skhd-pinned-darwin.nix`, `.tack/pins.toml`.
 - Homebrew on caya: the `homebrew-cask` and `homebrew-core` inputs move on every update, but `nix-homebrew` pins its own brew. New cask syntax then breaks `brew bundle`. `newerBrew` in `hosts/caya/default.nix` overrides brew until nix-homebrew pins a new enough version. This happened in commits `761151c9` and `66963c58`. Commit `ade6bf53` removed the first override.
 - corecycler on desktop: the zenpower and ryzen_smu modules build against the CachyOS kernel and are in no binary cache. Every kernel bump is a local build. Kernel module signing broke them once (`withCertificate`). Evidence: `hosts/desktop/corecycler.nix`, commit `b73cdf94`.
 - CachyOS kernel: the `nix-cachyos-kernel` input (`/release`) adds `overlays.pinned` on x86_64-linux. That overlay uses the kernel flake's own nixpkgs, so the kernel comes from `cache.lantian.pub`. The cache changed its URL and key once (commit `38378ee3`). Do not trust the old key again.
-- mini-nix input: `nix flake update` also moves `mini-nix` to its `main`. Say so in your report. `mini bump` updates only that input, then commits and pushes `flake.lock`. Run it only on the request of the user. Evidence: `bump` in `~/git/mini-nix/Justfile`.
+- mini-nix pin: `tack update` moves it to mini-nix `main`. Say so in your report. `mini bump` re-pins only that pin, then commits and pushes `.tack/pins.lock.json`. Run it only on the request of the user. Evidence: `bump` in `~/git/mini-nix/Justfile`.
 - Caddy on mini: a Caddy bump in nixpkgs changes the `caddy.withPlugins` hash. Refresh `hash` in `~/git/mini-nix/services/caddy.nix`. Then ask the user to push mini-nix and run `mini bump`. This happened in commits `7bf1340c`, `93eb253b`, and `0cab72ea`.
 - Overlay churn: bumps retire overlays and need new ones (commits `c67f3cde`, `dcb1649a`, `a0fa8c75`).
+- tack auth: without `GITHUB_TOKEN`/`GH_TOKEN`, `tack update` prints `auth:` for many GitHub pins and leaves them locked. `just update` fills the token from `gh`; a manual `tack update` should too.
 
 ## Expiry warnings after an update
 
