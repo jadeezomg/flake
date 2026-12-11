@@ -24,7 +24,6 @@ dotfilesLib.mkProfile {
       jjui
       gh
       lazygit
-      gitoui
       gh-dash
 
       # --- Docs ---
