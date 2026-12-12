@@ -52,4 +52,5 @@
   "curse:1847436" # RestedUI
   "curse:7474" # WIM (WoW Instant Messenger) v3
   "curse:1853910" # Driver Guild Lottery
+  "curse:1805735" # CheapWrits
 ]
