@@ -22,11 +22,8 @@
   "curse:1727417" # auxForever
   "curse:1818770" # Clout
   "curse:1752523" # Crafter's Journal
-  "curse:1822686" # CraftPath
   "curse:989270" # Dialogue UI
-  "curse:1709161" # Does It Die
   "curse:1477613" # EllesmereUI
-  "curse:967419" # Examiner
   "curse:1744269" # Forever Simple Scrolling Combat Text
   "curse:1724767" # Forever Simple Settings
   "curse:1724751" # Forever Simple Visibility
@@ -40,17 +37,16 @@
   "curse:1735511" # TrinketMenu Forever Edition
   "github:questie/questie" # Questie
   "curse:questiedb" # QuestieDB (Questie dependency)
-  "github:pjeli/terminal" # Terminal
-  "github:galacticwandereraddon/waymark" # Waymark
-
-  # Manual add-ons: instawow does not manage these; apply leaves them alone.
-  "local:EUI_GCDSpark" # EUI Extras
-  "local:ForeverCombatTextFonts" # Forever Combat Text fonts
-  "local:SharedMedia_Iosevka" # SharedMedia: Iosevka
-  "curse:1824630" # Profession Cooldowns
   "curse:574050" # Profession Master - Guild Craft & Personal Trade Skills
   "curse:1847436" # RestedUI
-  "curse:7474" # WIM (WoW Instant Messenger) v3
   "curse:1853910" # Driver Guild Lottery
   "curse:1805735" # CheapWrits
+  "github:creazy231/sotto" # Sotto
+  "github:deadlybossmods/dbm-vanilla"
+  "github:deadlybossmods/deadlybossmods"
+
+  # Manual add-ons: instawow does not manage these; apply leaves them alone.
+  "local:ForeverCombatTextFonts" # Forever Combat Text fonts
+  "local:SharedMedia_Iosevka" # SharedMedia: Iosevka
+
 ]

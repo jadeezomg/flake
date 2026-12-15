@@ -15,7 +15,7 @@ no_sort = true
 frecency = false
 
 [preview]
-command = "bash -lc 'just --justfile \"${JUSTFILE}\" -s \"{}\" 2>/dev/null'"
+command = "bash -lc 'just --justfile \"${JUSTFILE}\" --show \"${1%% *}\" 2>/dev/null' -- '{}'"
 
 [ui]
 layout = "landscape"
@@ -46,5 +46,7 @@ description = "Execute a justfile recipe"
 # directory of its justfile, so the cd changed nothing for ordinary recipes —
 # but it destroyed the caller's directory for `[no-cd]` recipes such as
 # `flatten-dir`, which must act on the directory the shell is in.
-command = "bash -lc 'exec just --justfile \"${JUSTFILE}\" \"$1\"' -- '{}'"
+# The source emits "recipe" or "recipe subcommand". $1 is deliberately
+# unquoted so the subcommand arrives as a second argv entry.
+command = "bash -lc 'exec just --justfile \"${JUSTFILE}\" $1' -- '{}'"
 mode = "execute"
