@@ -1,5 +1,5 @@
 # mmdr (mermaid-rs-renderer): renders Mermaid diagrams to SVG or PNG without a
-# browser. Prebuilt release binary, the same pattern as gitoui.
+# browser. Prebuilt release binary, the same pattern as kagi-cli.
 #
 # mmdr keeps a font cache in ~/.cache/mmdr (or $XDG_CACHE_HOME/mmdr). If you
 # drop the package, delete that folder.
