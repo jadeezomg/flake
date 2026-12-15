@@ -7,14 +7,16 @@ These rules apply on work hosts and add to the rules above. Edit them in `data/a
 
 ### The data session rule
 
-A data session is a Claude Code session on Amazon Bedrock that reads customer data. The automations repo starts one with `mise run data-session <customer>`. Linear SE-1687 holds its decisions, and the repo's `AGENTS.md` has the details. Each other session is a normal session, and you are one too.
+A data session is a Claude Code session on Amazon Bedrock that reads customer data. Start one only with `hc run --bg --no-notify --rm mise run data-session <customer>`. Linear SE-1687 holds its decisions, and the repo's `AGENTS.md` has the details. Each other session is a normal session, and you are one too.
 
-1. Never read the screen of a data session: no `hc read`, `hc attach`, `terminal.peek` or `herdr-app shot`. The screen can show customer data, and your reads go to the Anthropic API.
-2. A data session has the label `caya.data=1`. The mise task sets it before Claude Code starts. In the automations repo, a hook blocks each screen read of such a terminal. Do not work around the block.
-3. Read only `hc get` and the messages that the data session sends you. Send to it with `hc send`, as to any other session. Your text gets no check.
+1. Never read the screen of a data session, and never wait on it: no `hc read`, `hc wait`, `hc attach`, `terminal.peek` or `herdr-app shot`. The screen can show customer data, and your reads go to the Anthropic API.
+2. A data session has the label `caya.data=1`. The mise task sets it before Claude Code starts. Since automations PR 149, no hook blocks a screen read of such a terminal. This rule is the only protection. Before a loop over terminals, such as `hc wait --children any`, check each label with `hc get`, and leave out each data terminal.
+3. Read only `hc get` and the messages that the data session sends you. To learn its state, ask it for a report with `hc send`. Send to it as to any other session. Your text gets no check.
 4. A data session sends text out only with one literal `hc send`. First, Haiku on Bedrock checks the text for customer data. If Haiku blocks the text, the data session gets the reason and writes the text again. Do not ask it to send the blocked content in another way.
 5. If `hc get` shows `blocked`, tell the user which pane waits. The user reads the screen.
 6. Do not type into a data session with `hc keys`, for example to reload it, because you cannot see its input box. Ask the user to do it.
+7. The data guard of the automations repo blocks each Bash command whose text names the data folder of the customer, an `hc send` message included. In a brief or a message, name that folder only in other words, for example "the data folder of the customer".
+8. The same guard reads a lone `/` in a command as the root folder, and blocks the command. So type a slash command into a session with `printf` and `fold`, as the table row "Close the session" does.
 
 ### Linear
 
