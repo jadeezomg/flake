@@ -47,7 +47,7 @@ just gc-days         # nh clean, keep store paths newer than N days
 just health          # git status, disk, nh os info
 ```
 
-`just` with no recipe runs `tv just-recipes`. The cable TOML is in `modules/profiles/essentials/utils/television/cable/`. Home Manager links it to `~/.config/television/cable/`, the same way as the navi cheats. F5 runs the highlighted recipe (`just` in execute mode). If `tv` is not on `PATH`, install the `television` package or run `just --choose`. `just list` lists every recipe, and `just info` shows `nix flake metadata`.
+`just` with no recipe runs `tv just-recipes`. The cable TOML is in `modules/profiles/essentials/utils/television/cable/`. Home Manager links it to `~/.config/television/cable/`, the same way as the navi cheats. F5 runs the highlighted recipe (`just` in execute mode). A recipe with a fixed subcommand is listed once per subcommand (`wow-ui save`, `wow-addons check`), so the picker runs it without extra typing. If `tv` is not on `PATH`, install the `television` package or run `just --choose`. `just list` lists every recipe, and `just info` shows `nix flake metadata`.
 
 ## Justfile groups
 

@@ -4,11 +4,11 @@
   ...
 }:
 let
-  version = "0.24.3";
+  version = "0.25.2";
 
   # update_packages.py rewrites these top-level attrs for each release asset.
-  linuxX64Hash = "sha256-SgDgbsztFf0FMBzY6M82H+48s9mXNagkUiQwyGSqTiU=";
-  darwinArm64Hash = "sha256-jmZdnYpn+dz81pZHcchczx2FZLC5gQnxval4uwoyogk=";
+  linuxX64Hash = "sha256-Mdsb4ZfaxKGSTeTyl4DayaXv2m43Jo1HPl4AznVXuSQ=";
+  darwinArm64Hash = "sha256-FsYgFoMyO9dSRz92Ya6AuZu0na5fbA7U2SLPPyjoEPw=";
 
   platforms = {
     "x86_64-linux" = {
