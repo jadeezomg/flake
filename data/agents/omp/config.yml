@@ -1,6 +1,6 @@
 modelRoles:
   plan: opencode-go/glm-5.3
-  default: opencode-go/deepseek-v4.1-flash
+  default: openai-codex/gpt-6.3-astra
 theme:
   dark: birds-of-paradise
   light: light-gruvbox
@@ -82,7 +82,7 @@ commands:
 enabledProviders:
   - claude-plugins
 secrets:
-  enabled: true
+  enabled: on
 providers:
   kimiApiFormat: auto
   openaiWebsockets: auto

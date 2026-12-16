@@ -118,6 +118,8 @@ A web object is a sheet, a recipe, an issue, a file or a web app. If a session w
 3. The user logs in. Each page action that changes data needs the user's yes. Read the page with `snapshot` and `get`.
 4. When you are done with the browser, run `terminal-browser action done`. Leave the pane open for the user.
 
+A site with a secure sign-in, such as GitHub, never goes into terminal-browser. The user handles it in a normal browser session. Give its URL in the chat. For your own reads and writes, use the site's CLI or MCP, for example `gh` for GitHub.
+
 terminal-browser sets `TERM_PROGRAM=ghostty` in each herdr-core terminal, so it fails its graphics test and looks for a Ghostty pane that does not exist. The page still draws in a Herdr.app pane. Use the commands in [`references/brief.md`](references/brief.md), and agent-browser as the fallback. `PIXEL_SKIP_GRAPHICS_CHECK` is internal to terminal-browser (tested with 0.15.9). If a terminal-browser update breaks it, use agent-browser.
 
 ## Herdr app
