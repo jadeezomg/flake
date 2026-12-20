@@ -16,10 +16,20 @@ terminal:
   showImages: true
   showProgress: true
 display:
-  showTokenUsage: true
   shimmer: kitt
   smoothStreaming: true
   cacheMissMarker: true
+  usage:
+    items:
+      - turn.time
+      - turn.tokens
+      - turn.cost
+      - request.stamp
+      - request.input
+      - request.output
+      - request.cache
+      - request.ttft
+      - request.rate
 autoResume: true
 startup:
   checkUpdate: false
@@ -82,7 +92,7 @@ commands:
 enabledProviders:
   - claude-plugins
 secrets:
-  enabled: true
+  enabled: on
 providers:
   kimiApiFormat: auto
   openaiWebsockets: auto
