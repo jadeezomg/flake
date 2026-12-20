@@ -1,0 +1,58 @@
+# Multibox layer for the two World of Warcraft clients.
+# wow-multibox start switches to this file with `umbriel config-replace`;
+# wow-multibox stop switches back to config.toml. Including config.toml keeps
+# every normal option and bind, so only the layout, borders, and keys below
+# change here.
+
+[include]
+files = [ "config.toml" ]
+
+# Flush clients against the monitor edges and each other: no gaps, struts, or
+# borders while multibox mode is active.
+[layout]
+gap = 0
+
+[layout.struts]
+top = 0
+right = 0
+bottom = 0
+left = 0
+
+[appearance]
+border_width = 0
+outer_border_width = 0
+
+[appearance.shadow]
+enabled = false
+
+[keybinds]
+# Leave multibox mode and restore the normal Super+M and Super+1-6 binds.
+"Mod+M" = { action = "spawn ~/.config/umbriel/wow-multibox stop", repeat = false }
+# Send 1-6 to the other (currently unfocused) WoW client.
+"Mod+1" = { action = "spawn ~/.config/umbriel/wow-multibox key 1", repeat = false }
+"Mod+2" = { action = "spawn ~/.config/umbriel/wow-multibox key 2", repeat = false }
+"Mod+3" = { action = "spawn ~/.config/umbriel/wow-multibox key 3", repeat = false }
+"Mod+4" = { action = "spawn ~/.config/umbriel/wow-multibox key 4", repeat = false }
+"Mod+5" = { action = "spawn ~/.config/umbriel/wow-multibox key 5", repeat = false }
+"Mod+6" = { action = "spawn ~/.config/umbriel/wow-multibox key 6", repeat = false }
+# Left side of the keyboard, through T, G, and V.
+"Mod+Q" = { action = "spawn ~/.config/umbriel/wow-multibox key q", repeat = false }
+"Mod+W" = { action = "spawn ~/.config/umbriel/wow-multibox key w", repeat = false }
+"Mod+E" = { action = "spawn ~/.config/umbriel/wow-multibox key e", repeat = false }
+"Mod+R" = { action = "spawn ~/.config/umbriel/wow-multibox key r", repeat = false }
+"Mod+T" = { action = "spawn ~/.config/umbriel/wow-multibox key t", repeat = false }
+"Mod+A" = { action = "spawn ~/.config/umbriel/wow-multibox key a", repeat = false }
+"Mod+S" = { action = "spawn ~/.config/umbriel/wow-multibox key s", repeat = false }
+"Mod+D" = { action = "spawn ~/.config/umbriel/wow-multibox key d", repeat = false }
+"Mod+F" = { action = "spawn ~/.config/umbriel/wow-multibox key f", repeat = false }
+"Mod+G" = { action = "spawn ~/.config/umbriel/wow-multibox key g", repeat = false }
+"Mod+Z" = { action = "spawn ~/.config/umbriel/wow-multibox key z", repeat = false }
+"Mod+X" = { action = "spawn ~/.config/umbriel/wow-multibox key x", repeat = false }
+"Mod+C" = { action = "spawn ~/.config/umbriel/wow-multibox key c", repeat = false }
+"Mod+V" = { action = "spawn ~/.config/umbriel/wow-multibox key v", repeat = false }
+# Key left of 1 and F1-F4.
+"Mod+grave" = { action = "spawn ~/.config/umbriel/wow-multibox key grave", repeat = false }
+"Mod+F1" = { action = "spawn ~/.config/umbriel/wow-multibox key F1", repeat = false }
+"Mod+F2" = { action = "spawn ~/.config/umbriel/wow-multibox key F2", repeat = false }
+"Mod+F3" = { action = "spawn ~/.config/umbriel/wow-multibox key F3", repeat = false }
+"Mod+F4" = { action = "spawn ~/.config/umbriel/wow-multibox key F4", repeat = false }

@@ -1,0 +1,269 @@
+#!/usr/bin/env bash
+# wow-multibox: arrange the two World of Warcraft clients side by side on the
+# main AW3926QW monitor (left 65%, right 35%, no gaps or borders) and switch
+# between the normal Umbriel config and multibox.toml. Super+M is bound in
+# outputs-desktop.toml (start) and multibox.toml (stop); multibox.toml binds
+# Super+1-6, the left-hand keys through T/G/V, the grave key left of 1, and
+# F1-F4 to `key <key>`. Each `key` call focuses the other WoW client, sends
+# the physical evdev keycode with wow-send-key, and restores focus. Wayland
+# has no per-window key injection, so the brief focus switch is required.
+
+main_model="AW3926QW"
+left_extent=0.65
+right_extent=0.35
+config_dir="${WOW_MULTIBOX_CONFIG_DIR:-$HOME/.config/umbriel}"
+state_file="${XDG_RUNTIME_DIR:-/tmp}/wow-multibox-$UID.active"
+restore_id=""
+left_id=""
+right_id=""
+main=""
+target_index=""
+target_ws_id=""
+target_layout=""
+
+die() {
+  printf 'wow-multibox: %s\n' "$*" >&2
+  exit 1
+}
+
+wow_ids() {
+  umbriel windows --json | jq -r --arg app '^wow\.exe$' --arg title '^World of Warcraft$' '
+    (.windows? // .)
+    | map(select((.app_id | test($app)) and (.title | test($title))))
+    | sort_by(.pid)
+    | .[].id'
+}
+
+main_output() {
+  umbriel outputs --json | jq -r --arg model "$main_model" '
+    (.outputs? // .)
+    | map(select(.model == $model and .enabled))
+    | .[0].name // empty'
+}
+
+workspace_info() {
+  local output=$1
+  umbriel workspaces --json | jq -r --arg output "$output" '
+    (.workspaces? // .)
+    | map(select(.output == $output and .active))
+    | .[0]
+    | [ .index, .id, .layout, (.focused_window // "") ] | @tsv'
+}
+
+focused_id() {
+  umbriel focused-window --json 2>/dev/null | jq -r '.id // empty' 2>/dev/null || true
+}
+
+window_state() {
+  local id=$1
+  umbriel windows --json | jq -r --arg id "$id" '
+    (.windows? // .)[]
+    | select(.id == $id)
+    | [
+        .output,
+        .workspace,
+        ((.fullscreen // false) | tostring),
+        ((.maximized // false) | tostring),
+        ((.maximized_to_edges // false) | tostring),
+        ((.floating // false) | tostring)
+      ]
+    | @tsv'
+}
+
+place_window() {
+  local id=$1 side=$2 extent=$3
+  umbriel msg window-focus "$id"
+  local output workspace fullscreen maximized edges floating
+  IFS=$'\t' read -r output workspace fullscreen maximized edges floating \
+    <<<"$(window_state "$id")"
+  if [[ $output != "$main" || $workspace != "$target_ws_id" ]]; then
+    umbriel msg window-move-to-workspace --index "$target_index" --output "$main"
+  fi
+  if [[ $fullscreen == true ]]; then
+    umbriel msg window-toggle-fullscreen
+  fi
+  if [[ $maximized == true ]]; then
+    umbriel msg window-toggle-maximize
+  fi
+  if [[ $edges == true ]]; then
+    umbriel msg window-toggle-maximize-to-edges
+  fi
+  if [[ $target_layout == stacking ]]; then
+    umbriel msg window-set-region "$side"
+  else
+    if [[ $floating == true ]]; then
+      umbriel msg window-toggle-floating
+    fi
+    umbriel msg window-set-primary-extent "$extent"
+  fi
+}
+
+ensure_separate_columns() {
+  [[ $target_layout == scrolling ]] || return 0
+  local lcol rcol
+  IFS=$'\t' read -r lcol rcol <<<"$(umbriel windows --json | jq -r \
+    --arg left "$left_id" --arg right "$right_id" '
+      (.windows? // .) as $windows
+      | [
+          ($windows[] | select(.id == $left) | .column),
+          ($windows[] | select(.id == $right) | .column)
+        ]
+      | @tsv')"
+  if [[ -n $lcol && $lcol == "$rcol" ]]; then
+    umbriel msg window-focus "$right_id"
+    umbriel msg window-consume-or-expel-right
+    umbriel msg window-set-primary-extent "$right_extent"
+  fi
+  # Avoid other columns sitting between the two WoW columns.
+  if [[ -n $lcol && -n $rcol ]]; then
+    local delta=$((rcol - lcol))
+    if ((delta < 0)); then
+      delta=$((-delta))
+    fi
+    if ((delta > 1)); then
+      local i
+      local -a ids
+      mapfile -t ids < <(wow_ids)
+      for ((i = 0; i < 2; i++)); do
+        [[ ${ids[i]} == "$left_id" || ${ids[i]} == "$right_id" ]] || continue
+        umbriel msg window-focus "${ids[i]}"
+        if [[ ${ids[i]} == "$left_id" ]]; then
+          umbriel msg column-move-left
+          umbriel msg window-set-primary-extent "$left_extent"
+        else
+          umbriel msg column-move-right
+          umbriel msg window-set-primary-extent "$right_extent"
+        fi
+      done
+    fi
+  fi
+}
+
+cmd_start() {
+  [[ $config_dir == /* ]] || config_dir=$(realpath "$config_dir")
+  [[ -f $config_dir/multibox.toml ]] || die "missing $config_dir/multibox.toml"
+  main=$(main_output)
+  [[ -n $main ]] || die "no enabled $main_model output"
+  local ws main_focus
+  ws=$(workspace_info "$main")
+  IFS=$'\t' read -r target_index target_ws_id target_layout main_focus <<<"$ws"
+  [[ -n $target_index ]] || die "no active workspace on $main"
+
+  local -a ids
+  mapfile -t ids < <(wow_ids)
+  (( ${#ids[@]} >= 2 )) || die "need two World of Warcraft windows"
+  left_id=${ids[0]}
+  right_id=${ids[1]}
+
+  local focused active
+  focused=$(focused_id)
+  if [[ $focused == "$left_id" || $focused == "$right_id" ]]; then
+    active=$focused
+  elif [[ $main_focus == "$left_id" || $main_focus == "$right_id" ]]; then
+    active=$main_focus
+  elif [[ -r $state_file ]] && { [[ $(<"$state_file") == "$left_id" ]] || [[ $(<"$state_file") == "$right_id" ]]; }; then
+    active=$(<"$state_file")
+  else
+    active=$left_id
+  fi
+
+  place_window "$left_id" left "$left_extent"
+  place_window "$right_id" right "$right_extent"
+  ensure_separate_columns
+  umbriel msg window-focus "$active"
+  printf '%s\n' "$active" >"$state_file" 2>/dev/null || true
+  umbriel config-replace "$config_dir/multibox.toml"
+}
+
+cmd_stop() {
+  [[ $config_dir == /* ]] || config_dir=$(realpath "$config_dir")
+  [[ -f $config_dir/config.toml ]] || die "missing $config_dir/config.toml"
+  umbriel config-replace "$config_dir/config.toml"
+}
+
+restore_focus() {
+  if [[ -n $restore_id ]]; then
+    umbriel msg window-focus "$restore_id" >/dev/null 2>&1 || true
+  fi
+}
+
+cmd_key() {
+  local key=${1:-} keycode
+  key=${key,,}
+  case $key in
+  1) keycode=2 ;;
+  2) keycode=3 ;;
+  3) keycode=4 ;;
+  4) keycode=5 ;;
+  5) keycode=6 ;;
+  6) keycode=7 ;;
+  q) keycode=16 ;;
+  w) keycode=17 ;;
+  e) keycode=18 ;;
+  r) keycode=19 ;;
+  t) keycode=20 ;;
+  a) keycode=30 ;;
+  s) keycode=31 ;;
+  d) keycode=32 ;;
+  f) keycode=33 ;;
+  g) keycode=34 ;;
+  z) keycode=44 ;;
+  x) keycode=45 ;;
+  c) keycode=46 ;;
+  v) keycode=47 ;;
+  grave) keycode=41 ;;
+  f1) keycode=59 ;;
+  f2) keycode=60 ;;
+  f3) keycode=61 ;;
+  f4) keycode=62 ;;
+  *) die "usage: wow-multibox key <key>" ;;
+  esac
+  local -a ids
+  mapfile -t ids < <(wow_ids)
+  (( ${#ids[@]} >= 2 )) || die "need two World of Warcraft windows"
+  local first=${ids[0]} second=${ids[1]}
+  local active="" focused output main_focus
+  focused=$(focused_id)
+  if [[ $focused == "$first" || $focused == "$second" ]]; then
+    active=$focused
+  else
+    output=$(main_output)
+    if [[ -n $output ]]; then
+      main_focus=$(umbriel workspaces --json | jq -r --arg output "$output" '
+        (.workspaces? // .)
+        | map(select(.output == $output and .active))
+        | .[0].focused_window // empty')
+      if [[ $main_focus == "$first" || $main_focus == "$second" ]]; then
+        active=$main_focus
+      fi
+    fi
+  fi
+  if [[ -z $active && -r $state_file ]]; then
+    active=$(<"$state_file")
+  fi
+  if [[ $active != "$first" && $active != "$second" ]]; then
+    active=$first
+  fi
+  local other
+  if [[ $active == "$first" ]]; then
+    other=$second
+  else
+    other=$first
+  fi
+  printf '%s\n' "$active" >"$state_file" 2>/dev/null || true
+  restore_id=$active
+  trap restore_focus EXIT
+  umbriel msg window-focus "$other"
+  wow-send-key "$keycode"
+  sleep 0.02
+  restore_focus
+  trap - EXIT
+  restore_id=""
+}
+
+case ${1:-} in
+start) cmd_start ;;
+stop) cmd_stop ;;
+key) cmd_key "${2:-}" ;;
+*) die "usage: wow-multibox start|stop|key <key>" ;;
+esac
