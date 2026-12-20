@@ -47,6 +47,7 @@ Each web object that you work on (a sheet, a recipe, an issue, a file, a web app
 - Keep the active tab on the object that you change, and reload it after each write.
 - The user logs in. Each page action that changes data needs the user's yes.
 - At the end, run `terminal-browser action done`, and leave the pane open.
+- A site with a secure sign-in, such as GitHub, never goes into terminal-browser. The user handles it in a normal browser session. Give its URL in the chat, and use the site's CLI or MCP yourself, for example `gh`.
 
 ### In Herdr.app
 
