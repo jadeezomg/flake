@@ -17,3 +17,15 @@ scale = 1.4
 position = [ 1440, 0 ]
 vrr = "always"
 focus_at_startup = true
+
+# World of Warcraft through Lightforge reports the exe name on Proton's
+# Wayland driver. The Battle.net launcher shares the app id, so the title
+# picks the game out. A rule-set fullscreen does not hold: Wine un-fullscreens
+# 10 ms after map and the compositor honours the client, so open maximized to
+# the edges instead, which covers the output and lets WoW keep its own mode.
+[[window_rule]]
+match.app_id = '^wow\.exe$'
+match.title = '^World of Warcraft$'
+default_output = "eDP-1"
+default_maximize_to_edges = true
+vrr = "always"

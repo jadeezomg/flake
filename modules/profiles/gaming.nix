@@ -69,6 +69,10 @@ in
     environment.sessionVariables = {
       STEAM_EXTRA_COMPAT_TOOLS_PATH = "${host.homeDirectory}/.steam/root/compatibilitytools.d";
       WINEPREFIX = "/mnt/storage/Games";
+    }
+    // lib.optionalAttrs (host ? wowForeverDir) {
+      # Client directory for the wow-ui script. Hosts without WoW leave it unset.
+      WOW_DIR = host.wowForeverDir;
     };
   };
 }

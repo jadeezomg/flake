@@ -1,18 +1,27 @@
 # World of Warcraft
 
-Setup and operations notes for World of Warcraft: Forever on the `desktop` host. The flake answers the "what is configured" questions: `modules/profiles/gaming.nix`, `modules/profiles/desktop/**`, `hosts/desktop/host.nix`, and `data/wow-addons.nix`. This file records the runtime state and the game-side steps that Nix does not express.
+Setup and operations notes for World of Warcraft: Forever on the `desktop` and `framework` hosts. The flake answers the "what is configured" questions: `modules/profiles/gaming.nix`, `modules/profiles/desktop/**`, `hosts/desktop/host.nix`, `hosts/framework/host.nix`, and `data/wow-addons.nix`. This file records the runtime state and the game-side steps that Nix does not express.
 
 ## Launcher and client
 
-World of Warcraft: Forever (`wowf`) runs through Lightforge. Lightforge is a native launcher that also runs the rest of Battle.net, installs and verifies the client (TACT/CASC), and finds an existing Proton prefix. The `lightforge` input is pinned in `.tack/pins.toml`, its overlay is gated to x86_64-linux in `parts/overlays/default.nix`, and the gaming profile installs it in `modules/profiles/gaming.nix`.
+World of Warcraft: Forever (`wowf`) runs through Lightforge on both hosts. Lightforge is a native launcher that also runs the rest of Battle.net, installs and verifies the client (TACT/CASC), and finds an existing Proton prefix. The `lightforge` input is pinned in `.tack/pins.toml`, its overlay is gated to x86_64-linux in `parts/overlays/default.nix`, and the gaming profile installs it in `modules/profiles/gaming.nix`.
 
-The client directory is `~/.local/share/Steam/steamapps/compatdata/3026738831/pfx/drive_c/Program Files (x86)/World of Warcraft/_forever_`. `host.wowForeverDir` in `hosts/desktop/host.nix` holds this path. Lightforge runs the client under GE-Proton with `STEAM_COMPAT_DATA_PATH=~/Games/Blizzard/prefix` and `WINEPREFIX=~/Games/Blizzard/prefix/pfx`.
+The client directory depends on the host:
+
+- `desktop`: `~/.local/share/Steam/steamapps/compatdata/3026738831/pfx/drive_c/Program Files (x86)/World of Warcraft/_forever_`.
+- `framework`: `~/Games/Blizzard/games/World of Warcraft/_forever_`, in Lightforge's default library.
+
+`host.wowForeverDir` holds this path in `hosts/desktop/host.nix` and `hosts/framework/host.nix`. The gaming profile exports it as `WOW_DIR`. Lightforge runs the client under GE-Proton with `STEAM_COMPAT_DATA_PATH=~/Games/Blizzard/prefix` and `WINEPREFIX=~/Games/Blizzard/prefix/pfx`.
+
+On `framework`, run `lightforge setup` and install World of Warcraft: Forever through Lightforge. If the client moves to another library, update `host.wowForeverDir` in `hosts/framework/host.nix`.
 
 GE-Proton builds live in `~/.local/share/Steam/compatibilitytools.d/` and come from `protonup-rs`. The gaming profile also installs Steam, `steamcmd`, `mangohud`, `mangojuice`, `heroic`, `gamescope-wsi`, `wineWow64Packages.staging`, `protontricks`, and `winetricks`.
 
 Lightforge sets `PROTON_ENABLE_NVAPI=1`, `PROTON_ENABLE_WAYLAND=1`, and `MANGOHUD=1` for the client. DXVK and VKD3D shader caches go to `~/.cache/lightforge/dxvk/wowf`. The launcher log is `~/.local/share/lightforge/logs/lightforge-gui.log`. Client logs are in `<client>/Logs/`.
 
 ## Display, HDR, and windows
+
+### Desktop
 
 The main output is the Dell AW3926QW on DP-1 (`5120x2160@165`, `hdr = "on"`, `bit_depth = 10`). The portrait Dell S2722QC on HDMI-A-1 stays SDR. Both are configured in `modules/profiles/desktop/umbriel/outputs-desktop.toml`.
 
@@ -22,20 +31,24 @@ The `[environment]` block in that file exports `PROTON_ENABLE_WAYLAND=1`, `PROTO
 
 Games are placed by the `xdg_tag = "^proton-game$"` and `content_type = "game"` rules in `outputs-desktop.toml`. Both rules select the AW3926QW and set `vrr = "always"`. Lightforge's client reports the app id `wow.exe`, the title `World of Warcraft`, and `xdg_tag = proton-game`, so the generic rule places it. A separate rule for app id `steam_app_3026738831` and title `World of Warcraft` remains for the Steam/Xwayland entry. That rule uses `default_maximize_to_edges = true`.
 
-### Native HDR in the client
+### Framework
+
+The framework host has one output, `eDP-1` (`2880x1920@120`, scale 1.4), in `modules/profiles/desktop/umbriel/outputs-framework.toml`, with the matching rule in `modules/profiles/desktop/niri/outputs-framework.kdl`. The WoW window rule matches app id `wow.exe` and title `World of Warcraft`. It opens the window on `eDP-1`, sets maximize-to-edges, and enables VRR. Lightforge sets `PROTON_ENABLE_WAYLAND=1` itself, so the client reports the exe name. The framework host does not set the desktop HDR environment variables.
+
+### Native HDR in the client (desktop)
 
 The Forever client has its own HDR output, and `HDROutput` enables it. On Windows the client reads the HDR calibration from the operating system. On Linux, Wine provides no such calibration. The client logs the monitor as `Unknown` in `Logs/gx.log` and falls back to a low paper white (the forum reports about 80 nits), so the image looks dim. `HDRFactor` only changes how far highlights can push above SDR. It cannot raise that base level.
 
 The client cvars, from the strings in `Wow.exe`:
 
-| cvar                   | effect                                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `HDROutput`            | Enables HDR output when the monitor and render settings support it.                                                            |
-| `useHDRBrightness`     | Makes the client use `HDRBrightness` instead of the detected brightness level.                                                |
-| `HDRBrightness`        | Brightness level for HDR rendering, as paper white in nits (cd/m²). It applies only when `useHDRBrightness` is 1.              |
-| `useHDRPeakBrightness` | Makes the client use `HDRPeakBrightness` instead of the detected peak brightness.                                              |
-| `HDRPeakBrightness`    | Peak brightness of the monitor in nits (cd/m²). It applies only when `useHDRPeakBrightness` is 1. `HDRFactor` clamps to it.    |
-| `HDRFactor`            | Factor for how far above SDR lighting HDR can push. The client clamps it to the peak brightness. The range is 0 to 2.          |
+| cvar                   | effect                                                                                                                      |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `HDROutput`            | Enables HDR output when the monitor and render settings support it.                                                         |
+| `useHDRBrightness`     | Makes the client use `HDRBrightness` instead of the detected brightness level.                                              |
+| `HDRBrightness`        | Brightness level for HDR rendering, as paper white in nits (cd/m²). It applies only when `useHDRBrightness` is 1.           |
+| `useHDRPeakBrightness` | Makes the client use `HDRPeakBrightness` instead of the detected peak brightness.                                           |
+| `HDRPeakBrightness`    | Peak brightness of the monitor in nits (cd/m²). It applies only when `useHDRPeakBrightness` is 1. `HDRFactor` clamps to it. |
+| `HDRFactor`            | Factor for how far above SDR lighting HDR can push. The client clamps it to the peak brightness. The range is 0 to 2.       |
 
 Enter these commands in game:
 
@@ -62,8 +75,8 @@ The gaming profile installs `instawow` to manage the add-ons. Its runtime profil
 
 ```json
 {
-  "addon_dir": ".../World of Warcraft/_forever_/Interface/AddOns",
-  "flavour_override": "forever_classic"
+	"addon_dir": ".../World of Warcraft/_forever_/Interface/AddOns",
+	"flavour_override": "forever_classic"
 }
 ```
 
@@ -77,18 +90,18 @@ The Spoken add-ons are pinned to the releases before the 2026-11-30 AI voice rep
 
 Use `just wow-addons` (`scripts/shell/wow-addons.bash`):
 
-| command                            | result                                                                                                                            |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `just wow-addons check`            | Shows what applying the manifest would change. It is read-only.                                                                  |
-| `just wow-addons apply`            | Installs missing add-ons, pins or unpins entries, and updates versions to match the manifest.                                     |
-| `just wow-addons prune`            | Removes installed add-ons that are not in the manifest, after a confirmation. It keeps `local:` folders.                          |
-| `just wow-addons add <url> ...`    | Converts add-on page URLs to definitions, installs them, and appends them to the manifest. With no arguments it reads URLs from stdin. |
+| command                         | result                                                                                                                                 |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `just wow-addons check`         | Shows what applying the manifest would change. It is read-only.                                                                        |
+| `just wow-addons apply`         | Installs missing add-ons, pins or unpins entries, and updates versions to match the manifest.                                          |
+| `just wow-addons prune`         | Removes installed add-ons that are not in the manifest, after a confirmation. It keeps `local:` folders.                               |
+| `just wow-addons add <url> ...` | Converts add-on page URLs to definitions, installs them, and appends them to the manifest. With no arguments it reads URLs from stdin. |
 
 `add` accepts CurseForge add-on pages, GitHub repository and release-tag URLs, and WAGO add-on pages. Run `just fmt` after you edit the manifest by hand.
 
 ## UI settings backup
 
-The client can wipe the `.lua` files under `WTF/` on restart. `just wow-ui save|wipe|restore` (`scripts/shell/wow-ui.bash`) works around this. It handles only `.lua` files and stores backups in `~/.local/share/wow-ui/<client dir name>/`. Set `WOW_DIR` to override the client directory.
+The client can wipe the `.lua` files under `WTF/` on restart. `just wow-ui save|wipe|restore` (`scripts/shell/wow-ui.bash`) works around this. It handles only `.lua` files and stores backups in `~/.local/share/wow-ui/<client dir name>/`. The gaming profile exports `WOW_DIR` from `host.wowForeverDir`. Set `WOW_DIR` to override the client directory; the script's own default is the desktop Steam path.
 
 1. In game, run `/reload` or log out. Then run `just wow-ui save`.
 2. Before you play, run `just wow-ui wipe`. This moves every `.lua` file under `WTF/` to the trash.
@@ -97,7 +110,7 @@ The client can wipe the `.lua` files under `WTF/` on restart. `just wow-ui save|
 
 ## Multibox mode
 
-The desktop host has an Umbriel multibox mode for two WoW clients. Niri has no equivalent.
+The `desktop` host has an Umbriel multibox mode for two WoW clients. Niri has no equivalent. The `framework` host does not bind it.
 
 `Super+M` toggles the mode:
 
@@ -121,14 +134,14 @@ The mode needs two WoW windows with app id `wow.exe` and title `World of Warcraf
 - `Super+M` to stop the mode.
 - These chords send a key to the other, currently unfocused WoW client:
 
-| Chords | Key sent |
-| --- | --- |
-| `Super+1` to `Super+6` | `1` to `6` |
-| `Super+Q`, `W`, `E`, `R`, `T` | `q`, `w`, `e`, `r`, `t` |
-| `Super+A`, `S`, `D`, `F`, `G` | `a`, `s`, `d`, `f`, `g` |
-| `Super+Z`, `X`, `C`, `V` | `z`, `x`, `c`, `v` |
-| `Super+grave` | The physical key left of `1` |
-| `Super+F1` to `Super+F4` | `F1` to `F4` |
+| Chords                        | Key sent                     |
+| ----------------------------- | ---------------------------- |
+| `Super+1` to `Super+6`        | `1` to `6`                   |
+| `Super+Q`, `W`, `E`, `R`, `T` | `q`, `w`, `e`, `r`, `t`      |
+| `Super+A`, `S`, `D`, `F`, `G` | `a`, `s`, `d`, `f`, `g`      |
+| `Super+Z`, `X`, `C`, `V`      | `z`, `x`, `c`, `v`           |
+| `Super+grave`                 | The physical key left of `1` |
+| `Super+F1` to `Super+F4`      | `F1` to `F4`                 |
 
 The active client still receives normal unmodified key presses. All other binds are inherited, including `Super+7` to `Super+9` for workspaces. While multibox mode is active, the overridden chords replace their normal desktop actions: `Mod+Q` close, `Mod+T` kitty, `Mod+V` clipboard, `Mod+E`/`Mod+R` extent cycling, `Mod+W` tabbed column, `Mod+Z` Zen, `Mod+X` overview, `Mod+A` extent, `Mod+S` consume, `Mod+F` floating, and `Mod+C` center.
 
@@ -146,7 +159,7 @@ The files `multibox.toml` and `wow-multibox` in `modules/profiles/desktop/umbrie
 
 The auxForever add-on reads auction house prices from its companion app, which exists only for Windows. `aux-forever-prices` replaces it.
 
-The feature is in `modules/profiles/desktop/aux-forever-prices.nix` and is imported by `modules/profiles/desktop/default.nix` as a Home Manager shared module. It runs only on a host that sets `host.wowForeverDir` (`hosts/desktop/host.nix`). The module installs:
+The feature is in `modules/profiles/desktop/aux-forever-prices.nix` and is imported by `modules/profiles/desktop/default.nix` as a Home Manager shared module. It runs only on a host that sets `host.wowForeverDir` (`hosts/desktop/host.nix` and `hosts/framework/host.nix`). The module installs:
 
 - The `aux-forever-prices` command. It sets `WOW_DIR` to `host.wowForeverDir` and runs `modules/profiles/desktop/aux-forever-prices.py`.
 - The user timer `aux-forever-prices.timer`, which runs hourly with up to 5 minutes of delay.
@@ -154,4 +167,4 @@ The feature is in `modules/profiles/desktop/aux-forever-prices.nix` and is impor
 
 The script fetches `https://raw.githubusercontent.com/TylerHampton/aux-forever-companion/data/eu/pvp-horde.json` for region `eu` and market `pvp-horde`. It validates the response and writes `<client>/Interface/AddOns/auxForever_AppData/auxForever_AppData.toc` and `prices.lua` with atomic renames. The add-on folder is manual (`local:auxForever_AppData` in the manifest), so `just wow-addons prune` keeps it.
 
-The timer starts after you switch the desktop configuration. Run `systemctl --user list-timers aux-forever-prices.timer` to see the next run.
+The timer starts after you switch the host configuration. Run `systemctl --user list-timers aux-forever-prices.timer` to see the next run.

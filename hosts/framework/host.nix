@@ -11,6 +11,10 @@ sharedNixOSHost
   dmsSettingsFile = "settings-framework.json";
   niriOutputsFile = "outputs-framework.kdl";
 
+  # Lightforge's WoW Forever client in its default library, used by the
+  # auxForever companion price timer and the wow-ui script.
+  wowForeverDir = "${sharedNixOSHost.homeDirectory}/Games/Blizzard/games/World of Warcraft/_forever_";
+
   # Public half of ~/.ssh/agent_push_ed25519, made by the first switch
   # (modules/profiles/devenv/agents/session-push.nix). mini lets it write into
   # /srv/agent-sessions/framework only.

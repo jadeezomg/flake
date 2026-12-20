@@ -15,7 +15,7 @@ Agents start at [AGENTS.md](AGENTS.md). It lists the local hazards and the proje
 
 Per-host metadata lives in `hosts/<name>/host.nix`. The registry is `hosts/hosts.nix` (hostnames, users, home directories, build cores, DMS and niri file names, host class). Linux hosts share `sharedNixOSUser = jadee` and an extra `angelie` account (`hosts/lib.nix`). `mini` opts out with `extraUsers = []`, because a headless server has no guest accounts.
 
-The desktop's World of Warcraft setup (Lightforge, add-ons, HDR, multibox) is in [`docs/wow.md`](docs/wow.md).
+The desktop and framework World of Warcraft setup (Lightforge, add-ons, HDR, multibox) is in [`docs/wow.md`](docs/wow.md).
 
 The flake reads the active host from `.flake-host`, which is not committed. To set it, run `just init` (it prompts) or `just _init <host>` (no prompt).
 
