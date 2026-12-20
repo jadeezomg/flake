@@ -350,6 +350,7 @@
 		"typescript-lsp@claude-plugins-official": true,
 		"caya-customer-ops@caya": true,
 		"ponytail@ponytail": true,
+		"pstack@cursor-plugins": true,
 		"caya-cowork-git@synced": false,
 		"caya-phil@synced": false,
 		"cowork-plugin-management@synced": false,
@@ -377,6 +378,13 @@
 			"source": {
 				"source": "github",
 				"repo": "DietrichGebert/ponytail"
+			},
+			"autoUpdate": true
+		},
+		"cursor-plugins": {
+			"source": {
+				"source": "github",
+				"repo": "cursor/plugins"
 			},
 			"autoUpdate": true
 		}

@@ -106,7 +106,7 @@ An orchestrator of a customer project runs in its own worktree and space, not in
 1. Clean up only a finished session: its report is done, no question waits, and its work landed or is pushed.
 2. Check the worktree: `git status --porcelain` is empty, and the target holds each commit (`git merge-base --is-ancestor`, or `git cherry` and `git range-diff` after a cherry-pick). Keep a worktree that holds untracked files of the user, and tell the user.
 3. Copy the gitignored state that other work still needs.
-4. Close the session with `hc keys <t> / e x i t`, then `hc keys <t> enter` (see the table row "Close the session"). Read `claude --resume <id>` with `hc read <t> --lines 40`, and record it with the open item in your scratchpad.
+4. Close the session with `hc keys <t> $(printf %s /exit | fold -w1)`, then `hc keys <t> enter` (see the table row "Close the session"). Read `claude --resume <id>` with `hc read <t> --lines 40`, and record it with the open item in your scratchpad.
 5. Remove the worktree: `herdr-app do space.close …` for a worktree space, or `herdr-app do tab.close …` for a tab in the repo's main space, then `git worktree remove <worktree>`, `hc rm <issue-id>` and `hc rm <issue-id>-sh`. Then run `git worktree prune`, and delete the branch once the target holds it.
 
 ## The browser rule
@@ -117,6 +117,8 @@ A web object is a sheet, a recipe, an issue, a file or a web app. If a session w
 2. Keep the active tab on the object that you change. After each write, reload with the same commands, so the user sees the change.
 3. The user logs in. Each page action that changes data needs the user's yes. Read the page with `snapshot` and `get`.
 4. When you are done with the browser, run `terminal-browser action done`. Leave the pane open for the user.
+
+A site with a secure sign-in, such as GitHub, never goes into terminal-browser. The user handles it in a normal browser session. Give its URL in the chat. For your own reads and writes, use the site's CLI or MCP, for example `gh` for GitHub.
 
 terminal-browser sets `TERM_PROGRAM=ghostty` in each herdr-core terminal, so it fails its graphics test and looks for a Ghostty pane that does not exist. The page still draws in a Herdr.app pane. Use the commands in [`references/brief.md`](references/brief.md), and agent-browser as the fallback. `PIXEL_SKIP_GRAPHICS_CHECK` is internal to terminal-browser (tested with 0.15.9). If a terminal-browser update breaks it, use agent-browser.
 
@@ -133,10 +135,10 @@ Herdr.app shows spaces, tabs and panes. herdr-core (`hc`) runs their terminals. 
 | Read the session               | `hc read <t> --lines 80`                                                                                                                                                                                                                                                                                                                                |
 | A question waits               | `hc get <t>` shows `blocked`, and `hc send` exits with code 9                                                                                                                                                                                                                                                                                           |
 | Send a decision                | `hc send <t> "…"`                                                                                                                                                                                                                                                                                                                                       |
-| Close the session              | `hc keys <t> / e x i t`, then `hc keys <t> enter`, then `hc read <t> --lines 40` for the resume id. See the note below the table.                                                                                                                                                                                                                       |
+| Close the session              | `hc keys <t> $(printf %s /exit                                                                                                                                                                                                                                                                                                                          | fold -w1)`, then `hc keys <t> enter`, then `hc read <t> --lines 40` for the resume id. See the note below the table. |
 | Remove the worktree            | `herdr-app do space.close '{"id":"<sp>","confirmed":true}'` for a worktree space, or `herdr-app do tab.close '{"id":"<tb>","confirmed":true}'` for a tab in the repo's main space. Both end the session and its shell. Never close the repo's main space. Then `git -C <repo> worktree remove <worktree>`, `hc rm <issue-id>` and `hc rm <issue-id>-sh` |
 
-- Do not close a session with `hc send <t> "/exit"`. The session gets the text inside `<hc from="…">`, so Claude reads it as a message and does not exit. If the session runs a tool, press `hc keys <t> esc` first.
+- Do not close a session with `hc send <t> "/exit"`. The session gets the text inside `<hc from="…">`, so Claude reads it as a message and does not exit. If the session runs a tool, press `hc keys <t> esc` first. If the input box is empty, `hc keys <t> ctrl+d ctrl+d` also closes the session.
 - `hc rm` takes one terminal per call. If `hc ls` no longer lists the terminal, skip it.
 
 ### Start a session in Herdr.app

@@ -48,8 +48,14 @@ struts = { top = 10 }
 # Mod+A sets the focused window to 90% width, not full width. It is not a
 # toggle: Mod+R goes back to a preset. On the portrait screen it sets 90%
 # height. This bind overrides keybinds.toml on this host only.
+#
+# Super+M arranges the two WoW clients side by side on the AW3926QW and
+# switches to multibox.toml, where Super+1-6 send keys to the other client and
+# Super+M switches back. This overrides the Noctalia system panel bind from
+# shell.toml on this host.
 [keybinds]
 "Mod+A" = { action = "window-set-primary-extent 0.9", repeat = false }
+"Mod+M" = { action = "spawn ~/.config/umbriel/wow-multibox start", repeat = false }
 
 [output."Dell Inc. DELL S2722QC 88THMD3"]
 mode = "3840x2160@60"

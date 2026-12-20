@@ -39,6 +39,7 @@ in
       ./gnome/dconf.nix
       ./gnome/home.nix
       ./easyeffects.nix
+      ./aux-forever-prices.nix
     ]
     ++ lib.optionals useDms [
       ./dms
@@ -129,6 +130,43 @@ in
           buildInputs = [ makeWrapper ];
           postBuild = ''
             wrapProgram $out/bin/handy --set GTK_THEME Adwaita:dark
+          '';
+        })
+        (pkgs.stdenv.mkDerivation {
+          pname = "wow-send-key";
+          version = "0.1.0";
+          dontUnpack = true;
+          nativeBuildInputs = [
+            pkgs.pkg-config
+            pkgs.wayland-scanner
+          ];
+          buildInputs = [
+            pkgs.wayland
+            pkgs.libxkbcommon
+          ];
+          buildPhase = ''
+            runHook preBuild
+            wayland-scanner client-header \
+              ${pkgs.wtype.src}/protocol/virtual-keyboard-unstable-v1.xml \
+              virtual-keyboard-unstable-v1-client-protocol.h
+            wayland-scanner private-code \
+              ${pkgs.wtype.src}/protocol/virtual-keyboard-unstable-v1.xml \
+              virtual-keyboard-protocol.c
+            $CC -O2 -Wall -Wextra -o wow-send-key ${./wow-send-key.c} \
+              virtual-keyboard-protocol.c -I. \
+              $(pkg-config --cflags --libs wayland-client xkbcommon) \
+              -Wl,-rpath,${
+                lib.makeLibraryPath [
+                  pkgs.wayland
+                  pkgs.libxkbcommon
+                ]
+              }
+            runHook postBuild
+          '';
+          installPhase = ''
+            runHook preInstall
+            install -Dm755 wow-send-key "$out/bin/wow-send-key"
+            runHook postInstall
           '';
         })
         wtype

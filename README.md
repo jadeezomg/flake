@@ -15,6 +15,8 @@ Agents start at [AGENTS.md](AGENTS.md). It lists the local hazards and the proje
 
 Per-host metadata lives in `hosts/<name>/host.nix`. The registry is `hosts/hosts.nix` (hostnames, users, home directories, build cores, DMS and niri file names, host class). Linux hosts share `sharedNixOSUser = jadee` and an extra `angelie` account (`hosts/lib.nix`). `mini` opts out with `extraUsers = []`, because a headless server has no guest accounts.
 
+The desktop's World of Warcraft setup (Lightforge, add-ons, HDR, multibox) is in [`docs/wow.md`](docs/wow.md).
+
 The flake reads the active host from `.flake-host`, which is not committed. To set it, run `just init` (it prompts) or `just _init <host>` (no prompt).
 
 `mini` is the headless server (Minisforum MS-01). It runs local LLM chat and embeddings (llama.cpp, `mini llm`), Beszel monitoring, and Atuin shell-history sync. It also runs the Nixflix media stack (Jellyfin, VPN-confined downloaders, payloads on Unraid) and an Immich photo library with off-host backups. Its service modules, `mini/**` secrets, service notes and service ADRs live in the private mini-nix repo. That repo is the `mini-nix` pin, which `hosts/mini/default.nix` imports. The machine notes are in [`docs/hosts/mini.md`](docs/hosts/mini.md). To deploy, run `mini deploy`. Its recipes are in mini-nix.
@@ -47,7 +49,7 @@ just gc-days         # nh clean, keep store paths newer than N days
 just health          # git status, disk, nh os info
 ```
 
-`just` with no recipe runs `tv just-recipes`. The cable TOML is in `modules/profiles/essentials/utils/television/cable/`. Home Manager links it to `~/.config/television/cable/`, the same way as the navi cheats. F5 runs the highlighted recipe (`just` in execute mode). If `tv` is not on `PATH`, install the `television` package or run `just --choose`. `just list` lists every recipe, and `just info` shows `nix flake metadata`.
+`just` with no recipe runs `tv just-recipes`. The cable TOML is in `modules/profiles/essentials/utils/television/cable/`. Home Manager links it to `~/.config/television/cable/`, the same way as the navi cheats. F5 runs the highlighted recipe (`just` in execute mode). A recipe with a fixed subcommand is listed once per subcommand (`wow-ui save`, `wow-addons check`), so the picker runs it without extra typing. If `tv` is not on `PATH`, install the `television` package or run `just --choose`. `just list` lists every recipe, and `just info` shows `nix flake metadata`.
 
 ## Justfile groups
 
