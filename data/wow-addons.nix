@@ -48,5 +48,6 @@
   # Manual add-ons: instawow does not manage these; apply leaves them alone.
   "local:ForeverCombatTextFonts" # Forever Combat Text fonts
   "local:SharedMedia_Iosevka" # SharedMedia: Iosevka
+  "local:auxForever_AppData" # auxForever hourly price table (price timer)
 
 ]

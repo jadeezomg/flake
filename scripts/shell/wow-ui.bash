@@ -11,12 +11,12 @@
 #   flake wow-ui restore   # overwrite the fresh files with the backup, log in
 #
 # WOW_DIR points at the client directory (the one that holds WTF/). The default
-# is the Steam Proton path of the classic beta. Backups go to
+# is the Steam Proton path of the Lightforge WoW Forever client. Backups go to
 # $XDG_DATA_HOME/wow-ui/<client dir name>/.
 set -euo pipefail
 source "${FLAKE:?FLAKE unset — run via the 'flake' wrapper}/scripts/shell/common.sh"
 
-wow_dir="${WOW_DIR:-$HOME/.local/share/Steam/steamapps/compatdata/3026738831/pfx/drive_c/Program Files (x86)/World of Warcraft/_classic_beta_}"
+wow_dir="${WOW_DIR:-$HOME/.local/share/Steam/steamapps/compatdata/3026738831/pfx/drive_c/Program Files (x86)/World of Warcraft/_forever_}"
 wtf="$wow_dir/WTF"
 backup="${XDG_DATA_HOME:-$HOME/.local/share}/wow-ui/$(basename -- "$wow_dir")"
 

@@ -15,6 +15,8 @@ Agents start at [AGENTS.md](AGENTS.md). It lists the local hazards and the proje
 
 Per-host metadata lives in `hosts/<name>/host.nix`. The registry is `hosts/hosts.nix` (hostnames, users, home directories, build cores, DMS and niri file names, host class). Linux hosts share `sharedNixOSUser = jadee` and an extra `angelie` account (`hosts/lib.nix`). `mini` opts out with `extraUsers = []`, because a headless server has no guest accounts.
 
+The desktop's World of Warcraft setup (Lightforge, add-ons, HDR, multibox) is in [`docs/wow.md`](docs/wow.md).
+
 The flake reads the active host from `.flake-host`, which is not committed. To set it, run `just init` (it prompts) or `just _init <host>` (no prompt).
 
 `mini` is the headless server (Minisforum MS-01). It runs local LLM chat and embeddings (llama.cpp, `mini llm`), Beszel monitoring, and Atuin shell-history sync. It also runs the Nixflix media stack (Jellyfin, VPN-confined downloaders, payloads on Unraid) and an Immich photo library with off-host backups. Its service modules, `mini/**` secrets, service notes and service ADRs live in the private mini-nix repo. That repo is the `mini-nix` pin, which `hosts/mini/default.nix` imports. The machine notes are in [`docs/hosts/mini.md`](docs/hosts/mini.md). To deploy, run `mini deploy`. Its recipes are in mini-nix.
