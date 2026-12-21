@@ -43,6 +43,7 @@
   "curse:1805735" # CheapWrits
   "github:creazy231/sotto" # Sotto
   "github:deadlybossmods/dbm-vanilla"
+  "github:deadlybossmods/dbm-dungeons"
   "github:deadlybossmods/deadlybossmods"
 
   # Manual add-ons: instawow does not manage these; apply leaves them alone.
