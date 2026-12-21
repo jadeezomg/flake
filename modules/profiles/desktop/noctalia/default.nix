@@ -22,7 +22,10 @@ in
   # starts the shell with that wrapper. The modules diverged: HM has no
   # `extraPackages`, and Noctalia's keeps the `validateConfig` →
   # `checkConfig` rename.
-  imports = [ inputs.noctalia.homeModules.default ];
+  imports = [
+    inputs.noctalia.homeModules.default
+    ./wow-idle-inhibit.nix
+  ];
 
   programs.noctalia = {
     enable = true;

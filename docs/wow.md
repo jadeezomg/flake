@@ -19,6 +19,12 @@ GE-Proton builds live in `~/.local/share/Steam/compatibilitytools.d/` and come f
 
 Lightforge sets `PROTON_ENABLE_NVAPI=1`, `PROTON_ENABLE_WAYLAND=1`, and `MANGOHUD=1` for the client. DXVK and VKD3D shader caches go to `~/.cache/lightforge/dxvk/wowf`. The launcher log is `~/.local/share/lightforge/logs/lightforge-gui.log`. Client logs are in `<client>/Logs/`.
 
+## Idle and sleep
+
+`wow-idle-inhibit` stops Noctalia from locking the screen, turning off the monitors, or suspending the machine while the game client runs. It is a user service in `modules/profiles/desktop/noctalia/wow-idle-inhibit.nix`. While a `Wow.exe` process exists, it holds `systemd-inhibit --what=idle:sleep --mode=block`: logind blocks idle actions and sleep, and Noctalia counts logind's `idle` block as an idle inhibitor, which pauses its idle behaviors. When the last client exits, the inhibitor is released and the normal timeouts resume. The launcher alone (`lightforge-gui`) does not hold it.
+
+Check it with `systemctl --user status wow-idle-inhibit.service`, or look for the `World of Warcraft` entry in `systemd-inhibit --list`.
+
 ## Display, HDR, and windows
 
 ### Desktop
