@@ -54,7 +54,7 @@ The client cvars, from the strings in `Wow.exe`:
 | `HDRBrightness`        | Brightness level for HDR rendering, as paper white in nits (cd/m²). It applies only when `useHDRBrightness` is 1.           |
 | `useHDRPeakBrightness` | Makes the client use `HDRPeakBrightness` instead of the detected peak brightness.                                           |
 | `HDRPeakBrightness`    | Peak brightness of the monitor in nits (cd/m²). It applies only when `useHDRPeakBrightness` is 1. `HDRFactor` clamps to it. |
-| `HDRFactor`            | Factor for how far above SDR lighting HDR can push. The client clamps it to the peak brightness. The range is 0 to 2.       |
+| `HDRFactor`            | Factor for how far above SDR lighting HDR can push. The client clamps it to the peak brightness. The default is 2, and forum posts report values up to 8. It has no effect while `useHDRBrightness` is 1. |
 
 Enter these commands in game:
 
@@ -64,12 +64,11 @@ Enter these commands in game:
 /console HDRBrightness 203
 /console useHDRPeakBrightness 1
 /console HDRPeakBrightness 1317
-/console HDRFactor 1.3
 ```
 
-`HDRBrightness 203` matches Umbriel's SDR white on DP-1, so the game matches the brightness of the SDR desktop. Use 250 to 400 when the game still looks dim. `HDRPeakBrightness 1317` matches the peak that the panel reports in its EDID. `HDRFactor 1.3` is a common starting value. The maximum is 2.
+`HDRBrightness 203` matches Umbriel's SDR white on DP-1, so the game matches the brightness of the SDR desktop. Use 250 to 400 when the game still looks dim. `HDRPeakBrightness 1317` matches the peak that the panel reports in its EDID. While `useHDRBrightness` is 1, the client ignores `HDRFactor`. To tune the highlight push with `HDRFactor` instead, set `useHDRBrightness 0` and tune `HDRFactor` (the default is 2).
 
-The client writes the commands to `<client>/WTF/Config.wtf` when it exits. Use `/dump GetCVar("HDROutput"), GetCVar("useHDRBrightness"), GetCVar("HDRBrightness"), GetCVar("useHDRPeakBrightness"), GetCVar("HDRPeakBrightness"), GetCVar("HDRFactor")` in game to see the current values.
+The client writes archived cvars to `<client>/WTF/Config.wtf` when it saves. `HDROutput`, `useHDRBrightness`, `useHDRPeakBrightness`, `HDRPeakBrightness`, and `HDRFactor` persist. The client dropped `HDRBrightness` when it rewrote `Config.wtf` on 2026-12-20, so the paper-white override does not survive a restart. Run `/console HDRBrightness 203` after each launch, or use an add-on that sets it. The client reads a `SET HDRBrightness` line from `Config.wtf` at launch, so a session uses the value that was in the file when it started. Use `/dump GetCVar("HDROutput"), GetCVar("useHDRBrightness"), GetCVar("HDRBrightness"), GetCVar("useHDRPeakBrightness"), GetCVar("HDRPeakBrightness"), GetCVar("HDRFactor")` in game to see the current values.
 
 HDR changes apply live. If the image does not change, run `/console HDROutput 0` and then `/console HDROutput 1`, or restart the client.
 
