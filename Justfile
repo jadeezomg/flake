@@ -583,6 +583,11 @@ wow-ui CMD:
 wow-addons *ARGS:
     @bash "$FLAKE/scripts/shell/wow-addons.bash" {{ ARGS }}
 
+[doc('WoW SavedVariables snapshot sync via Proton Drive: push (this host -> /Games/WoW/wow-config-<host>) | pull [source-host] (default desktop) into the local WTF')]
+[group('system')]
+wow-config *ARGS:
+    @bash "$FLAKE/scripts/shell/wow-config.bash" {{ ARGS }}
+
 
 [doc('Full external refresh: update-packages (packages/*/update.json, which includes nix-update entries), .tack pins, flake.lock, optional fwupdmgr; then just fmt. Set UPDATE_FORCE=1 for update-packages --force')]
 [group('system')]

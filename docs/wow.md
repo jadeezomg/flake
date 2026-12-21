@@ -114,6 +114,14 @@ The client can wipe the `.lua` files under `WTF/` on restart. `just wow-ui save|
 3. Start the client, enter the world, and return to the character select screen. The client writes fresh `.lua` files.
 4. Run `just wow-ui restore`. The script overwrites the fresh files with the backup. Log in.
 
+## SavedVariables sync
+
+`just wow-config push` (`scripts/shell/wow-config.bash`) snapshots this host's WoW SavedVariables to Proton Drive at `/Games/WoW/wow-config-<host>/saved-variables.tar.zst`. On `desktop` that is `/Games/WoW/wow-config-desktop`. The archive contains the `.lua` files under `WTF/` (all under `SavedVariables/`) with their relative tree; `.bak` history, `Config.wtf`, and layout caches stay local. Stale remote files are removed. The client writes SavedVariables on `/reload` or logout; run `push` after saving on desktop so the snapshot has the latest settings.
+
+`just wow-config pull` downloads `/Games/WoW/wow-config-desktop/saved-variables.tar.zst` and copies its `.lua` files into the local WTF; pass another host name to pull that host's snapshot. On `framework`, sign the Proton CLI in once with `proton account login`. Pulling asks before overwriting local `.lua` files. Use it as a starting point: adjust the interface and add-on profiles for the framework display, then keep those changes local or `push` them to `/Games/WoW/wow-config-framework`. A pull never uploads.
+
+The local staging copy is in `$XDG_DATA_HOME/wow-config/wow-config-<host>`. `WOW_DIR` and `WOW_CONFIG_PROTON_ROOT` override the client directory and Proton Drive root.
+
 ## Multibox mode
 
 The `desktop` host has an Umbriel multibox mode for two WoW clients. Niri has no equivalent. The `framework` host does not bind it.
