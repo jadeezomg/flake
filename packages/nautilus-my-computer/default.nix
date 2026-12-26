@@ -8,13 +8,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "nautilus-my-computer";
-  version = "0.13.4";
+  version = "0.13.5";
 
   src = fetchFromGitHub {
     owner = "yannmasoch";
     repo = "nautilus-my-computer";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-5Pjd6L6sig/ZM8m3Y/13DSbppF11x3hvMlMsu+8kU50=";
+    hash = "sha256-wdTek9wq9TVa+8omUftHlZ7BWVnPOyynj4MHJkxugms=";
   };
 
   # The extension imports `cairo`. The nautilus-python host only puts
