@@ -51,6 +51,7 @@ in
       "linear" # Linear Desktop
 
       # --- Browsers ---
+      "ardia-browser/tap/ardia" # Ardia browser (own tap; CLI comes from its Command Line plugin)
       "firefox"
       "google-chrome"
 

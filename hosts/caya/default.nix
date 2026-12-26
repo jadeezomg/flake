@@ -27,6 +27,7 @@
     trust.taps = [
       "nkzw-tech/tap" # codiff
       "soirihiroka/tap" # shrimply
+      "ardia-browser/tap" # ardia
     ];
 
     # One trust store for every brew invocation. This is baked into the brew
@@ -43,6 +44,7 @@
       "homebrew/homebrew-bundle" = inputs.homebrew-bundle;
       "nkzw-tech/homebrew-tap" = inputs.homebrew-nkzw-tap;
       "soirihiroka/tap" = inputs.homebrew-shrimply-tap;
+      "ardia-browser/homebrew-tap" = inputs.homebrew-ardia-tap;
     };
     mutableTaps = true;
     autoMigrate = true;
