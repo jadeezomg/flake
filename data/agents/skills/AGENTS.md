@@ -5,6 +5,10 @@
 Authored agent skills for global install. APM installs them from `local/`; see
 `modules/profiles/devenv/agents/apm.nix`.
 
+**Migration:** global authored skills now live in `~/git/flake-agents/skills/`
+and deploy with skillshare. The `local/` layout below is the outgoing APM
+setup until the cutover. Do not edit those copies.
+
 ## Use skills
 
 - `agent-structure` — project-only `.agents/skills/` vs global-install `data/agents/skills/`, installed copies, and agent config wiring.

@@ -12,7 +12,7 @@ Project-only skills for this repository.
 
 - Use `.agents/skills/<name>/SKILL.md` only for skills that make sense inside this flake.
 - `.claude/skills` symlinks to `.agents/skills` for Claude Code discovery.
-- Use `data/agents/skills/local/` only for skills that should install globally into `~/.agents/skills`.
+- Global skills live in `~/git/flake-agents/skills/` (migration in progress, see the global `AGENTS.md`). Do not use `data/agents/skills/local/` for new skills. Those copies are the outgoing APM setup until the cutover.
 - Keep `SKILL.md` concise; add sibling reference files only when needed.
 
 ## Structure skills

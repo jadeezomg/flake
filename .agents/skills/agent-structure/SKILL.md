@@ -1,7 +1,7 @@
 ---
 
 name: agent-structure
-description: Apply this flake's agent configuration layout rules. Use when editing agent skills, Claude Code mods (data/agents/mods), global agent instructions (AGENTS.md), Claude settings, OMP agent config, MCP server registration in apm.nix, agent CLI packages, or deciding between project .agents/skills and data/agents/skills/local.
+description: Apply this flake's agent configuration layout rules. Use when editing agent skills, Claude Code mods (data/agents/mods), global agent instructions (AGENTS.md), Claude settings, OMP agent config, MCP server registration in apm.nix, agent CLI packages, or deciding between project .agents/skills, data/agents/skills/local, and the new flake-agents repo.
 ---
 
 # Agent Structure
@@ -9,6 +9,12 @@ description: Apply this flake's agent configuration layout rules. Use when editi
 ## Scope
 
 Use this skill for agent-facing files: `.agents/skills/`, `data/agents/**` (including `data/agents/mods/`), `modules/profiles/devenv/agents/`, and the installed copies in `$HOME`.
+
+## Global skills move (in progress)
+
+Global authored skills and their skillshare configuration now live in `~/git/flake-agents`, a separate git repo. Edit a global skill in `~/git/flake-agents/skills/<name>/SKILL.md`, including its `references/` files. Host wiring, MCP servers and hooks live in `~/git/flake-agents/profiles/linux/` and `~/git/flake-agents/profiles/caya/`. Caya-only additions to the orchestrate skill live in `~/git/flake-agents/work/orchestrate/caya.md`. Skillshare deploys this repo to the agent CLIs. A flake switch does not deploy it. Commit and push changes with git in `~/git/flake-agents`.
+
+The APM sections below are the outgoing layout. Until the skillshare cutover, APM still deploys `data/agents/skills/local/` on flake switch. Do not edit those copies. When the switch lands, rewrite this skill's APM details for flake-agents and drop the old layout.
 
 ## Skill locations
 

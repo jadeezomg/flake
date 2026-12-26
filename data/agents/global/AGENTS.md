@@ -14,6 +14,14 @@ The host is based on nixpkgs. Packages live in a read-only Nix store. For this r
 - If a CLI move or rename works, do not rewrite the files. Use `mv`, or `git mv` inside a repo. This keeps the history and avoids drift.
 - Always edit configuration and source on the host that you run on, in the local checkout. Never change configuration over SSH on a remote host. The user reviews and approves each change locally first. Remote hosts are for inspection, deploy and operations only.
 
+## Agent skills
+
+Global skills live in `~/git/flake-agents`. Edit `skills/<name>/SKILL.md` there, including its `references/` files, and never the installed copies under `~/.omp/agent/skills`, `~/.claude/skills` or `~/.agents/skills`. The host targets, MCP servers and hooks live in `profiles/linux/` and `profiles/caya/`. Caya-only additions to the orchestrate skill live in `work/orchestrate/caya.md`.
+
+Skillshare deploys this repo to the agents. A flake switch does not deploy it. Commit and push changes with git in `~/git/flake-agents`. Project-only skills stay in the repo's `.agents/skills/`. The flake still owns the global instruction files, Claude `settings.json`, omp `config.yml`, themes and mods.
+
+Until the skillshare cutover, APM still deploys the old copies in `data/agents/skills/local/` on flake switch. Do not edit them. Make the change in `~/git/flake-agents/skills/` and tell the user that hosts need the cutover.
+
 ### Secrets and sensitive data
 
 - Never print or use commands that expose secrets (tokens, private keys, credentials) to terminal output.
