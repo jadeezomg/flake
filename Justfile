@@ -70,7 +70,7 @@ build-boot: (_build "boot")
 [group('build')]
 build-dry: (_build "dry")
 
-[doc('Build with extra trace (dev / debug)')]
+[doc('Switch with extra trace (dev / debug)')]
 [group('build')]
 build-dev: (_build "dev")
 
@@ -199,35 +199,16 @@ generation-delete:
 
 alias gc := gc-keep
 
-[private]
-_gc mode:
+[doc('nh clean keeping last N generations (prompts N, default 3)')]
+[group('gc')]
+gc-keep:
     #!/usr/bin/env bash
     set -euo pipefail
     source "$FLAKE/scripts/shell/common.sh"
     print_header "GC"
-    case "{{mode}}" in
-      keep)
-        n="$(prompt_number "Keep N [5]")" || n=5
-        nh clean all --keep "${n:-5}"
-        ;;
-      days)
-        d="$(prompt_number "Days [7]")" || d=7
-        nh clean all --keep-since "${d:-7}d"
-        ;;
-      *)
-        echo "unknown gc mode: {{mode}}" >&2
-        exit 1
-        ;;
-    esac
+    n="$(prompt_number "Keep N generations (default: 3)")" || exit 0
+    nh clean all --keep "$n"
     print_header "END"
-
-[doc('nh clean keeping last N generations (prompts N, default 5)')]
-[group('gc')]
-gc-keep: (_gc "keep")
-
-[doc('nh clean keeping store paths newer than N days (prompts N, default 7)')]
-[group('gc')]
-gc-days: (_gc "days")
 
 [doc('Aggressive nh clean + empty user Trash')]
 [group('gc')]
@@ -498,6 +479,14 @@ verify-sops-host-key anchor="framework":
     echo ".sops.yaml &${anchor}: ${anchor_pub:-<not found>}"
     echo ".sops.yaml &editor: ${editor_yaml_pub:-<not found>}"
     failed=0
+    if [[ -z "$anchor_pub" ]]; then
+      echo "FAIL: .sops.yaml has no &${anchor} age anchor" >&2
+      failed=1
+    fi
+    if [[ -z "$editor_yaml_pub" ]]; then
+      echo "FAIL: .sops.yaml has no &editor age anchor" >&2
+      failed=1
+    fi
     if [[ -n "$editor_pub" && "$host_pub" == "$editor_pub" ]]; then
       echo "FAIL: host key still equals editor private key — run: just rotate-sops-host-key" >&2
       failed=1
@@ -506,7 +495,7 @@ verify-sops-host-key anchor="framework":
       echo "FAIL: host pubkey != .sops.yaml &${anchor} — update yaml + sops updatekeys before switch" >&2
       failed=1
     fi
-    if [[ -n "$editor_yaml_pub" && -n "$anchor_pub" && "$anchor_pub" == "$editor_yaml_pub" ]]; then
+    if [[ -n "$anchor_pub" && -n "$editor_yaml_pub" && "$anchor_pub" == "$editor_yaml_pub" ]]; then
       echo "FAIL: &${anchor} still equals &editor in .sops.yaml — rotate host key and update yaml" >&2
       failed=1
     fi
@@ -628,7 +617,7 @@ git:
     git -C "$FLAKE" add -A && git -C "$FLAKE" commit -m "$msg" && git -C "$FLAKE" push
 
 
-[doc('Update custom flake packages via scripts/update-packages (reads packages/*/update.json)')]
+[doc('Update flake packages via uv project scripts/ (flake_scripts/update_packages.py, reads packages/*/update.json)')]
 [group('check')]
 update-packages *ARGS:
     @uv run --project "$FLAKE/scripts" update-packages {{ ARGS }}
@@ -636,7 +625,7 @@ update-packages *ARGS:
 [doc('Run `nix-update` on one flake package (interactive picker when no attr). For the full batch, use `just update`.')]
 [group('check')]
 [positional-arguments]
-nix-update-pkg:
+nix-update-pkg *args:
     #!/usr/bin/env bash
     set -euo pipefail
     cd "${FLAKE:?}"
@@ -662,15 +651,10 @@ nix-update-pkg:
     nix develop "$FLAKE" --command nix-update --flake "$@" "$attr"
     just --justfile "${JUSTFILE:?}" fmt
 
-[doc('DMS / Noctalia / niri symlink report (uv symlink-check all)')]
+[doc('Noctalia / niri symlink report (uv symlink-check all)')]
 [group('check')]
 symlink-check:
     @cd "$FLAKE" && uv run --project "$FLAKE/scripts" symlink-check all
-
-[doc('Strict: DMS settings.json must symlink into flake (uv symlink-check dms-settings)')]
-[group('check')]
-symlink-check-dms:
-    @cd "$FLAKE" && uv run --project "$FLAKE/scripts" symlink-check dms-settings
 
 
 [doc('Write spaces.nix + pins.nix from live Zen; then nix fmt (see scripts/README.md)')]

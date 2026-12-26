@@ -5,7 +5,8 @@
       "sops"
     ];
     notes = [
-      "This flake uses sops-nix with age keys; the store is secrets/secrets.yaml."
+      "NixOS hosts use sops-nix with age keys; the store is secrets/secrets.yaml."
+      "Caya (macOS) uses 1Password via the op CLI."
     ];
     snippets = [
       {

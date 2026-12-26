@@ -8,7 +8,7 @@
     ];
     notes = [
       "Single sandboxed entry point for every coding agent. Per-agent identity"
-      "(claude, pi, omp), broker-injected creds, Co-Authored-By trailer."
+      "(claude, omp), broker-injected creds, Co-Authored-By trailer."
       "Implementation: lib/nono-profiles.nix. ADR: docs/adr/0001-nono-as-single-sandboxing-system.md."
     ];
     snippets = [
@@ -119,35 +119,6 @@
             generator = "fd --type f";
           }
           { name = "prompt"; }
-        ];
-      }
-    ];
-  }
-  {
-    tags = [
-      "llm"
-      "pi"
-    ];
-    snippets = [
-      {
-        description = "Ask Pi a one-shot question";
-        command = "p <question>";
-        vars = [
-          { name = "question"; }
-        ];
-      }
-      {
-        description = "Pipe command output into Pi shortcut";
-        command = "<command> | p <question>";
-        vars = [
-          {
-            name = "command";
-            generator = "echo \"just list\"";
-          }
-          {
-            name = "question";
-            generator = "echo \"what is this\"";
-          }
         ];
       }
     ];

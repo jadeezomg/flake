@@ -38,13 +38,22 @@ def _default_zen_profile_root() -> str:
     return str(primary)
 
 
-ZEN_PROFILE_ROOT = os.environ.get("ZEN_PROFILE_ROOT", _default_zen_profile_root())
-ZEN_SESSIONS_FILE = os.path.join(ZEN_PROFILE_ROOT, "zen-sessions.jsonlz4")
-SESSIONSTORE_RECOVERY = os.path.join(
-    ZEN_PROFILE_ROOT, "sessionstore-backups", "recovery.jsonlz4"
-)
-SESSIONSTORE_MAIN = os.path.join(ZEN_PROFILE_ROOT, "sessionstore.jsonlz4")
-WINDOW_SESSION_PATHS = [SESSIONSTORE_RECOVERY, SESSIONSTORE_MAIN, ZEN_SESSIONS_FILE]
+def zen_profile_root() -> str:
+    value = os.environ.get("ZEN_PROFILE_ROOT")
+    return value if value is not None else _default_zen_profile_root()
+
+
+def zen_sessions_path() -> str:
+    return os.path.join(zen_profile_root(), "zen-sessions.jsonlz4")
+
+
+def zen_window_session_paths() -> list[str]:
+    root = zen_profile_root()
+    return [
+        os.path.join(root, "sessionstore-backups", "recovery.jsonlz4"),
+        os.path.join(root, "sessionstore.jsonlz4"),
+        os.path.join(root, "zen-sessions.jsonlz4"),
+    ]
 
 
 def normalize_zen_folder_id(raw: object) -> str | None:
@@ -75,7 +84,7 @@ def _read_mozlz4(path: str) -> dict[str, Any] | None:
 
 
 def _load_zen_sessions(zen_sessions_file: str | None = None) -> dict[str, Any]:
-    path = zen_sessions_file or ZEN_SESSIONS_FILE
+    path = zen_sessions_file or zen_sessions_path()
     if not os.path.isfile(path):
         bad(f"Missing: {path}", stderr=True)
         sys.exit(2)
@@ -89,7 +98,7 @@ def _load_zen_sessions(zen_sessions_file: str | None = None) -> dict[str, Any]:
 def _load_window_session(
     window_session_paths: list[str] | None = None,
 ) -> dict[str, Any]:
-    paths = window_session_paths or WINDOW_SESSION_PATHS
+    paths = window_session_paths or zen_window_session_paths()
     for path in paths:
         if not os.path.isfile(path):
             continue
