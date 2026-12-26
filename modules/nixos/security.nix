@@ -27,18 +27,13 @@ in
 {
   # --- sudo ---
   security.sudo.enable = true;
+  security.sudo.extraConfig = "Defaults timestamp_timeout=60";
 
   # --- Keyrings (PAM) ---
   security.pam.services = {
     login = {
       enableGnomeKeyring = true;
       rules.session = keyinitRule config.security.pam.services.login.rules.session.loginuid.order;
-    };
-    # DMS greeter PAM when loginManager = "dms-greeter"; GDM uses gdm-password / gdm-fingerprint.
-    dms-greeter = {
-      enableGnomeKeyring = true;
-      startSession = true;
-      rules.session = keyinitRule config.security.pam.services.dms-greeter.rules.session.loginuid.order;
     };
   };
 

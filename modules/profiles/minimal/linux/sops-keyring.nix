@@ -3,8 +3,8 @@
 # credentials on outbound HTTPS — see lib/nono-profiles.nix and
 # docs/adr/0001-nono-as-single-sandboxing-system.md.
 #
-# Linux-only. macOS uses the Keychain via apple-password:// URIs in nono
-# profiles directly; no equivalent activation is needed.
+# Linux-only. Caya (macOS) uses 1Password through `op://Employee/...` URIs in
+# nono profiles directly; no equivalent activation is needed.
 #
 # Each entry maps a nono keystore account name (referenced in profile
 # custom_credentials.*.credential_key) to the sops secret attribute that

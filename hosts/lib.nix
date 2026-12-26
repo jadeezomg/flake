@@ -5,10 +5,14 @@ let
   darwinUser = userData.users.caya-jonas;
   nixosExtraUsers = [ userData.users.angelie ];
 
+  nixosHomeDirectory = "/home/${sharedNixOSUser.username}";
+
   sharedNixOSHost = {
     inherit (sharedNixOSUser) username;
     system = "x86_64-linux";
-    homeDirectory = "/home/${sharedNixOSUser.username}";
+    homeDirectory = nixosHomeDirectory;
+    # Default Wine/Proton prefix. Desktop overrides it on its storage volume.
+    winePrefix = "${nixosHomeDirectory}/Games";
     stateVersion = "26.05";
     hostClass = "workstation";
     extraUsers = nixosExtraUsers;

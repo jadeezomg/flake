@@ -6,9 +6,8 @@ sharedNixOSHost
   hostname = "desktop";
   user = sharedNixOSUser;
   buildCores = 24;
-  dmsSettingsFile = "settings-desktop.json";
   niriOutputsFile = "outputs-desktop.kdl";
-  gdmMonitorsFile = "monitors-desktop.xml";
+  winePrefix = "/mnt/storage/Games";
 
   # Lightforge's WoW Forever client in the Steam Proton prefix, used by the
   # auxForever companion price timer.
