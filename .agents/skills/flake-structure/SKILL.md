@@ -41,6 +41,7 @@ Other input facts:
 - `nixpkgs` is the main channel. `nixpkgs-small` and `nixpkgs-stable` back `getPkgsSmall` and `getPkgsStable` in `lib/pkgs.nix`.
 - `systems` is a `path:./lib/systems.nix` tack pin, so `import inputs.systems` yields the list. `stylix` follows it (`follows = { systems = "systems" }`). Keep them together.
 - Add inputs to `pins.toml` and run `tack update`. A new real flake input is the exception: add it and extend the re-check warning in `modules/shared/tack-guard.nix`.
+- `.tack/default.nix` has a local patch and is owned by this repo via the removed tack-managed marker, so `tack update` does not overwrite it. It passes lock-only inputs from a parent `flake.lock` follow to nested `outputs` (stylix adds `nixpkgs` to `base16`). Carry that patch if you replace the resolver from a new tack version.
 
 ## Hosts
 

@@ -36,6 +36,9 @@
       ghostty.fonts.enable = false;
       # Not installed anywhere; autoEnable would still theme it and warn.
       rofi.enable = false;
+      # Not used; the Stylix target writes the renamed Home Manager option
+      # `wayland.windowManager.river` instead of `river-classic`.
+      river.enable = false;
       # GTK/dconf theming needs a graphical session; ./gui.nix turns it on
       # (plain priority beats this mkDefault) for theme.gui hosts.
       gtk.enable = lib.mkDefault false;

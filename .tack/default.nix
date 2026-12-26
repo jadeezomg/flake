@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: EUPL-1.2
-# tack-managed resolver. delete this line to take ownership; tack will leave it alone afterwards.
+# Local modification: pass inputs added by a parent flake.lock override (for
+# example stylix adds nixpkgs to base16) to the nested outputs function.
 # tack-resolver: patched patchedDiff tag version signedBy groups archive defaultType nestedGroups topFollows public
 
 let
@@ -1359,6 +1360,21 @@ let
         }:
         let
           raw = import (flakeDir + "/flake.nix");
+          rawInputs = raw.inputs or { };
+          lockedInputs =
+            if upLock != null && nodeName != null then upLock.nodes.${nodeName}.inputs or { } else { };
+          outputsArgs = if builtins.isFunction raw.outputs then builtins.functionArgs raw.outputs else { };
+          lockOnlyNames = attrNames (removeAttrs lockedInputs (attrNames rawInputs));
+          extraInputNames =
+            if outputsArgs == { } then lockOnlyNames else filter (name: outputsArgs ? ${name}) lockOnlyNames;
+          inputDecls =
+            rawInputs
+            // listToAttrs (
+              map (name: {
+                inherit name;
+                value = { };
+              }) extraInputNames
+            );
 
           # project follows onto each side, keep only names that side has
           # bare follow reaches both; `flake:`/`tack:` reaches just one
@@ -1366,7 +1382,7 @@ let
             dir = flakeDir;
             inherit omit levelFollows deepFollows;
           };
-          flakeLevel = intersectAttrs (raw.inputs or { }) (followOverridesForSide {
+          flakeLevel = intersectAttrs inputDecls (followOverridesForSide {
             side = "flake";
             policy = levelFollows;
           });
@@ -1379,7 +1395,7 @@ let
               deepFollows
               omit
               ;
-            rawInputs = raw.inputs or { };
+            rawInputs = inputDecls;
             levelOverrides = flakeLevel;
             selfFollowed = levelFollows.selfFollowed or [ ];
             rootInputs = if rootInputs == null then callerInputs else rootInputs;

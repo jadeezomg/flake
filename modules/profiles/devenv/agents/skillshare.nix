@@ -34,11 +34,12 @@ let
   # escape, so the end marker never reaches the pane and the launcher waits
   # forever. The patch writes the script to a file and types `bash <file>`,
   # which every shell parses the same way. The script deletes its own file.
+  # Verified 2026-12-26 against tuicr 0.31.0: the launcher still uses `bash -c`.
   tuicrSkill =
     (dotfilesLib.expiry { inherit lib; } "modules/profiles/devenv/agents/skillshare.nix").recheckWhen
       {
-        stale = lib.versionAtLeast tuicr.version "0.31";
-        reason = "tuicr reached 0.31 (nu patch written for 0.28.0); check whether skills/tuicr/tuicr-wrapper-herdr.sh still types `bash -c '...'` into the pane, and drop tuicrSkill's patch if the launcher works in nu.";
+        stale = lib.versionAtLeast tuicr.version "0.35";
+        reason = "tuicr reached 0.35 (nu patch verified needed at 0.31.0); check whether skills/tuicr/tuicr-wrapper-herdr.sh still types `bash -c '...'` into the pane, and drop tuicrSkill's patch if the launcher works in nu.";
       }
       (
         pkgs.runCommand "tuicr-skill-${tuicr.version}" { } ''

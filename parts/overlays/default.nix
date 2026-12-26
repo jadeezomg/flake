@@ -27,10 +27,6 @@ in
   # nixpkgs (the pin follows nixpkgs).
   inputs.skillshare.overlays.default
   (import ./local-packages.nix { inherit lib system; })
-  (import ./dsh-official-node.nix {
-    inherit lib system;
-    expiry = expiryFor "dsh-official-node";
-  })
   (import ./nix-update-flake-store-path.nix {
     inherit lib;
     expiry = expiryFor "nix-update-flake-store-path";
