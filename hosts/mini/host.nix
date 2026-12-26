@@ -84,6 +84,6 @@ sharedNixOSHost
   secureBoot = false;
 
   stateVersion = "26.05";
-  # Note: dmsSettingsFile / niriOutputsFile intentionally omitted.
+  # Note: niriOutputsFile intentionally omitted.
   # The desktop profile (disabled here) carries the desktop HM tree.
 }

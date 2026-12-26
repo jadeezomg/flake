@@ -47,10 +47,6 @@ in
   })
 ]
 ++ lib.optionals isDarwin [
-  (import ./debugpy-darwin-lldb-test.nix {
-    inherit lib;
-    expiry = expiryFor "debugpy-darwin-lldb-test";
-  })
   (import ./slidev-cli-darwin-hmr-test.nix {
     inherit lib;
     expiry = expiryFor "slidev-cli-darwin-hmr-test";

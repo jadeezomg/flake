@@ -26,6 +26,7 @@
     fonts = dotfilesLib.themeFonts { inherit pkgs; };
 
     targets = {
+      # VS Code is a lean, user-owned backup editor; keep it unthemed.
       vscode.enable = false;
       firefox.enable = false;
       kitty = {
