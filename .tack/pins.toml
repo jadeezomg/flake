@@ -164,6 +164,10 @@ type = "fetch"
 url = "github:soirihiroka/homebrew-tap"
 type = "fetch"
 
+[inputs.homebrew-ardia-tap]
+url = "github:ardia-browser/homebrew-tap"
+type = "fetch"
+
 # Uses the kernel flake's own nixpkgs for cache.lantian.pub, so no nixpkgs follow.
 [inputs.nix-cachyos-kernel]
 url = "github:xddxdd/nix-cachyos-kernel/release"
@@ -196,4 +200,10 @@ nixpkgs = "nixpkgs"
 url = "github:zed-industries/delta-nix"
 
 [inputs.delta.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.ardia]
+url = "github:ardia-browser/ardia"
+
+[inputs.ardia.follows]
 nixpkgs = "nixpkgs"
