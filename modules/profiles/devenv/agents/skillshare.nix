@@ -163,16 +163,17 @@ let
 in
 lib.mkMerge [
   {
-    home.packages = [
-      pkgs.skillshare
-      syncScript
-    ];
-    home.sessionVariables.SKILLSHARE_CONFIG = skillshareConfig;
-
-    home.activation.packageSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      ${lib.concatMapStringsSep "\n" installPackageSkill packageSkillActions}
-      ${oldTuicrCleanup}
-    '';
+    home = {
+      packages = [
+        pkgs.skillshare
+        syncScript
+      ];
+      sessionVariables.SKILLSHARE_CONFIG = skillshareConfig;
+      activation.packageSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        ${lib.concatMapStringsSep "\n" installPackageSkill packageSkillActions}
+        ${oldTuicrCleanup}
+      '';
+    };
   }
 
   (lib.mkIf (!isDarwin) {
