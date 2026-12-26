@@ -14,7 +14,7 @@
 # project folder here. A session of another host resumes with --fork-session:
 # the copy gets a new ID, so two hosts never push different files with one ID.
 #
-# Claude only: pi, omp, and codex keep sessions in other layouts.
+# Claude only: omp, codex, and dsh keep sessions in other layouts.
 {
   hostKey,
   lib,

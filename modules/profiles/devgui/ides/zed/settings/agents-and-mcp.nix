@@ -33,38 +33,6 @@ _: {
       ];
     };
 
-    pi = {
-      type = "registry";
-      favorite_models = [
-        "openrouter/~anthropic/claude-opus-latest"
-        "openrouter/moonshotai/kimi-k2.6"
-      ];
-    };
-
-    # FS-isolated to ~/.pi, ~/.npm*, and the cwd. Network open until tightened
-    # via --allow-domain. Profile comes from the `nono-pi` devShell.
-    pi-nono = {
-      type = "custom";
-      command = "nono";
-      args = [
-        "run"
-        "--profile"
-        "pi-flake"
-        "--allow-cwd"
-        "--rollback"
-        "--no-rollback-prompt"
-        "--name"
-        "pi-zed"
-        "--"
-        "npx"
-        "-y"
-        "pi-acp"
-      ];
-      env = {
-        "PI_ACP_ENABLE_EMBEDDED_CONTEXT" = "true";
-      };
-    };
-
     # DeepSeek Harness ships ACP as its `acp` profile (@deepseek-ai/dsh-acp,
     # bundled in dsh). Standard ACP v1 only: no modes, commands, plans,
     # terminals, or client filesystem operations.
@@ -77,7 +45,7 @@ _: {
       ];
     };
 
-    # omp ships ACP directly via `--mode acp`; no pi-acp adapter needed.
+    # omp ships ACP directly via `--mode acp`.
     omp = {
       type = "custom";
       command = "omp";

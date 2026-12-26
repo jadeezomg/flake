@@ -38,7 +38,7 @@ _: {
               First-time setup (once per host):
                 nono setup
                 # Then `home-manager switch` populates libsecret with broker creds
-                # (sops-keyring activation). Verify: secret-tool lookup service nono account context7_api_key
+                # (sops-keyring activation). Verify: secret-tool lookup service nono username context7_api_key target default
 
               Foreground (attached TUI):
                 ${invocation}
@@ -76,11 +76,6 @@ _: {
           Anthropic OAuth token persists in ~/.claude/.credentials.json
           (granted by base claude-code profile). Broker promotion deferred —
           see ADR-0001 future-work item 2.
-        '';
-
-        nono-pi = mkNonoShell "pi" ''
-          OpenRouter, Context7, GitHub PAT injected via nono broker from
-          libsecret. No LLM keys in pi's sandbox env.
         '';
       };
     };
