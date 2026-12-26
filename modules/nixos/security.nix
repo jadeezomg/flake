@@ -25,15 +25,17 @@ let
   };
 in
 {
-  # --- sudo ---
-  security.sudo.enable = true;
-  security.sudo.extraConfig = "Defaults timestamp_timeout=60";
+  security = {
+    # --- sudo ---
+    sudo.enable = true;
+    sudo.extraConfig = "Defaults timestamp_timeout=60";
 
-  # --- Keyrings (PAM) ---
-  security.pam.services = {
-    login = {
-      enableGnomeKeyring = true;
-      rules.session = keyinitRule config.security.pam.services.login.rules.session.loginuid.order;
+    # --- Keyrings (PAM) ---
+    pam.services = {
+      login = {
+        enableGnomeKeyring = true;
+        rules.session = keyinitRule config.security.pam.services.login.rules.session.loginuid.order;
+      };
     };
   };
 

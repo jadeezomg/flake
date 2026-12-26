@@ -34,13 +34,13 @@ One option in `modules/profiles/default.nix` (the `desktop` block) selects the l
 
 A live symlink is a Home Manager link from your home folder to the file in the checkout. An edit to a linked file applies without a switch. A new file gets its link only after a switch, because the link list comes from `builtins.readDir`.
 
-| Area            | File in `modules/profiles/desktop/`                             | How the host selects it                                                                              | Link                                                              |
-| --------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| niri outputs    | `niri/outputs-<host>.kdl`                                       | `niriOutputsFile` in `hosts/<host>/host.nix`. If it is not set, `host.kdl` is a stub.                | `~/.config/niri/host.kdl`                                         |
-| niri shell      | `niri/shell-noctalia.kdl`, which includes `keybinds-noctalia.kdl` | Always.                                                                                             | `~/.config/niri/shell.kdl`                                        |
-| Umbriel outputs | `umbriel/outputs-<host>.toml`                                   | The host key. No registry field. A missing file is skipped.                                          | `~/.config/umbriel/host.toml`                                     |
-| Umbriel shell   | `umbriel/shell-noctalia.toml`                                   | Always.                                                                                              | `~/.config/umbriel/shell.toml`                                    |
-| Noctalia        | `noctalia/config/settings.toml`                                 | `noctaliaSettingsFile`. No host sets it, so desktop and framework share one file.                    | `~/.local/state/noctalia/settings.toml`                           |
+| Area            | File in `modules/profiles/desktop/`                               | How the host selects it                                                               | Link                                    |
+| --------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------- |
+| niri outputs    | `niri/outputs-<host>.kdl`                                         | `niriOutputsFile` in `hosts/<host>/host.nix`. If it is not set, `host.kdl` is a stub. | `~/.config/niri/host.kdl`               |
+| niri shell      | `niri/shell-noctalia.kdl`, which includes `keybinds-noctalia.kdl` | Always.                                                                               | `~/.config/niri/shell.kdl`              |
+| Umbriel outputs | `umbriel/outputs-<host>.toml`                                     | The host key. No registry field. A missing file is skipped.                           | `~/.config/umbriel/host.toml`           |
+| Umbriel shell   | `umbriel/shell-noctalia.toml`                                     | Always.                                                                               | `~/.config/umbriel/shell.toml`          |
+| Noctalia        | `noctalia/config/settings.toml`                                   | `noctaliaSettingsFile`. No host sets it, so desktop and framework share one file.     | `~/.local/state/noctalia/settings.toml` |
 
 The other files in `niri/` and `umbriel/` are linked under their own names. A new file does nothing until an include names it. `niri/keybinds-overrides.kdl` is linked, but no file includes it.
 
