@@ -62,13 +62,12 @@ Both `update-packages` and `nix-update-pkg` run `nix-update` from the flake devS
 | A module option or unit changed                                    | Fix the module. If the fix is a workaround, add a guard          | `overlays` § Module-level guards                      |
 | A `permittedInsecurePackages` entry no longer matches              | Move the version in `lib/pkgs.nix`                               | commit `1f04971f` (ventoy)                            |
 | A fixed-output hash mismatch                                       | Set `lib.fakeHash`, ask for a build, paste the `got:` hash       | Caddy below                                           |
-| A store path must stay fixed                                       | Pin the input to a rev in `flake.nix`, with a comment. No guard  | `nixpkgs-skhd`                                        |
+| A store path must stay fixed                                       | Pin the input to a rev in `flake.nix`, with a comment. No guard  | No current example                                    |
 
 ## Known hazards
 
 - Immich on mini: a nixpkgs pin bump (`tack update`) can move Immich to a new major version, which runs irreversible database migrations at the next start. Compare `nix eval --raw --inputs-from . nixpkgs#immich.version` before and after. On a major change, tell the user to read the release notes and run `mini immich-backup-now` before the deploy. Postgres stays pinned to 17. Evidence: `~/git/mini-nix/services/immich.nix` and mini-nix `docs/services.md` § 3.
-- skhd on caya: macOS keys the Accessibility grant to the skhd store path. `nixpkgs-skhd` is an exact `?rev=` pin, so `tack update` does not move it. To bump it, edit the rev in `.tack/pins.toml`, run `tack update nixpkgs-skhd`, and tell the user to grant Accessibility again to the new skhd on caya, or the Vicinae hotkey stops. Evidence: `parts/overlays/skhd-pinned-darwin.nix`, `.tack/pins.toml`.
-- Homebrew on caya: the `homebrew-cask` and `homebrew-core` inputs move on every update, but `nix-homebrew` pins its own brew. New cask syntax then breaks `brew bundle`. `newerBrew` in `hosts/caya/default.nix` overrides brew until nix-homebrew pins a new enough version. This happened in commits `761151c9` and `66963c58`. Commit `ade6bf53` removed the first override.
+- Homebrew on caya: the `homebrew-cask` and `homebrew-core` inputs move on every update, but `nix-homebrew` pins its own brew. New cask syntax then breaks `brew bundle`. If needed, override `nix-homebrew.package` in `modules/darwin/homebrew.nix` with an expiry guard until nix-homebrew pins a new enough version. This happened in commits `761151c9` and `66963c58`. Commit `ade6bf53` removed the first override.
 - corecycler on desktop: the zenpower and ryzen_smu modules build against the CachyOS kernel and are in no binary cache. Every kernel bump is a local build. Kernel module signing broke them once (`withCertificate`). Evidence: `hosts/desktop/corecycler.nix`, commit `b73cdf94`.
 - CachyOS kernel: the `nix-cachyos-kernel` input (`/release`) adds `overlays.pinned` on x86_64-linux. That overlay uses the kernel flake's own nixpkgs, so the kernel comes from `cache.lantian.pub`. The cache changed its URL and key once (commit `38378ee3`). Do not trust the old key again.
 - mini-nix pin: `tack update` moves it to mini-nix `main`. Say so in your report. `mini bump` re-pins only that pin, then commits and pushes `.tack/pins.lock.json`. Run it only on the request of the user. Evidence: `bump` in `~/git/mini-nix/Justfile`.
@@ -91,7 +90,7 @@ A kernel, compiler, browser, CUDA, or ROCm bump can start a large local build. B
 - mcp-nixos: `nix {"action":"cache","query":"<pkg>"}`.
 - `nix path-info --store https://cache.nixos.org "$(nix eval --raw <drv>.outPath)"`. For outputs that nixpkgs does not build, use a cache URL from `lib/nix-caches.nix`.
 
-`lib/nix-caches.nix` lists the extra caches. numtide, zed, nix-community, and vicinae also serve Darwin. hyprland, yazi, niri, noctalia, and lantian (the CachyOS kernel) are Linux only.
+`lib/nix-caches.nix` lists the extra caches. numtide, zed, and nix-community also serve Darwin. hyprland, yazi, niri, noctalia, and lantian (the CachyOS kernel) are Linux only.
 
 ## Before you hand back
 

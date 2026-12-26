@@ -6,13 +6,14 @@
 # `dotfilesLib.nonoProfiles`.
 {
   dotfilesLib,
+  isDarwin ? false,
+  lib,
   ...
 }@args:
 dotfilesLib.mkProfile {
   path = [ "devenv" ];
   hm = [
     ./agent-review.nix
-    ./agentsview.nix
     ./apm.nix
     ./dsh.nix
     ./global-config.nix
@@ -22,7 +23,8 @@ dotfilesLib.mkProfile {
     ./session-push.nix
     ./session-resume.nix
     ./tuicr.nix
-  ];
+  ]
+  ++ lib.optionals isDarwin [ ./agentsview.nix ];
 
   packages =
     pkgs:

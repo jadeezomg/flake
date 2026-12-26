@@ -28,7 +28,8 @@ in
   config = lib.mkMerge (
     [
       (lib.mkIf cfg.enable {
-        home-manager.sharedModules = [ ./vicinae.nix ];
+        # Vicinae runs on Linux only; Darwin uses Vorssaint.
+        home-manager.sharedModules = lib.optionals (!isDarwin) [ ./vicinae.nix ];
 
         dotfiles.profiles.apps.notes.enable = lib.mkDefault true;
       })

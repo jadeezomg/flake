@@ -21,6 +21,7 @@ pkgs: with pkgs; [
   dust
   dua
   btop
+  nvtop
   lsof
   hyperfine
 

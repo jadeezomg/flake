@@ -8,7 +8,6 @@
   # so add new domains here directly. The one exception is Vorssaint: its
   # values live in data/vorssaint.nix, which `just vorssaint-sync` writes.
   imports = [
-    ./notunes.nix
     ./vorssaint.nix
   ];
 }

@@ -39,7 +39,6 @@ Input facts:
 Other input facts:
 
 - `nixpkgs` is the main channel. `nixpkgs-small` and `nixpkgs-stable` back `getPkgsSmall` and `getPkgsStable` in `lib/pkgs.nix`.
-- `nixpkgs-skhd` is a standing `?rev=` pin with no expiry guard. `parts/overlays/skhd-pinned-darwin.nix` consumes it. `tack update` never moves an exact rev.
 - `systems` is a `path:./lib/systems.nix` tack pin, so `import inputs.systems` yields the list. `stylix` follows it (`follows = { systems = "systems" }`). Keep them together.
 - Add inputs to `pins.toml` and run `tack update`. A new real flake input is the exception: add it and extend the re-check warning in `modules/shared/tack-guard.nix`.
 

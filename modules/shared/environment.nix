@@ -3,12 +3,12 @@
   config,
   pkgs,
   host ? { },
+  isDarwin ? false,
   lib,
   ...
 }:
 let
   buildCores = host.buildCores or 6;
-  isDarwin = lib.hasSuffix "-darwin" (host.system or "");
   nixExperimentalFeatures = dotfilesLib.nixExperimentalFeatures {
     inherit lib;
     inherit isDarwin;

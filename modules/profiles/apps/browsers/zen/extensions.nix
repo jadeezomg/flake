@@ -1,4 +1,4 @@
-_:
+{ pkgs, ... }:
 let
   # Shared extension helper functions
   mkPluginUrl = id: "https://addons.mozilla.org/firefox/downloads/latest/${id}/latest.xpi";
@@ -40,8 +40,10 @@ in
     # https://addons.mozilla.org/firefox/addon/kagi-search-for-firefox/
     "search@kagi.com" = "kagi-search-for-firefox";
     "{135c3428-66bc-4b5b-9503-282dc00802e7}" = "toxcancel";
-    "firefox@vicinae.com" = "vicinae";
     # Userscript manager for the stash2whisparr script (see ./userscripts).
     "{aecec67f-0d10-4fa7-b7c7-609a2db280cf}" = "violentmonkey";
+  }
+  // pkgs.lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin) {
+    "firefox@vicinae.com" = "vicinae";
   };
 }

@@ -10,24 +10,24 @@ Nothing connects into caya (`sshAddress = null` in `hosts/caya/host.nix`). Do ev
 
 ## 1. Darwin workflows
 
-caya is an `aarch64-darwin` host with the user `jonashippauf` (`caya-jonas` in `data/users/users.nix`). `hosts/caya/profiles.nix` turns on the `work` profile. Its Darwin part, `modules/profiles/work/darwin/default.nix`, holds the Homebrew configuration.
+caya is an `aarch64-darwin` host with the user `jonashippauf` (`caya-jonas` in `data/users/users.nix`). `hosts/caya/profiles.nix` turns on the `work`, `devenv`, `devgui`, and `apps` profiles. Homebrew policy and taps live in `modules/darwin/homebrew.nix`; profile Darwin leaves such as `modules/profiles/work/darwin/default.nix` add their own casks and brews.
 
 ### Add a Homebrew cask or tap
 
-1. Add the cask to `homebrew.casks` in `modules/profiles/work/darwin/default.nix`. A cask from a third-party tap takes the full name, for example `nkzw-tech/tap/codiff`.
-2. For a new tap, add its repo to `flake.nix` as an input with `flake = false`, as `homebrew-nkzw-tap` does. Then add the input to `nix-homebrew.taps` in `hosts/caya/default.nix`. `homebrew.taps` takes its names from that list.
-3. Also add a third-party tap to `nix-homebrew.trust.taps`, for example `nkzw-tech/tap`. Homebrew 6.0 and later does not load casks from a tap that it does not trust.
+1. Add the cask to `homebrew.casks` in `modules/profiles/work/darwin/default.nix`. A cask from a third-party tap takes the full name, for example `ardia-browser/tap/ardia`.
+2. For a new tap, add a `type = "fetch"` pin in `.tack/pins.toml`, as `homebrew-ardia-tap` does. Then add the input to `nix-homebrew.taps` in `modules/darwin/homebrew.nix`. `homebrew.taps` takes its names from that list.
+3. Also add a third-party tap to `nix-homebrew.trust.taps` in the same file, for example `ardia-browser/tap`. Homebrew 6.0 and later does not load casks from a tap that it does not trust.
 4. To set the macOS defaults of the app, add a file to `modules/profiles/work/darwin/brew-casks/` and import it in `brew-casks/default.nix`.
 
 The activation uses `cleanup = "uninstall"`. If you remove a cask from the list, the next switch uninstalls it.
 
 ### Homebrew version pin
 
-nix-homebrew pins its own Homebrew release. `hosts/caya/default.nix` replaces it with Homebrew `brewVersion` (7.0.11) through `nix-homebrew.package`. Older releases cannot read `zap :not_required` in the `font-sf-mono` and `font-sf-pro` casks. The `newerBrew` guard (`lib/expiry.nix`) compares the pin of nix-homebrew with `brewVersion`. If nix-homebrew pins `brewVersion` or later, the evaluation prints a warning and the override stops. Then delete `newerBrew` and the `nix-homebrew.package` override.
+`nix-homebrew` pins its own Homebrew release. If a cask needs a newer brew than that pin, override `nix-homebrew.package` in `modules/darwin/homebrew.nix` with an expiry guard from `lib/expiry.nix`. Remove the override when `nix-homebrew` pins a new enough brew.
 
 ### Environment variables for GUI apps
 
-An app that starts from Finder, the Dock or Spotlight does not see shell exports. To give a GUI app a variable, add it to `launchd.user.envVariables`. The `xdg-env` launch agent in `modules/darwin/default.nix` runs `launchctl setenv` for each entry at every login. `CODIFF_CODEX_PATH` in `modules/profiles/work/darwin/default.nix` is an example.
+An app that starts from Finder, the Dock or Spotlight does not see shell exports. To give a GUI app a variable, add it to `launchd.user.envVariables`. The `xdg-env` launch agent in `modules/darwin/default.nix` runs `launchctl setenv` for each entry at every login.
 
 ### Nix daemon configuration
 

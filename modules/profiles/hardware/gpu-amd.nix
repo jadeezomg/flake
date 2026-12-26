@@ -2,7 +2,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 {
@@ -11,6 +10,5 @@
       xserver.videoDrivers = [ "amdgpu" ];
       lact.enable = true;
     };
-    environment.systemPackages = with pkgs; [ nvtop ];
   };
 }

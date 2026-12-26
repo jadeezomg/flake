@@ -88,7 +88,7 @@ foo = expiry.recheckWhen {
 
 ### No guard at all
 
-Deliberate pins are not workarounds. `skhd-pinned-darwin.nix` pins for store-path stability (TCC grant churn); no upstream state retires it, only a decision to stop caring. Say so in the header instead of inventing a condition. Same for registries like `local-packages.nix`.
+Deliberate pins are not workarounds. A pin that keeps an external grant bound to a store path has no upstream state to retire it; only a decision to stop caring. Say so in the header instead of inventing a condition. Same for registries like `local-packages.nix`.
 
 ## Module-level guards
 

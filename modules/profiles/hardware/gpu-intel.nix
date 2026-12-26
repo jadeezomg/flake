@@ -26,7 +26,6 @@
       };
       systemPackages = with pkgs; [
         intel-gpu-tools
-        nvtop
       ];
     };
 

@@ -81,8 +81,7 @@ let
         builtins.toJSON {
           name = "com.vicinae.vicinae";
           description = "Vicinae Native Messaging Host";
-          # Follow programs.vicinae.package. A literal pkgs.vicinae here pins the
-          # nixpkgs build, which has no darwin cache (see apps/vicinae.nix).
+          # Follow the enabled Vicinae package.
           path = "${config.programs.vicinae.package}/libexec/vicinae/vicinae-browser-link";
           type = "stdio";
           allowed_extensions = [ "firefox@vicinae.com" ];
@@ -102,7 +101,9 @@ in
 
   programs.zen-browser = {
     enable = true;
-    nativeMessagingHosts = [ vicinaeNativeMessagingHost ];
+    nativeMessagingHosts = lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) [
+      vicinaeNativeMessagingHost
+    ];
     # `darwinDefaultsId` is deliberately left at the upstream default,
     # `app.zen-browser.zen` — Zen's real macOS bundle identifier, and the plist
     # domain it reads policies from. Overriding it writes ExtensionSettings to a

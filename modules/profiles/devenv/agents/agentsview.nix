@@ -6,18 +6,17 @@
 #
 # It runs as a launchd agent, outside the nono sandbox, because it must read
 # the session folders of every agent and write its own data folder.
+# Imported only on Darwin by ./default.nix.
 {
   config,
   dotfilesLib,
-  isDarwin,
-  lib,
   pkgs,
   ...
 }:
 let
   inherit (dotfilesLib.nonoProfiles { inherit pkgs; }) agentsviewPort;
 in
-lib.mkIf isDarwin {
+{
   launchd.agents.agentsview = {
     enable = true;
     config = {

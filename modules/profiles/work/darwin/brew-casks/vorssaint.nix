@@ -19,10 +19,11 @@ in
   # Choices to keep when you change settings in the app:
   # - middleClick, superKey, screenshot, screenOCR and mediaTools replace the
   #   MiddleClick, Hyperkey and Shottr casks.
+  # - The mouse features replace LinearMouse.
   # - superKeyModifiers must keep all four modifiers: Handy uses Hyper+Space.
-  # - clipboardHistory stays off: Vicinae owns clipboard history on every host.
-  # - musicBlock stays off: noTunes also stops Music launches from headphones,
-  #   and the Vorssaint blocker does not.
+  # - clipboardHistory and musicBlock stay on: Vorssaint owns clipboard history
+  #   and Music launch blocking on caya. Vicinae is disabled on Darwin and
+  #   noTunes is removed.
   targets.darwin.defaults."com.vorssaint.utils" =
     lib.mapAttrs' (name: lib.nameValuePair "featureAvailable.${name}") data.features // data.settings;
 }

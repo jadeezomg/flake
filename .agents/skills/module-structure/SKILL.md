@@ -14,7 +14,7 @@ Use this skill for `modules/**`, mainly `modules/profiles/**`. For hosts, packag
 
 - `modules/shared/`: options that exist on both NixOS and darwin (environment, security, shells).
 - `modules/nixos/`: Linux platform baseline (boot, gc, networking, sops, users, virtualization).
-- `modules/darwin/`: darwin platform baseline. `nix.settings` is inert on darwin. Put daemon settings in `modules/darwin/nix.nix` through `determinateNix.customSettings`. Do not re-enable `nix.enable`.
+- `modules/darwin/`: darwin platform baseline. `nix.settings` is inert on darwin. Put daemon settings in `modules/darwin/nix.nix` through `determinateNix.customSettings`. Do not re-enable `nix.enable`. `homebrew.nix` owns the nix-homebrew bootstrap and global `homebrew` enable, activation, and taps; profile Darwin leaves only add their own brews and casks.
 - `modules/profiles/`: the `dotfiles.profiles.*` and `dotfiles.hardware.*` feature layer. Hosts import all three trees from `hosts/<name>/default.nix`.
 
 ## Special args
@@ -24,6 +24,7 @@ Use this skill for `modules/**`, mainly `modules/profiles/**`. For hosts, packag
 - System modules (NixOS and darwin): `inputs`, `hostData`, `dotfilesLib`, `host`, `hostKey`, `user`, `isDarwin`, `pkgs-stable`, `pkgs-small`. NixOS also gets `system`. Darwin does not.
 - HM modules: `inputs`, `hostData`, `dotfilesLib`, `host`, `hostKey`, `isDarwin`, `pkgs`, `pkgs-stable`, `pkgs-small`. HM does not get `user` or `system`. HM reads system profile flags through `osConfig`.
 - `pkgs-small` is for a package that is newer on `nixos-unstable-small`. No module uses it today.
+- Platform gates: use `isDarwin` where a module receives it; never re-derive it from `host.system`. Use `pkgs.stdenv.hostPlatform.isDarwin` in HM or lib helpers that only receive `pkgs`. Package-only differences use `linuxPackages` / `darwinPackages` in `mkProfile`. Import or push Darwin-only leaves only when `isDarwin` (for example `lib.optionals isDarwin [ ./agentsview.nix ]`).
 - `hostKey` is `desktop`, `framework`, `caya`, or `mini`. `host` is the record from `hosts/hosts.nix`. `hostData` is the full registry.
 - `dotfilesLib` is `lib/default.nix`. It exports `palette`, `paletteVariants`, `mkThemeBase16`, `themeFonts`, `themeWallpapersDir`, `noctaliaSettingsToml`, `shellEnvData`, `shellPaths`, `minimalPackages`, `nixCaches`, `sshDestinations`, `lanHosts`, `hostFacts`, `users`, `hostStatus`, `nonoProfiles`, `nixExperimentalFeatures`, `expiry`, `mkProfile`, `agentsDataDir`, `agentSkillsDir`, `agentSessionSources`, `agentDataFiles`, and `sopsFile`. Functions are unapplied. MCP registration lives in `modules/profiles/devenv/agents/apm.nix`, not in `dotfilesLib`.
 

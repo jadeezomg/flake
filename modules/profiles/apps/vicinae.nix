@@ -1,9 +1,7 @@
-# Vicinae launcher (HM) — apps profile on Linux + Darwin.
+# Vicinae launcher (HM) — apps profile on Linux only. Darwin uses Vorssaint.
 # Linux: systemd autostart + niri Mod+Space toggle (keybinds-dms.kdl).
-# Darwin: launchd autostart + skhd Option+Space.
 {
   config,
-  dotfilesLib,
   inputs,
   lib,
   pkgs,
@@ -12,25 +10,6 @@
 let
   system = pkgs.stdenv.hostPlatform.system;
   ext = inputs.vicinae-extensions.packages.${system};
-
-  # nixpkgs builds vicinae for Linux (cached on cache.nixos.org) but not for
-  # darwin: no cache serves the nixpkgs aarch64-darwin output, so every switch
-  # compiled it locally (~40 min). The upstream flake pushes its own darwin
-  # build to vicinae.cachix.org, which lib/nix-caches.nix already enables here.
-  #
-  # Verified 2026-09-28 against vicinae 0.29.0.
-  vicinaePackage =
-    (dotfilesLib.expiry { inherit lib; } "modules/profiles/apps/vicinae.nix").recheckWhen
-      {
-        stale = lib.versionAtLeast pkgs.vicinae.version "0.32";
-        reason = "vicinae reached 0.32 (darwin cache gap verified at 0.29.0); recheck whether cache.nixos.org now serves pkgs.vicinae for aarch64-darwin, and drop the flake-input package if it does.";
-      }
-      (
-        if pkgs.stdenv.hostPlatform.isDarwin then
-          inputs.vicinae.packages.${system}.default
-        else
-          pkgs.vicinae
-      );
 
   # Store extensions previously installed via the GUI (store.vicinae.*).
   # https://docs.vicinae.com/nixos#configuring-extensions
@@ -42,8 +21,8 @@ let
     "podman"
     "process-manager"
     "protondb-search"
-  ]
-  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ "niri" ];
+    "niri"
+  ];
 
   vicinaeExtensions = map (name: ext.${name}) extensionNames;
 
@@ -81,7 +60,6 @@ let
     };
   };
 
-  vicinaeExe = "${config.home.path}/bin/vicinae";
 in
 {
   sops.templates."vicinae-github.json" = lib.mkIf (config.sops.secrets ? "github-token") {
@@ -106,15 +84,14 @@ in
 
   programs.vicinae = {
     enable = true;
-    # Linux takes nixpkgs; darwin takes the flake input (see vicinaePackage).
-    package = vicinaePackage;
+    package = pkgs.vicinae;
     # Zen native-messaging host wiring lives in apps.browsers/zen.
     enableFirefoxIntegration = false;
     extensions = vicinaeExtensions;
     settingOverrides = lib.mkIf (config.sops.secrets ? "github-token") [
       config.sops.templates."vicinae-github.json".path
     ];
-    systemd = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    systemd = {
       enable = true;
       autoStart = true;
       environment = {
@@ -124,49 +101,10 @@ in
     settings = vicinaeSettings;
   };
 
-  home = {
-    # Drop GUI store copies so Vicinae does not list duplicates after switch.
-    activation.removeVicinaeStoreExtensions = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      for ext in ${lib.concatStringsSep " " extensionNames}; do
-        $DRY_RUN_CMD rm -rf "${config.xdg.dataHome}/vicinae/extensions/store.vicinae.''${ext}"
-      done
-    '';
-
-    # Vicinae has no global hotkeys; bind Option+Space via skhd.
-    # HM has no programs.skhd — wire the daemon + ~/.skhdrc ourselves.
-    packages = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin [ pkgs.skhd ];
-
-    file.".skhdrc" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-      text = ''
-        # Option+Space toggles Vicinae; mirrors niri Mod+Space on Linux.
-        # NB: Hyper+Space (cmd+alt+ctrl+shift) is owned by Handy — keep clear.
-        alt - space : ${vicinaeExe} toggle
-      '';
-    };
-  };
-
-  launchd.agents = {
-    # Nix-built Vicinae on macOS skips onboarding login items — start the server
-    # ourselves. https://docs.vicinae.com/quickstart/macos
-    vicinae = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-      enable = true;
-      config = {
-        ProgramArguments = [
-          vicinaeExe
-          "server"
-        ];
-        RunAtLoad = true;
-        KeepAlive = true;
-      };
-    };
-
-    skhd = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-      enable = true;
-      config = {
-        ProgramArguments = [ "${pkgs.skhd}/bin/skhd" ];
-        RunAtLoad = true;
-        KeepAlive = true;
-      };
-    };
-  };
+  # Drop GUI store copies so Vicinae does not list duplicates after switch.
+  home.activation.removeVicinaeStoreExtensions = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    for ext in ${lib.concatStringsSep " " extensionNames}; do
+      $DRY_RUN_CMD rm -rf "${config.xdg.dataHome}/vicinae/extensions/store.vicinae.''${ext}"
+    done
+  '';
 }

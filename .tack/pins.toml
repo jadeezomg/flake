@@ -21,13 +21,6 @@ url = "github:NixOS/nixpkgs/nixos-unstable-small"
 [inputs.nixpkgs-stable]
 url = "github:NixOS/nixpkgs/nixos-26.11"
 
-# Pin skhd to a nixpkgs rev. macOS keys skhd's Accessibility grant to its exact
-# store path, so a nixpkgs bump silently breaks the Vicinae Option+Space hotkey
-# until re-granted. The overlay lives in parts/overlays/skhd-pinned-darwin.nix.
-# Bump `?rev=` + re-grant Accessibility together.
-[inputs.nixpkgs-skhd]
-url = "github:NixOS/nixpkgs?rev=61b7c44c4073f0b827768aff0049561b5110ea5a"
-
 # Shared by inputs that otherwise evaluate nix-systems/default, which still
 # includes x86_64-darwin. nixpkgs 26.11 dropped Intel macOS support.
 [inputs.systems]
@@ -154,10 +147,6 @@ type = "fetch"
 
 [inputs.homebrew-cask]
 url = "github:homebrew/homebrew-cask"
-type = "fetch"
-
-[inputs.homebrew-nkzw-tap]
-url = "github:nkzw-tech/homebrew-tap"
 type = "fetch"
 
 [inputs.homebrew-shrimply-tap]

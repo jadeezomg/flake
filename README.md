@@ -90,7 +90,7 @@ flake/
 │   ├── shells.nix            # devShell
 │   ├── packages.nix          # exposes packages/<name> as flake `packages`
 │   ├── checks.nix            # eval-level flake checks + formatter
-│   └── overlays/             # local packages, skhd pin, CachyOS kernel, …
+│   └── overlays/             # local packages, CachyOS kernel, …
 ├── .agents/skills/           # project-only agent skills (repo discovery)
 ├── data/                     # e.g. users/users.nix, static files
 ├── hosts/                    # hosts.nix + per-host NixOS/darwin config
@@ -112,36 +112,35 @@ The Bash scripts in `scripts/shell/` back the Justfile, including the host-ops h
 
 Nearly every input is a pin in `.tack/pins.toml`; `tack update` locks them in `.tack/pins.lock.json` and `flake.nix` resolves them with `import ./.tack`. Only `determinate` (FlakeHub `*`) stays a real flake input. `modules/shared/tack-guard.nix` warns in a few months to re-check whether tack can now express it.
 
-| Input                           | Role                                                                                                                                                   |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `nixpkgs`                       | nixos-unstable                                                                                                                                         |
-| `nixpkgs-small`                 | nixos-unstable-small (exposed through `lib/pkgs.nix` → `getPkgsSmall`)                                                                                 |
-| `nixpkgs-stable`                | nixos-26.11 → `pkgs-stable` in modules                                                                                                                 |
-| `nixpkgs-skhd`                  | pinned nixpkgs for skhd, so that the macOS Accessibility grant stays valid. A standing pin, not a workaround (`parts/overlays/skhd-pinned-darwin.nix`) |
-| `systems`                       | tack `path:` pin to this repo's `lib/systems.nix` (drops `x86_64-darwin` from the systems list)                                                        |
-| `home-manager`, `nix-darwin`    | user / macOS system configuration                                                                                                                      |
-| `flake-parts`                   | module structure                                                                                                                                       |
-| `determinate`                   | Determinate Nix                                                                                                                                        |
-| `sops-nix`                      | secrets                                                                                                                                                |
-| `stylix`                        | theming                                                                                                                                                |
-| `lanzaboote`                    | secure boot (Linux)                                                                                                                                    |
-| `disko`                         | disk partitioning (mini: `hosts/mini/disko.nix`)                                                                                                       |
-| `dms`                           | DankMaterialShell (bar / desktop shell)                                                                                                                |
-| `dank-greeter`, `dankcalendar`  | DMS greeter / calendar widget                                                                                                                          |
-| `noctalia`                      | Noctalia v5 shell (DMS alternative on niri, flake TOML through HM `settings`)                                                                          |
-| `quickshell`                    | shell/bar framework                                                                                                                                    |
-| `zen-browser`                   | Zen browser                                                                                                                                            |
-| `vicinae`, `vicinae-extensions` | Vicinae browser integration (Zen native-messaging host)                                                                                                |
-| `nix-flatpak`                   | declarative Flatpak remotes/packages (`modules/profiles/integrations.nix`)                                                                             |
-| `nixflix`                       | Jellyfin/Plex wrapper for mini's media stack (used by mini-nix)                                                                                        |
-| `mini-nix`                      | private repo with mini's service modules and `mini/**` secrets (`hosts/mini/default.nix`)                                                              |
-| `nix-homebrew`, `homebrew-*`    | Homebrew pins (non-flake fetches)                                                                                                                      |
-| `nixos-hardware`                | hardware modules                                                                                                                                       |
-| `nix-cachyos-kernel`            | CachyOS kernel (x86_64-linux)                                                                                                                          |
-| `llm-agents`                    | agent CLI overlay (`pkgs.llm-agents.*`: codex, claude-code, pi, omp, apm, nono, herdr, …)                                                              |
-| `hermes-agent`                  | Hermes agent NixOS module. mini-nix runs `services.hermes-agent` on mini                                                                               |
-| `corecycler`                    | CoreCycler stability tester on desktop (`hosts/desktop/corecycler.nix`)                                                                                |
-| `delta`                         | Zed's Delta, Linux only (`modules/profiles/devgui/ides/default.nix`)                                                                                   |
+| Input                           | Role                                                                                            |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `nixpkgs`                       | nixos-unstable                                                                                  |
+| `nixpkgs-small`                 | nixos-unstable-small (exposed through `lib/pkgs.nix` → `getPkgsSmall`)                          |
+| `nixpkgs-stable`                | nixos-26.11 → `pkgs-stable` in modules                                                          |
+| `systems`                       | tack `path:` pin to this repo's `lib/systems.nix` (drops `x86_64-darwin` from the systems list) |
+| `home-manager`, `nix-darwin`    | user / macOS system configuration                                                               |
+| `flake-parts`                   | module structure                                                                                |
+| `determinate`                   | Determinate Nix                                                                                 |
+| `sops-nix`                      | secrets                                                                                         |
+| `stylix`                        | theming                                                                                         |
+| `lanzaboote`                    | secure boot (Linux)                                                                             |
+| `disko`                         | disk partitioning (mini: `hosts/mini/disko.nix`)                                                |
+| `dms`                           | DankMaterialShell (bar / desktop shell)                                                         |
+| `dank-greeter`, `dankcalendar`  | DMS greeter / calendar widget                                                                   |
+| `noctalia`                      | Noctalia v5 shell (DMS alternative on niri, flake TOML through HM `settings`)                   |
+| `quickshell`                    | shell/bar framework                                                                             |
+| `zen-browser`                   | Zen browser                                                                                     |
+| `vicinae`, `vicinae-extensions` | Vicinae browser integration (Zen native-messaging host)                                         |
+| `nix-flatpak`                   | declarative Flatpak remotes/packages (`modules/profiles/integrations.nix`)                      |
+| `nixflix`                       | Jellyfin/Plex wrapper for mini's media stack (used by mini-nix)                                 |
+| `mini-nix`                      | private repo with mini's service modules and `mini/**` secrets (`hosts/mini/default.nix`)       |
+| `nix-homebrew`, `homebrew-*`    | Homebrew pins (non-flake fetches)                                                               |
+| `nixos-hardware`                | hardware modules                                                                                |
+| `nix-cachyos-kernel`            | CachyOS kernel (x86_64-linux)                                                                   |
+| `llm-agents`                    | agent CLI overlay (`pkgs.llm-agents.*`: codex, claude-code, pi, omp, apm, nono, herdr, …)       |
+| `hermes-agent`                  | Hermes agent NixOS module. mini-nix runs `services.hermes-agent` on mini                        |
+| `corecycler`                    | CoreCycler stability tester on desktop (`hosts/desktop/corecycler.nix`)                         |
+| `delta`                         | Zed's Delta, Linux only (`modules/profiles/devgui/ides/default.nix`)                            |
 
 `packages.<system>` exposes every `packages/<name>` automatically (`parts/packages.nix` + `packages/names.nix`).
 

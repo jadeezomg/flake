@@ -14,7 +14,6 @@
 		"homebrew-bundle": "github:homebrew/homebrew-bundle",
 		"homebrew-cask": "github:homebrew/homebrew-cask",
 		"homebrew-core": "github:homebrew/homebrew-core",
-		"homebrew-nkzw-tap": "github:nkzw-tech/homebrew-tap",
 		"homebrew-shrimply-tap": "github:soirihiroka/homebrew-tap",
 		"lanzaboote": "github:nix-community/lanzaboote",
 		"lightforge": "github:LightforgeProject/lightforge",
@@ -27,7 +26,6 @@
 		"nixflix": "github:kiriwalawren/nixflix",
 		"nixos-hardware": "github:NixOS/nixos-hardware/master",
 		"nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
-		"nixpkgs-skhd": "github:NixOS/nixpkgs?rev=61b7c44c4073f0b827768aff0049561b5110ea5a",
 		"nixpkgs-small": "github:NixOS/nixpkgs/nixos-unstable-small",
 		"nixpkgs-stable": "github:NixOS/nixpkgs/nixos-26.11",
 		"noctalia": "github:noctalia-dev/noctalia",
@@ -183,19 +181,6 @@
 		},
 		"public": true
 	},
-	"homebrew-nkzw-tap": {
-		"type": "github",
-		"owner": "nkzw-tech",
-		"repo": "homebrew-tap",
-		"rev": "356e874401bb5442af1d3812260166380ad991d6",
-		"narHash": "sha256-r9tgGvl6rreAYthVeOEKeiJkVxxcuHIV2yknGZKj8oY=",
-		"lastModified": 1798143742,
-		"archive": {
-			"hash": "sha256-A2RAKowpl2lXSxZVQLA7ZbEfW8EarwDuWgFsDa3HVYU=",
-			"outHash": "sha256-+nCWHj6UKxrknl4R2e9ADLgDG6O2BmLRM3272FVBKUE="
-		},
-		"public": true
-	},
 	"homebrew-shrimply-tap": {
 		"type": "github",
 		"owner": "soirihiroka",
@@ -305,15 +290,6 @@
 		"rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
 		"narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
 		"lastModified": 1797460341,
-		"public": true
-	},
-	"nixpkgs-skhd": {
-		"type": "github",
-		"owner": "NixOS",
-		"repo": "nixpkgs",
-		"rev": "61b7c44c4073f0b827768aff0049561b5110ea5a",
-		"narHash": "sha256-12KrbMiWLcf8m7pCvAtZh1ZrgF85ZXDXvfR/fWTKy84=",
-		"lastModified": 1784356753,
 		"public": true
 	},
 	"nixpkgs-small": {

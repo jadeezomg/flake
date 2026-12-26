@@ -20,8 +20,7 @@ let
   };
 
   # Covers every `launchd.user.envVariables` entry, not just the XDG ones, so
-  # other modules can add a GUI-visible variable by declaring it there alone
-  # (e.g. CODIFF_CODEX_PATH in modules/profiles/work/darwin).
+  # other modules can add a GUI-visible variable by declaring it there alone.
   setenvCommands = lib.concatStringsSep " && " (
     lib.mapAttrsToList (
       k: v: "launchctl setenv ${k} ${lib.escapeShellArg v}"
@@ -29,7 +28,10 @@ let
   );
 in
 {
-  imports = [ ./nix.nix ];
+  imports = [
+    ./nix.nix
+    ./homebrew.nix
+  ];
 
   # Determinate owns /etc/nix/nix.conf. `determinateNix` (./nix.nix) also forces
   # this off; kept explicit so the intent survives if that module moves.
