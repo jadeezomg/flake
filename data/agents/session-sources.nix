@@ -13,10 +13,6 @@
     path = ".claude/projects";
     parser = "claude";
   };
-  pi = {
-    path = ".pi/agent/sessions";
-    parser = "pi";
-  };
   omp = {
     path = ".omp/agent/sessions";
     parser = "omp";

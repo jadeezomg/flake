@@ -1,8 +1,6 @@
 # Single source of truth for nono-sandboxed agent profiles and wrappers.
-# omp (oh-my-pi) is a fork of pi-mono with extended tooling. It coexists with
-# pi side-by-side: same broker route, same git identity, isolated
-# config directories (~/.omp vs ~/.pi). omp ships native --mode acp so its Zed
-# integration goes direct (no pi-acp adapter).
+# omp (oh-my-pi) is a fork of pi-mono with extended tooling. It ships native
+# --mode acp so its Zed integration goes direct.
 #
 # Architecture decisions: docs/adr/0001-nono-as-single-sandboxing-system.md.
 #
@@ -77,7 +75,7 @@ let
   ];
 
   # Broker credential routes read keystore accounts populated by
-  # modules/profiles/minimal/shells/sops-keyring.nix at HM activation.
+  # modules/profiles/minimal/linux/sops-keyring.nix at HM activation.
   # `env_var` is required by nono when `credential_key` is a URI manager
   # reference (op://, apple-password://, file://). It names the SDK env var
   # the broker exposes as a phantom token inside the sandbox. Set on every
@@ -159,28 +157,6 @@ let
       # ~/.claude / ~/.claude.json already granted by the claude-code base.
     };
 
-    pi-flake = mkAgentProfile {
-      name = "pi-flake";
-      description = "pi coding agent — broker creds, podman socket, loopback dev ports";
-      baseProfiles = [ "linux-host-compat" ];
-      # nix_runtime: agent binary lives in /nix/store; without it the
-      # wrapper's /nix/store/.../bin/env exec fails (directory not readable).
-      # node_runtime: pi shells out to bun/npm.
-      extraGroups = [
-        "nix_runtime"
-        "node_runtime"
-      ];
-      dotDirs = [
-        "$HOME/.pi"
-        "$HOME/.npm-global"
-        "$HOME/.npm"
-      ];
-      extraCredentials = lib.optionalAttrs openRouterEnabled {
-        openrouter = openRouterCredential;
-      };
-      extraServiceList = lib.optional openRouterEnabled "openrouter";
-    };
-
     omp-flake = mkAgentProfile {
       name = "omp-flake";
       description = "oh-my-pi (omp) — broker creds, podman socket, loopback dev ports";
@@ -219,17 +195,8 @@ let
         "--dangerously-skip-permissions"
       ];
     };
-    pi = {
-      profileName = "pi-flake";
-      pkg = pkgs.llm-agents.pi;
-      bin = "pi";
-      gitName = "pi-jadee";
-      gitEmail = "pi@jadee.fyi";
-      extraArgs = [ ];
-    };
-    # omp shares pi's identity since both are pi-derived; commits should
-    # attribute to "the pi family". Differentiation is by config dir
-    # (~/.omp vs ~/.pi), not by author.
+    # omp is pi-derived and keeps the pi identity, so commits attribute to
+    # the pi family.
     omp = {
       profileName = "omp-flake";
       pkg = pkgs.llm-agents.omp;
@@ -326,8 +293,7 @@ let
   agentNames = lib.attrNames metadata;
   agentBins = lib.genAttrs agentNames mkAgentBin;
 
-  credentialAccounts = [
-    "openrouter_api_key"
+  credentialAccounts = lib.optional openRouterEnabled "openrouter_api_key" ++ [
     "context7_api_key"
     "github_token"
   ];

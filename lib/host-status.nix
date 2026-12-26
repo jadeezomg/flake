@@ -21,13 +21,13 @@ let
 
     claude = {
       cachePath = "${cacheDir}/claude.json";
-      intervalSec = 120; # 2 min — matches the dms-claudecode TTL
+      intervalSec = 120; # 2 min
       refresherName = "host-status-claude-refresh";
     };
   };
 
   openrouterKeySource = ''
-    key="$(secret-tool lookup service nono account openrouter_api_key 2>/dev/null || true)"
+    key="$(secret-tool lookup service nono username openrouter_api_key target default 2>/dev/null || true)"
   '';
 
   claudeCredentialSource =
@@ -333,7 +333,7 @@ let
         containers   podman running / stopped counts
         flake        \$FLAKE branch + dirty count
         generation   current NixOS generation # + age
-        skills       upstream pin + local override count
+        skills       skillshare skills directory count
         openrouter   cached OpenRouter credit/usage (refreshed by timer)
         claude       cached Claude Code 5h/7d rate-limit utilization (refreshed by timer)
         agents       proxy to \`agent status\` (running nono sessions)

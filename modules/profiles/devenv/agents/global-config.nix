@@ -40,7 +40,6 @@ in
     "AGENTS.md".source = agentsLink;
     ".codex/AGENTS.md".source = agentsLink;
     ".config/agents/AGENTS.md".source = agentsLink;
-    ".pi/agent/AGENTS.md".source = agentsLink;
 
     ".claude/settings.json".source = claudeSettingsLink;
     # dark-ansi with the docked pane on the terminal's own background

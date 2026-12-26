@@ -1,6 +1,6 @@
 # Agents feature folder — agent CLI packages (system half) plus the HM halves:
 # the agent-review command (./agent-review.nix), global config links, nono
-# profiles, pi/omp package state, the session push to mini (./session-push.nix),
+# profiles, agent CLI packages, the session push to mini (./session-push.nix),
 # and the cross-host resume with its tv channel (./session-resume.nix). Global
 # skills and MCP registration belong to ~/git/flake-agents via skillshare
 # (./skillshare.nix); nono profile data lives in `dotfilesLib.nonoProfiles`.
@@ -19,7 +19,6 @@ dotfilesLib.mkProfile {
     ./global-config.nix
     ./nono-agent.nix
     ./nono-profiles.nix
-    ./pi-packages.nix
     ./skillshare.nix
     ./tuicr.nix
   ]
