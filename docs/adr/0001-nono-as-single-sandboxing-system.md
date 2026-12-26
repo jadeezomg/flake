@@ -42,5 +42,9 @@ The code moved past four parts of this ADR. The decision itself, nono as the sin
 
 - omp packaging: the flake does not fetch the omp release binary now. `lib/nono-profiles.nix` takes `pkgs.llm-agents.omp` from the `llm-agents` input (commit 2a431e59, 2026-07-27), so `update-packages` does not handle omp. This replaces "oh-my-pi as a multi-platform binary release".
 - omp MCP: `omp-mcp.nix` does not exist now. Skillshare syncs the servers from `~/git/flake-agents/profiles/<profile>/mcp.yaml` into `~/.omp/agent/mcp.json` (and `~/.claude.json` on caya). omp reads the user configs of other tools, such as `~/.claude.json`, only for the providers in `enabledProviders`. This replaces the MCP sentence in "omp coexists with pi".
-- mini: agents run on mini now, in herdr or tuios sessions (mode `mini` in `docs/agents/session-management-plan.md`). Item 5 is on the roadmap again. This ADR does not record how those agents get their credentials.
+- mini: agents run on mini now, in herdr sessions (mode `mini` in `docs/agents/session-management-plan.md`). Item 5 is on the roadmap again. This ADR does not record how those agents get their credentials.
 - Names: the profiles use `open_port`, not `port_localhost`. The Kagi CLI is `kagi` (package `kagi-cli`), not `kagi-ken-cli`.
+
+## Amendment 2026-12-26: `pi` removed
+
+The flake dropped `pi` completely. The nono profiles are now `claude-flake` and `omp-flake`; `pi-flake` and `pi-packages.nix` no longer exist, and the flake no longer creates or manages `~/.pi` (an existing directory is leftover user state). `omp` keeps the `pi-jadee` git identity. The earlier passages that name `pi` record the original state.

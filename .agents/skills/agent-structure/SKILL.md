@@ -74,7 +74,7 @@ A mod is a Claude Code plugin of function hooks: a pane, a command, or a hook on
 - A saved edit reloads the mod in every open interactive session. No switch is needed. A change to `settings.json` takes effect in the next session.
 - When Claude Code loads a mod, it writes `.claude-plugin/types/`. That folder holds its own `.gitignore`. Do not edit it. Keep the top-level `tsconfig.json`, which extends it.
 - Before you commit a change, run `claude plugin validate <dir>` and `claude plugin test <dir>`. Type-check with `tsc -p <dir>` after Claude Code loaded the mod once.
-- Mods load in Claude Code only. omp, pi, and Zed do not read them.
+- Mods load in Claude Code only. omp and Zed do not read them.
 - The Caya account is on a Team plan, so Claude Code seats its built-in guard `cc-plugin-sec-default` ahead of every mod here. The guard skips a mod's `session.compact` hooks: Claude Code always makes its own summary. It also keeps injected rows (reminders, hook context, compaction rows) from `session.append` rewrites. `claude plugin test` runs without the guard. To make sure that a hook runs, use `claude --plugin-dir <dir> --debug-file <log> -p ...` and search the log for `bypassed`.
 
 ## MCP servers
@@ -94,7 +94,7 @@ A mod is a Claude Code plugin of function hooks: a pane, a command, or a hook on
 - `data/agents/omp/config.yml` and `data/agents/omp/themes/birds-of-paradise.json` own the omp (oh-my-pi) agent config.
 - `global-config.nix` installs these as live symlinks (`mkOutOfStoreSymlink` and `mkLiveSymlink`). Edits take effect without a rebuild.
 - `global-config.nix` also writes two read-only files for ponytail: `~/.config/ponytail/config.json` (sessions start at the `ultra` level) and `~/.claude/.ponytail-band` (`off`, so the band stays hidden). Change them in the module.
-- `AGENTS.md` fans out to `~/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.config/agents/AGENTS.md`, and `~/.pi/agent/AGENTS.md`. Claude Code reads `~/AGENTS.md` as a parent of every project under `$HOME`, so there is no `~/.claude/CLAUDE.md`. Sessions outside `$HOME` get no global instructions.
+- `AGENTS.md` fans out to `~/AGENTS.md`, `~/.codex/AGENTS.md`, and `~/.config/agents/AGENTS.md`. Claude Code reads `~/AGENTS.md` as a parent of every project under `$HOME`, so there is no `~/.claude/CLAUDE.md`. Sessions outside `$HOME` get no global instructions.
 - Do not edit the installed copies. Edit the source under `data/agents/` instead.
 
 ## Path helpers (`lib/default.nix`)
@@ -111,10 +111,7 @@ A mod is a Claude Code plugin of function hooks: a pane, a command, or a hook on
 - `skillshare.nix`: skillshare, sync script and timer, MCP and skill deployment (above).
 - `dsh.nix`: an activation step that adds the `openai-codex` provider route to the dsh web profile (`~/.dsh/profiles/web/cordis.patch.yml`). dsh writes that file itself, so the step merges with `yq` and keeps the other entries.
 - `global-config.nix`: live symlinks for global config, Claude plugin updates, and the project skill link (above).
-- `herdr-config.nix`: owns `~/.config/herdr/config.toml` as a read-only file, including the Caps prefix chords for Linux and macOS. herdr cannot save settings from its UI, so change the values in the module.
-- `herdr-plugins.nix`: links herdr plugin folders from flake packages (`share/herdr/plugins/<id>`) with `herdr plugin link` on switch. It unlinks a store-path plugin that left the list. herdr writes its registry (`~/.config/herdr/plugins.json`) itself, so the flake cannot own that file. Hand-linked and `herdr plugin install` plugins stay as they are.
 - `nono-agent.nix` and `nono-profiles.nix`: nono dispatcher and profiles. Profile data lives in `lib/nono-profiles.nix`.
-- `pi-packages.nix`: declarative pi packages in `~/.pi/agent/settings.json`.
 - `session-push.nix`: a systemd user timer that pushes the session folders from `agentSessionSources` to the archive on mini (`services/agent-sessions.nix` in the private mini-nix repo). Linux only. It runs only when the host has `agentPushKey` in its `host.nix`.
 - `session-resume.nix`: the `agent-resume <id>` command and the `tv agent-sessions` channel. They resume a Claude session of any host from the archive on mini. Linux only.
 - `tuicr.nix`: the `git review` alias for tuicr.

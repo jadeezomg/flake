@@ -2,7 +2,7 @@
 
 This handoff transfers the `caya` host from SOPS (the encrypted secret store) to 1Password only. Caya is the work MacBook (`aarch64-darwin`, user `jonashippauf`). OpenRouter is NixOS-only. Caya must not receive the OpenRouter key.
 
-The repository changes for this migration are in the working tree at handoff time and are not committed yet. Commit and push them before caya runs `git pull`.
+**Status:** completed historical handoff. The migration changes are committed; use this as reference for the caya 1Password-only setup.
 
 ## Current state
 
@@ -23,7 +23,7 @@ The flake now does these things:
 - It moved `security.nix`, `sops-session-env.nix`, and `sops-keyring.nix` into `modules/profiles/minimal/linux/`. These modules run only on NixOS.
 - It removed the caya SOPS recipient from `.sops.yaml` and rekeyed `secrets/secrets.yaml` with `sops updatekeys`. The file remains encrypted for `editor`, `framework`, `desktop`, and `mini`.
 - It removed `just sync-1password`, `just setup-age-darwin`, and `scripts/shell/sync-1password.bash`.
-- It gates the nono OpenRouter credential and service on `host.openRouter`. The caya `claude-flake`, `pi-flake`, and `omp-flake` profiles keep only `context7` and `github` credentials.
+- It gates the nono OpenRouter credential and service on `host.openRouter`. The caya `claude-flake` and `omp-flake` profiles keep only `context7` and `github` credentials.
 - It hides the OpenRouter row in fastfetch and skips the OpenRouter `host-status` refresher and launchd agent when `host.openRouter` is `false`.
 - It keeps `openrouter_api_key` in `secrets/secrets.yaml` for NixOS hosts only.
 - It updates `docs/hosts/caya.md`, `docs/secrets/sops-age-keys.md`, `docs/secrets/per-host-and-pass-plan.md`, `secrets/SCHEMA.md`, and the `secrets-structure` skill.
@@ -114,11 +114,13 @@ Keep a secure backup of the old key until the verification steps pass.
 3. Make sure that the nono profiles have only `context7` and `github` credentials. Run:
 
 ```sh
-jq '.network.custom_credentials | keys' "$HOME/.config/nono/profiles/pi-flake.json"
-jq '.network.credentials' "$HOME/.config/nono/profiles/pi-flake.json"
+for p in claude-flake omp-flake; do
+  jq '.network.custom_credentials | keys' "$HOME/.config/nono/profiles/$p.json"
+  jq '.network.credentials' "$HOME/.config/nono/profiles/$p.json"
+done
 ```
 
-The first command must print `context7` and `github` only. Neither command must print `openrouter`.
+For each profile, the first command must print `context7` and `github` only. Neither command must print `openrouter`.
 
 4. Make sure that caya has no SOPS launch agent and no OpenRouter launch agent. Run:
 

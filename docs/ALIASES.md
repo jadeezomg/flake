@@ -53,12 +53,6 @@ Source: `modules/profiles/minimal/shells/core/data/aliases.nix` (same `shellAlia
 | `cl`  | `clear`           | Clear terminal                     |
 | `h`   | `atuin search -i` | Interactive history search (Atuin) |
 
-## LLM shortcuts (Bash, Nushell, Zsh)
-
-| Command           | Implementation          | Description                                                                                                             |
-| ----------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `p <question...>` | `pi -p "<question...>"` | Non-interactive Pi prompt shortcut. Joins unquoted words into one prompt and preserves piped stdin, e.g. `just <recipe> | p what is this`. |
-
 ## Git shortcuts — basic (Bash, Nushell, Zsh)
 
 | Alias | Command                   | Description         |
@@ -124,7 +118,7 @@ These are small functions in `modules/profiles/minimal/shells/core/nushell.nix`.
 ## Notes
 
 - **Shared aliases** (`cat`, `find`, `grep`, `ll`, eza shortcuts, git one-liners, `search*`, etc.) live in `modules/profiles/minimal/shells/core/data/aliases.nix` and are wired as `shellAliases` from `modules/profiles/minimal/shells/core/{bash,zsh,nushell}.nix`.
-- **`zz` / `zc` / `zd`** and **`p`** are small functions in those same `core/*.nix` files (not separate alias modules). `p <question...>` wraps `pi -p "<question...>"` while preserving piped stdin.
+- **`zz` / `zc` / `zd`** are small functions in those same `core/*.nix` files (not separate alias modules).
 - **`zf` / `flake`** and workstation env (`FLAKE`, extra `PATH`) come from `modules/profiles/essentials/shell-system-env.nix`.
 - **Cheats picker**: `tv cheats` (or Ctrl-G) opens the local cheat channel from `modules/profiles/essentials/utils/television/cheats/` (points at the paths above).
 - **Nushell git functions** (`gs`, `gl`, `gb`, …) are defined in `modules/profiles/minimal/shells/core/nushell.nix`. **Nushell only.**
@@ -153,7 +147,6 @@ These are small functions in `modules/profiles/minimal/shells/core/nushell.nix`.
 
 - `flake` - Run a flake recipe (`tv` chooser when no args)
 - `cl` - Clear terminal
-- `p <question...>` - Ask Pi a one-shot question, including piped stdin
 
 **File Operations:**
 

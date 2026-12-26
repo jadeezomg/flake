@@ -34,7 +34,7 @@ Use this skill for `modules/**`, mainly `modules/profiles/**`. For hosts, packag
 
 - Declare every `dotfiles.profiles.*` and `dotfiles.hardware.*` option in `modules/profiles/default.nix`. Set them per host in `hosts/<name>/profiles.nix`.
 - Use `enableOn` for default-on profiles (minimal, essentials, fonts, theme, desktop, integrations). Use `mkEnableOption` for opt-in profiles (apps, devenv, devgui, llm, gaming, work, server).
-- One `enable` flag per profile. The category files under `apps/`, `devenv/`, and `devgui/` read the parent flag. Do not add a sub-flag unless a host needs to vary it. The sub-options that exist today: `devenv.languages.<name>`, `apps.notes`, `fonts.full`, `theme.gui`, `theme.variant`, `desktop.shell`, `desktop.loginManager`, and the `llm.*` tree.
+- One `enable` flag per profile. The category files under `apps/`, `devenv/`, and `devgui/` read the parent flag. Do not add a sub-flag unless a host needs to vary it. The sub-options that exist today: `devenv.languages.<name>`, `apps.notes`, `fonts.full`, `theme.gui`, `theme.variant`, `desktop.loginManager`, and the `llm.*` tree.
 - `modules/profiles/server.nix` sets `desktop`, `integrations`, `fonts.full`, and `theme.gui` to `mkDefault false` when `host.hostClass == "server"`. A server host does not repeat those lines in its `profiles.nix`.
 - Declare options unconditionally. Gate Linux-only leaves at import level with `lib.optionals (!isDarwin) [ ... ]`, as in `modules/profiles/default.nix` and `apps/default.nix`. Do not use `mkIf` for this. The option namespaces do not exist on darwin.
 - Profiles say what a machine is for. `dotfiles.hardware` traits say what a machine is: `wireless.enable`, `gpu` (`nvidia`, `amd`, `intel`, `none`), `cpu.zen4.enable`, `cpu.x3d.enable`. The leaves live in `modules/profiles/hardware/`.
@@ -61,7 +61,7 @@ Three patterns exist. Pick the smallest that fits.
 
 `app/home.nix` is the HM half of a system leaf `app.nix`. That is the one sanctioned `home.nix`. Do not leave a generic `home.nix` without a system owner.
 
-Keep helpers that belong to one app inside that app's folder. A greeter belongs to its shell: `desktop/dms/greeter-acl.nix`, `desktop/noctalia/greeter.nix`. These are system modules; `desktop/default.nix` imports them directly, because the shell folder's `default.nix` is HM. DMS helpers such as `desktop/dms/dankcalendar.nix` also live in `dms/`. `desktop/gnome/home.nix` is the HM half of `gnome/` (GDM plus `dconf.nix`): it holds the shell session units, and `desktop/default.nix` pushes it for every login manager except dms-greeter.
+Keep helpers that belong to one app inside that app's folder. A greeter belongs to its shell: `desktop/noctalia/greeter.nix`. This is a system module; `desktop/default.nix` imports it directly, because `desktop/noctalia/default.nix` is HM. `desktop/gnome/home.nix` is the HM half of `gnome/` (GDM plus `dconf.nix`): it holds the Noctalia session unit, and `desktop/default.nix` always pushes it.
 
 ## Imports and policy
 
@@ -79,9 +79,9 @@ For app config that stays writable by the app, expose an out-of-store HM symlink
 
 - Use `config.dotfiles.flakeRoot` for repo paths. Never hardcode `/home/...`.
 - Helpers on `config.lib.dotfiles` (from `lib/home/live-xdg-symlinks.nix`): `mkLiveSymlink target`, `xdgConfigDirSymlinks { readDirPath, liveDirAbs, relPrefix, exclude }`, `xdgConfigDirSymlinksPred { readDirPath, liveDirAbs, relPrefix, predicate }`, and `liveFlakeRoot homeDirectory`.
-- Use the bulk helpers for whole config folders. See `desktop/dms/default.nix` and `desktop/niri-hm.nix`.
+- Use the bulk helpers for whole config folders. See `desktop/niri-hm.nix` and `desktop/umbriel-hm.nix`.
 - Do not use live symlinks for secrets, databases, logs, caches, or generated state.
-- Test DMS and niri links with `just symlink-check`. Use `just symlink-check-dms` for the strict DMS settings check.
+- Test desktop config links with `just symlink-check` (Noctalia settings and niri). Use `uv run --project scripts symlink-check noctalia-settings` for the strict Noctalia settings check (no recipe).
 
 ## Refactor rule
 

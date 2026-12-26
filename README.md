@@ -13,7 +13,7 @@ Agents start at [AGENTS.md](AGENTS.md). It lists the local hazards and the proje
 | `caya`      | `aarch64-darwin` | Apple Silicon, M4 MacBook Air | user `jonashippauf` (`caya-jonas` in `data/users/users.nix`), Homebrew casks via nix-homebrew                                            |
 | `mini`      | `x86_64-linux`   | Minisforum MS-01              | headless server, `hostClass = "server"`, static LAN `192.168.178.100`. The firewall trusts `tailscale0`, and SSH is also open on the LAN |
 
-Per-host metadata lives in `hosts/<name>/host.nix`. The registry is `hosts/hosts.nix` (hostnames, users, home directories, build cores, DMS and niri file names, host class). Linux hosts share `sharedNixOSUser = jadee` and an extra `angelie` account (`hosts/lib.nix`). `mini` opts out with `extraUsers = []`, because a headless server has no guest accounts.
+Per-host metadata lives in `hosts/<name>/host.nix`. The registry is `hosts/hosts.nix` (hostnames, users, home directories, build cores, niri output file names, host class). Linux hosts share `sharedNixOSUser = jadee` and an extra `angelie` account (`hosts/lib.nix`). `mini` opts out with `extraUsers = []`, because a headless server has no guest accounts.
 
 The desktop and framework World of Warcraft setup (Lightforge, add-ons, HDR, multibox) is in [`docs/wow.md`](docs/wow.md).
 
@@ -45,7 +45,7 @@ just lint            # deadnix + statix
 
 # maintenance
 just update          # update-packages, flake update, fmt; Framework: fwupdmgr when on framework
-just gc-days         # nh clean, keep store paths newer than N days
+just gc-keep         # nh clean, keep the last N generations (default 3)
 just health          # git status, disk, nh os info
 ```
 
@@ -58,12 +58,12 @@ just health          # git status, disk, nh os info
 | `build`       | `build`, `build-boot`, `build-dev`, `build-dry`                                                                                                                                                                             |
 | `switch`      | `switch`, `switch-fast`, `switch-check`, `quit-apps`                                                                                                                                                                        |
 | `generations` | `generation-list`, `generation-switch`, `generation-delete`, `generation-bootloader`                                                                                                                                        |
-| `gc`          | `gc` (= `gc-keep`), `gc-days`, `gc-all`                                                                                                                                                                                     |
+| `gc`          | `gc` (= `gc-keep`), `gc-all`                                                                                                                                                                                                |
 | `format`      | `fmt`, `fmt-notree`, `lint`                                                                                                                                                                                                 |
 | `backups`     | `backups`, `backups-clean`, `backups-clean-dry`                                                                                                                                                                             |
-| `check`       | `update-packages`, `nix-update-pkg`, `symlink-check`, `symlink-check-dms`                                                                                                                                                   |
+| `check`       | `update-packages`, `nix-update-pkg`, `symlink-check`                                                                                                                                                                        |
 | `config`      | `init`, `_init`, `secret-set`, `setup-age-editor`, sops host-key lifecycle (`bootstrap-sops-host-key`, `bootstrap-sops-host-key-from-editor`, `rotate-sops-host-key`, `verify-sops-host-key`), `sync-media-secrets-to-pass` |
-| `system`      | `health`, `rollback`, `update`, `flatten-dir`, `flatten-dir-dry`, `wow-ui`, `wow-addons`                                                                                                                                    |
+| `system`      | `health`, `rollback`, `update`, `flatten-dir`, `flatten-dir-dry`, `wow-ui`, `wow-addons`, `wow-config`                                                                                                                      |
 | `repo`        | `git` (quiet fmt + status/log + commit + push)                                                                                                                                                                              |
 | `zen`         | `zen-sync`, `zen-check`                                                                                                                                                                                                     |
 | `vorssaint`   | `vorssaint-sync`, `vorssaint-check`                                                                                                                                                                                         |
@@ -96,7 +96,7 @@ flake/
 ├── hosts/                    # hosts.nix + per-host NixOS/darwin config
 ├── modules/                  # profiles (features, system + HM halves) / platform base
 ├── packages/                 # custom packages; auto-registered as pkgs.<name> (see overlays)
-├── data/agents/              # global AGENTS.md + local skills + Claude Code mods
+├── data/agents/              # global AGENTS.md + Claude Code mods
 ├── docs/                     # ADRs (docs/adr), host runbooks (docs/hosts), plans, research
 ├── scripts/                  # Justfile helpers + uv Python package (flake-scripts)
 └── secrets/secrets.yaml        # sops + age
@@ -125,10 +125,7 @@ Nearly every input is a pin in `.tack/pins.toml`; `tack update` locks them in `.
 | `stylix`                        | theming                                                                                         |
 | `lanzaboote`                    | secure boot (Linux)                                                                             |
 | `disko`                         | disk partitioning (mini: `hosts/mini/disko.nix`)                                                |
-| `dms`                           | DankMaterialShell (bar / desktop shell)                                                         |
-| `dank-greeter`, `dankcalendar`  | DMS greeter / calendar widget                                                                   |
-| `noctalia`                      | Noctalia v5 shell (DMS alternative on niri, flake TOML through HM `settings`)                   |
-| `quickshell`                    | shell/bar framework                                                                             |
+| `noctalia`                      | Noctalia v5 desktop shell (flake TOML through HM `settings`)                                    |
 | `zen-browser`                   | Zen browser                                                                                     |
 | `vicinae`, `vicinae-extensions` | Vicinae browser integration (Zen native-messaging host)                                         |
 | `nix-flatpak`                   | declarative Flatpak remotes/packages (`modules/profiles/integrations.nix`)                      |
@@ -137,7 +134,7 @@ Nearly every input is a pin in `.tack/pins.toml`; `tack update` locks them in `.
 | `nix-homebrew`, `homebrew-*`    | Homebrew pins (non-flake fetches)                                                               |
 | `nixos-hardware`                | hardware modules                                                                                |
 | `nix-cachyos-kernel`            | CachyOS kernel (x86_64-linux)                                                                   |
-| `llm-agents`                    | agent CLI overlay (`pkgs.llm-agents.*`: codex, claude-code, pi, omp, nono, herdr, …)            |
+| `llm-agents`                    | agent CLI overlay (`pkgs.llm-agents.*`: codex, claude-code, omp, nono, herdr, …)                |
 | `skillshare`                    | global skill and MCP deployer from `~/git/flake-agents` (not in nixpkgs)                        |
 | `hermes-agent`                  | Hermes agent NixOS module. mini-nix runs `services.hermes-agent` on mini                        |
 | `corecycler`                    | CoreCycler stability tester on desktop (`hosts/desktop/corecycler.nix`)                         |
@@ -168,7 +165,7 @@ On NixOS, Home Manager exports SOPS secrets to the user session environment thro
 | One host only                        | `hosts/<name>/`                                                                                          |
 | User (HM) configuration              | the owning profile's feature folder in `modules/profiles/` (pushed through `home-manager.sharedModules`) |
 | NixOS services                       | `modules/nixos/`                                                                                         |
-| Desktop / Wayland                    | `modules/profiles/desktop/` (system + DMS or Noctalia/niri HM + data)                                    |
+| Desktop / Wayland                    | `modules/profiles/desktop/` (system + Noctalia/niri/Umbriel HM + data)                                   |
 | Custom package                       | `packages/<name>/`. Add `update.json` so that `just update-packages` handles its bumps                   |
 | mini service or `mini/**` secret     | the private mini-nix repo (`~/git/mini-nix`), then `mini bump` to pin it here                            |
 | New secret                           | sops file + declarations (see the `secrets-structure` skill and `secrets/SCHEMA.md`)                     |
@@ -184,4 +181,4 @@ List each new `.nix` file in the imports of the `default.nix` in its parent fold
 
 ---
 
-_Theme and Stylix rules are in the `theme-structure` skill. The niri, Umbriel, Noctalia and DMS file layout is in the `desktop-session` skill. Host recovery notes are in [`docs/hosts/`](docs/hosts/)._
+_Theme and Stylix rules are in the `theme-structure` skill. The niri, Umbriel, and Noctalia file layout is in the `desktop-session` skill. Host recovery notes are in [`docs/hosts/`](docs/hosts/)._

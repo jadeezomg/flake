@@ -13,7 +13,7 @@ description: Manage default desktop applications and MIME associations in jadee'
 - An app profile claims a role with `lib.mkOverride 900`. That beats the baseline and still loses to a plain host assignment. Today only `apps/notes/typora/default.nix` does this, for `markdown`. Darwin has no `dotfiles.desktop` option, so that assignment sits inside `lib.optionalAttrs (!isDarwin)`.
 - Yazi open-with rules live in `modules/profiles/essentials/utils/yazi/default.nix`. Yazi reads `osConfig.dotfiles.desktop.mimeHandlers.markdown` and maps the id to a command (`markdownOpeners`). Unknown ids run through `gtk-launch <id>`.
 - Hand-written desktop entries live with the owning profile. The only one today is `pear-desktop` in `modules/profiles/apps/media.nix`. It has no MIME association.
-- Darwin has no managed default apps. `modules/profiles/minimal/darwin/default.nix` only enables `xdg`. This is deliberate. Do not add macOS handler config there.
+- Darwin has no managed default apps. `modules/profiles/minimal/default.nix` only enables `xdg` (the inline `xdg.enable = true;` HM module). This is deliberate. Do not add macOS handler config there.
 
 ## Current handlers
 

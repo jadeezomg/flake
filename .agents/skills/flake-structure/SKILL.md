@@ -64,7 +64,7 @@ Hazards:
 - `parts/hosts.nix`: `mkHostOutputs` builds `nixosConfigurations` or `darwinConfigurations`, keyed by `host.hostname`. Home Manager is embedded in each system output. There are no `homeConfigurations` outputs.
 - `homeModules` in `parts/hosts.nix` is the unconditional HM base. Profile and user config arrives through `home-manager.sharedModules`.
 - Single-host modules belong in `hosts/<name>/default.nix`, not in the common module lists.
-- `parts/shells.nix`: `devShells` (`default`, `nono-claude`, `nono-pi`) built from `lib/nono-profiles.nix`.
+- `parts/shells.nix`: `devShells` (`default`, `nono-claude`) built from `lib/nono-profiles.nix`.
 - `parts/packages.nix`: exposes local packages as flake `packages` and pins `perSystem` `pkgs` to `getPkgs`.
 - `parts/checks.nix`: `host-caya-eval` (aarch64-darwin), `host-mini-headless` (x86_64-linux), and `formatter = nixfmt-tree`. Darwin eval is explicit because `flake check` ignores `darwinConfigurations`.
 - `parts/overlays/`: overlay list and local package registration. See the `overlays` skill.
