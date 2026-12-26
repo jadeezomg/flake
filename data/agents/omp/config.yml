@@ -1,35 +1,32 @@
 modelRoles:
   plan: opencode-go/glm-5.3
-  default: openai-codex/gpt-6.3-astra
+  default: opencode-go/deepseek-v4.1-flash:max
 theme:
   dark: birds-of-paradise
   light: light-gruvbox
 symbolPreset: nerd
 statusLine:
-  preset: compact
-  separator: slash
-  sessionAccent: true
+  preset: custom
+  separator: powerline
+  sessionAccent: false
   showHookStatus: true
   compactThinkingLevel: true
   transparent: true
+  contextLine: embedded
 terminal:
   showImages: true
   showProgress: true
 display:
   shimmer: kitt
   smoothStreaming: true
-  cacheMissMarker: true
+  cacheMissMarker: false
   usage:
     items:
       - turn.time
       - turn.tokens
-      - turn.cost
-      - request.stamp
-      - request.input
-      - request.output
-      - request.cache
-      - request.ttft
       - request.rate
+  toolActivity: concise
+  stepSummaries: true
 autoResume: true
 startup:
   checkUpdate: false
@@ -44,7 +41,7 @@ compaction:
     - remote
     - snapcompact
   experimentalContextManagement: true
-  midTurnEnabled: false
+  midTurnEnabled: true
 memory:
   backend: "off"
 edit:
@@ -53,7 +50,7 @@ edit:
   hashlineAutoDropPureInsertDuplicates: true
 readLineNumbers: true
 bashInterceptor:
-  enabled: false
+  enabled: true
 python:
   sharedGateway: true
   kernelMode: session
@@ -64,6 +61,7 @@ lsp:
 todo:
   reminders: true
   eager: default
+  enabled: true
 irc:
   enabled: false
 debug:
@@ -103,7 +101,7 @@ exa:
 searxng:
   endpoint: ""
 astGrep:
-  enabled: true
+  enabled: false
 astEdit:
   enabled: true
 recipe:
@@ -115,6 +113,7 @@ browser:
   headless: true
   screenshotDir: ~/Pictures/Agent
   cmux: false
+  tern: false
 tools:
   intentTracing: true
   approvalMode: yolo
@@ -125,36 +124,33 @@ dev:
 bash:
   autoBackground:
     enabled: true
-  allowCompoundCommands: false
-  gitGuard: false
+  allowCompoundCommands: true
+  gitGuard: true
 async:
   enabled: true
 checkpoint:
-  enabled: true
-defaultThinkingLevel: auto
+  enabled: false
+defaultThinkingLevel: max
 hideThinkingBlock: true
 retry:
   fallbackRevertPolicy: cooldown-expiry
-  # One config for all hosts: caya has only a codex login, the NixOS hosts
-  # only OpenCode Go. A model without a login falls back to the other provider.
-  fallbackChains:
-    opencode-go/*:
-      - openai-codex/gpt-6.2-sol
-    openai-codex/*:
-      - opencode-go/deepseek-v4.1-flash
+  modelFallback: true
 steeringMode: one-at-a-time
 loop:
   mode: prompt
-doubleEscapeAction: tree
+doubleEscapeAction: rewind
 treeFilterMode: default
 repeatToolDescriptions: false
 setupVersion: 3
 tier:
   openai: none
 tui:
-  tight: true
+  tight: false
   textSizing: false
   mouse: false
+  resizeScrollback: rebuild
+  codeFrame: true
+  vimMode: false
 images:
   blockImages: true
 personality: none
@@ -170,19 +166,28 @@ prewalk:
 contextPromotion:
   enabled: false
 composer:
-  shape: box
+  shape: rule
   tokenRate: true
+  providerIcon: true
+  bar:
+    - mode
+    - time_spent
+    - path
+    - git
+    - pr
+    - usage
+    - cache_hit
 codexResets:
   autoRedeem5h: "yes"
   autoRedeemWeekly: "yes"
 omitThinking: false
 skillful: true
 error:
-  notify: "off"
+  notify: "on"
 recap:
   enabled: false
 branchSummary:
-  enabled: true
+  enabled: false
 snapcompact:
   toolResults: false
 read:
@@ -195,3 +200,21 @@ web_search:
   enabled: false
 ida:
   enabled: false
+modelRoleStorage: global
+followUpMode: one-at-a-time
+steeringTarget: steer
+input:
+  bareSlashCommands: true
+  confirmInterrupt: true
+toolInterceptor:
+  enabled: false
+power:
+  sleepPrevention: idle
+context:
+  applyToolChangesImmediately: false
+grep:
+  enabled: true
+commit:
+  enabled: false
+disassembler:
+  backend: none
