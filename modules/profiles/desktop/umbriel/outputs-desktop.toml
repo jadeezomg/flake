@@ -145,6 +145,12 @@ output = "Dell Inc. DELL S2722QC 88THMD3"
 layout.extent_presets = [ 0.315, 0.5, 0.685, 1.0 ]
 layout.struts = { top = 15, bottom = 0 }
 
+# The shared ^\(unset\)$ rule (Zed popup/helper windows) stays output-neutral in
+# window-rules.toml; pin it to the AW3926QW here.
+[[window_rule]]
+match.title = '^\(unset\)$'
+default_output = "Dell Inc. AW3926QW C2DR7K4"
+
 # Browser
 [[window_rule]]
 match.app_id = [ '^zen-twilight$', '^zen-beta$' ]

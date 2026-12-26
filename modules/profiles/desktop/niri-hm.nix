@@ -1,7 +1,6 @@
 {
   config,
   host,
-  osConfig,
   pkgs,
   ...
 }:
@@ -11,15 +10,10 @@ let
     xdgConfigDirSymlinksPred
     ;
 
-  cfg = osConfig.dotfiles.profiles.desktop or { };
-  shell = host.desktopShell or cfg.shell or "dms";
-
   flakeRoot = config.dotfiles.flakeRoot;
   niriDir = "${flakeRoot}/modules/profiles/desktop/niri";
 
   hostOutputFile = host.niriOutputsFile or null;
-
-  shellSource = if shell == "noctalia" then "shell-noctalia.kdl" else "shell-dms.kdl";
 
   niriPredicate =
     name:
@@ -43,7 +37,7 @@ in
           force = true;
         };
 
-    "niri/shell.kdl" = mkLiveSymlink "${niriDir}/${shellSource}";
+    "niri/shell.kdl" = mkLiveSymlink "${niriDir}/shell-noctalia.kdl";
   }
   // xdgConfigDirSymlinksPred {
     readDirPath = ./niri;

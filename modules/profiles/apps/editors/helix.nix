@@ -5,9 +5,8 @@
   ...
 }:
 let
-  # Value-read (not a profile gate): is this a DMS desktop host?
+  # Value-read (not a profile gate): is this a desktop host?
   hasDesktopSession = osConfig.dotfiles.profiles.desktop.enable or false;
-  desktopShell = osConfig.dotfiles.profiles.desktop.shell or "dms";
 in
 {
   imports = [
@@ -21,14 +20,11 @@ in
     # Explicit clipboard provider, by platform/session:
     # - darwin: absolute pbcopy/pbpaste paths — helix spawns the provider via
     #   the editor's PATH, which can lack /usr/bin ("os error 2" on yank).
-    # - Noctalia desktops: wl-clipboard, the commands of the built-in "wayland"
+    # - desktop sessions: wl-clipboard, the commands of the built-in "wayland"
     #   provider. A mouse selection yanks to the primary register (*), so
     #   paste-primary writes it to the clipboard too. Helix names the read
     #   command `yank` and the write command `paste`. Its docs call the key
     #   `primary-paste`, but 25.07 reads `paste-primary`.
-    # - DMS desktops: the DMS clipboard manager owns the Wayland clipboard
-    #   (https://danklinux.com/docs/dankmaterialshell/cli-clipboard) — use
-    #   `dms cl` instead of shipping wl-clipboard.
     # - headless / SSH: OSC 52 ("termcode") — the terminal forwards yanks to
     #   the *local* clipboard; pasting from outside uses terminal paste.
     settings.editor.clipboard-provider =
@@ -43,7 +39,7 @@ in
             };
           };
         }
-      else if hasDesktopSession && desktopShell == "noctalia" then
+      else if hasDesktopSession then
         let
           wlCopy = {
             command = "wl-copy";
@@ -61,25 +57,6 @@ in
             };
             paste = wlCopy;
             paste-primary = wlCopy;
-          };
-        }
-      else if hasDesktopSession then
-        {
-          custom = {
-            yank = {
-              command = "dms";
-              args = [
-                "cl"
-                "copy"
-              ];
-            };
-            paste = {
-              command = "dms";
-              args = [
-                "cl"
-                "paste"
-              ];
-            };
           };
         }
       else

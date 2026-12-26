@@ -49,6 +49,13 @@ output "Dell Inc. AW3926QW C2DR7K4" {
     }
 }
 
+// Zed popup/helper windows can report no title and get tiled fullscreen.
+// window-rules.kdl keeps the shared floating rule; pin it to this output here.
+window-rule {
+    match title="(unset)"
+    open-on-output "Dell Inc. AW3926QW C2DR7K4"
+}
+
 // Browser
 spawn-sh-at-startup "zen-twilight || zen-beta"
 window-rule {

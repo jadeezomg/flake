@@ -219,10 +219,6 @@ layout {
 // which may be more convenient to use.
 // See the binds section below for more spawn examples.
 
-// Start DankMaterialShell (DMS) at startup
-// DMS will be started via systemd or niri spawn depending on configuration
-// spawn-at-startup "dms"  # Uncomment if not using systemd
-
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
 
@@ -238,7 +234,7 @@ hotkey-overlay {
 // After enabling or disabling this, you need to restart the apps for this to take effect.
 prefer-no-csd
 
-// Environment variables for DMS integration
+// Environment variables
 environment {
     XDG_CURRENT_DESKTOP "niri"
     QT_QPA_PLATFORM "wayland"

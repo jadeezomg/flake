@@ -147,8 +147,6 @@ let
         # host's own `hosts/<name>/default.nix`.
         modules = [
           inputs.stylix.nixosModules.stylix
-          inputs.dms.nixosModules.dank-material-shell
-          inputs.dank-greeter.nixosModules.dank-greeter
           inputs.vicinae.nixosModules.default
           (./. + "/../hosts/${hostKey}")
           sops-nix.nixosModules.sops

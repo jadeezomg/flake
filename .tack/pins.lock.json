@@ -2,11 +2,8 @@
 	"$declared": {
 		"ardia": "github:ardia-browser/ardia",
 		"corecycler": "github:Daaboulex/linux-corecycler",
-		"dank-greeter": "github:AvengeMedia/dank-greeter",
-		"dankcalendar": "github:duxlabs-dev/dux-calendar",
 		"delta": "github:zed-industries/delta-nix",
 		"disko": "github:nix-community/disko",
-		"dms": "github:AvengeMedia/DankMaterialShell",
 		"flake-parts": "github:hercules-ci/flake-parts",
 		"hermes-agent": "github:NousResearch/hermes-agent",
 		"home-manager": "github:nix-community/home-manager/master",
@@ -29,7 +26,6 @@
 		"nixpkgs-small": "github:NixOS/nixpkgs/nixos-unstable-small",
 		"nixpkgs-stable": "github:NixOS/nixpkgs/nixos-26.11",
 		"noctalia": "github:noctalia-dev/noctalia",
-		"quickshell": "git+https://git.outfoxxed.me/quickshell/quickshell",
 		"rex": "https://pkgs.superlogical.com/rex/nix/preview.tar.gz",
 		"shrimply": "git+https://github.com/soirihiroka/shrimply",
 		"skillshare": "github:runkids/skillshare",
@@ -58,24 +54,6 @@
 		"lastModified": 1798133628,
 		"public": true
 	},
-	"dank-greeter": {
-		"type": "github",
-		"owner": "AvengeMedia",
-		"repo": "dank-greeter",
-		"rev": "ce1cd4a3574a953670a843cc2be93e3466b01700",
-		"narHash": "sha256-SdEEt5vmCFSC3/tVidBa4gWdW4it0/zOEVcg4J9Es8U=",
-		"lastModified": 1798062934,
-		"public": true
-	},
-	"dankcalendar": {
-		"type": "github",
-		"owner": "duxlabs-dev",
-		"repo": "dux-calendar",
-		"rev": "2fc58d6c32f6d851968a01a7840aabfdc959e2ba",
-		"narHash": "sha256-lOF9F79CoS1rgcMpiMo9sRvQvpGU0fwzj3cse4eJk6I=",
-		"lastModified": 1798062934,
-		"public": true
-	},
 	"delta": {
 		"type": "github",
 		"owner": "zed-industries",
@@ -92,15 +70,6 @@
 		"rev": "2e99380b326b8007a24c3ab27551a9de8c652e1c",
 		"narHash": "sha256-XwF3dhY89Ztg4EbR8qpMmMKSh+DkQxdv7xvbB/QtM/w=",
 		"lastModified": 1797949780,
-		"public": true
-	},
-	"dms": {
-		"type": "github",
-		"owner": "AvengeMedia",
-		"repo": "DankMaterialShell",
-		"rev": "5d584429fa74ff72b846028de857a209a62cac97",
-		"narHash": "sha256-5mceTdWXYmPuq9Tsj8IuiikpZI+3pTlJ9QmzagRSl6s=",
-		"lastModified": 1798141251,
 		"public": true
 	},
 	"flake-parts": {
@@ -319,14 +288,6 @@
 		"narHash": "sha256-DGA/a9jHyTB1qAedgil4eMT6clkTAQgRlUFwGGxNM2g=",
 		"lastModified": 1798072407,
 		"public": true
-	},
-	"quickshell": {
-		"type": "git",
-		"url": "https://git.outfoxxed.me/quickshell/quickshell",
-		"ref": "HEAD",
-		"rev": "9b0f339b19057f4731bf3b48293307d7ef241671",
-		"narHash": "sha256-TiCGqLMpNIy7FERewgfKVluPsLVF96uc6x6xwZnMjdQ=",
-		"lastModified": 1792651682
 	},
 	"rex": {
 		"type": "tarball",

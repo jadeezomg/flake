@@ -78,34 +78,10 @@ url = "github:danth/stylix"
 nixpkgs = "nixpkgs"
 systems = "systems"
 
-[inputs.dms]
-url = "github:AvengeMedia/DankMaterialShell"
-
-[inputs.dms.follows]
-nixpkgs = "nixpkgs"
-
 [inputs.noctalia]
 url = "github:noctalia-dev/noctalia"
 
 [inputs.noctalia.follows]
-nixpkgs = "nixpkgs"
-
-[inputs.dank-greeter]
-url = "github:AvengeMedia/dank-greeter"
-
-[inputs.dank-greeter.follows]
-nixpkgs = "nixpkgs"
-
-[inputs.dankcalendar]
-url = "github:duxlabs-dev/dux-calendar"
-
-[inputs.dankcalendar.follows]
-nixpkgs = "nixpkgs"
-
-[inputs.quickshell]
-url = "git+https://git.outfoxxed.me/quickshell/quickshell"
-
-[inputs.quickshell.follows]
 nixpkgs = "nixpkgs"
 
 [inputs.zen-browser]

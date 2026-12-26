@@ -263,32 +263,17 @@
       # ./integrations.nix) are imported only when !isDarwin, so setting these
       # on darwin has no effect.
       desktop = {
-        enable = enableOn "the desktop profile (niri + DMS or Noctalia + GNOME fallback; Linux only)";
-
-        shell = mkOption {
-          type = types.enum [
-            "dms"
-            "noctalia"
-          ];
-          default = "dms";
-          description = ''
-            Desktop shell for the niri session.
-            `dms` — DankMaterialShell (default).
-            `noctalia` — Noctalia v5 (flake TOML via HM `programs.noctalia.settings`).
-          '';
-        };
+        enable = enableOn "the desktop profile (niri + Umbriel with Noctalia + GNOME fallback; Linux only)";
 
         loginManager = mkOption {
           type = types.enum [
             "gdm"
-            "dms-greeter"
             "noctalia-greeter"
           ];
-          default = "dms-greeter";
+          default = "noctalia-greeter";
           description = ''
             Login screen for the desktop profile.
             `gdm` — GNOME Display Manager.
-            `dms-greeter` — DankMaterialShell greeter via greetd.
             `noctalia-greeter` — Noctalia Greeter via greetd.
           '';
         };
