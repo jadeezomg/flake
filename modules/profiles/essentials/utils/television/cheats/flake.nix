@@ -58,12 +58,8 @@
         command = "just update";
       }
       {
-        description = "GC: keep N generations (prompts for N, default 5)";
+        description = "GC: keep N generations (prompts for N, default 3)";
         command = "just gc-keep";
-      }
-      {
-        description = "GC: keep store paths newer than N days (default 7)";
-        command = "just gc-days";
       }
       {
         description = "Aggressive GC + empty user Trash";
@@ -110,7 +106,7 @@
         command = "just init";
       }
       {
-        description = "DMS/Noctalia/niri symlink report";
+        description = "Noctalia/niri symlink report";
         command = "just symlink-check";
       }
       {

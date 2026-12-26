@@ -335,16 +335,6 @@
         ];
       }
       {
-        description = "Enter pi in its sandbox via the flake devShell";
-        command = "nix develop <flake>#nono-pi";
-        vars = [
-          {
-            name = "flake";
-            generator = "echo \"$FLAKE\"";
-          }
-        ];
-      }
-      {
         description = "Why was a path denied/granted by a profile?";
         command = "nono why --profile <profile> --path <path> --op readwrite";
         vars = [

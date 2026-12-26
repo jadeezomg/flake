@@ -471,8 +471,8 @@ def _npm_integrity_sha512_from_url(url: str) -> str:
 def _patch_lock_missing_integrity(lock: dict) -> None:
     """Add integrity hashes for registry entries that npm-shrinkwrap omits.
 
-    Some tarballs (e.g. @earendil-works/pi-coding-agent) ship a shrinkwrap whose
-    own-scope entries lack `integrity`. prefetch-npm-deps panics on those.
+    Some tarballs ship a shrinkwrap whose own-scope entries lack `integrity`.
+    prefetch-npm-deps panics on those.
     We compute sha512 integrity from the resolved tarball URL for each affected entry.
     """
     packages = lock.get("packages")
@@ -491,7 +491,7 @@ def _patch_lock_missing_integrity(lock: dict) -> None:
 
 def _handle_npm(
     meta: dict, pkg_dir: Path, status: StatusCb, current_version: str
-) -> tuple[str, dict]:
+) -> tuple[str, dict, dict[Path, str]]:
     status("fetching latest version from npm")
     data = _fetch_json(f"https://registry.npmjs.org/{meta['package']}/latest")
     new_version = data["version"]
@@ -536,17 +536,21 @@ def _handle_npm(
         lock = json.loads(lock_src.read_text())
         status("patching missing integrity hashes")
         _patch_lock_missing_integrity(lock)
-        dest_lock = pkg_dir / meta["lock_file"]
-        dest_lock.write_text(json.dumps(lock, indent=2) + "\n")
+        lock_text = json.dumps(lock, indent=2) + "\n"
+        lock_src.write_text(lock_text)
         status("hashing npm deps")
-        deps_hash = _npm_deps_hash(dest_lock)
+        deps_hash = _npm_deps_hash(lock_src)
 
-    return new_version, {
-        # Keep fetchurl in sync with npm `dist.tarball` (version bumps alone miss this).
-        "url": tarball_url,
-        meta["hash_field"]: src_hash,
-        meta["npm_deps_hash_field"]: deps_hash,
-    }
+    return (
+        new_version,
+        {
+            # Keep fetchurl in sync with npm `dist.tarball` (version bumps alone miss this).
+            "url": tarball_url,
+            meta["hash_field"]: src_hash,
+            meta["npm_deps_hash_field"]: deps_hash,
+        },
+        {pkg_dir / meta["lock_file"]: lock_text},
+    )
 
 
 def _prefetch_file_hash(url: str) -> str:
@@ -592,21 +596,21 @@ def _prefetch_fetchzip_hash(url: str) -> str:
 
 def _handle_fetchzip(
     meta: dict, pkg_dir: Path, status: StatusCb, current_version: str
-) -> tuple[str, dict]:
+) -> tuple[str, dict, dict[Path, str]]:
     status("fetching latest version")
     new_version = _resolve_latest_version(meta)
     if new_version == current_version:
-        return new_version, {}
+        return new_version, {}, {}
 
     hash_field = meta.get("hash_field", "sha256")
     url = meta["url_template"].format(version=new_version)
     status("prefetching release zip")
-    return new_version, {hash_field: _prefetch_fetchzip_hash(url)}
+    return new_version, {hash_field: _prefetch_fetchzip_hash(url)}, {}
 
 
 def _handle_binary_channel(
     meta: dict, pkg_dir: Path, status: StatusCb, current_version: str
-) -> tuple[str, dict]:
+) -> tuple[str, dict, dict[Path, str]]:
     """Generic binary updater with version endpoint and URL template.
 
     Short-circuits on matching versions so no-op runs do not re-download large
@@ -615,7 +619,7 @@ def _handle_binary_channel(
     status("fetching latest version")
     new_version = _resolve_latest_version(meta)
     if new_version == current_version:
-        return new_version, {}
+        return new_version, {}, {}
 
     field_updates = {}
     for _, platform, field in _binary_channel_platforms(meta):
@@ -623,7 +627,7 @@ def _handle_binary_channel(
         url = meta["url_template"].format(version=new_version, platform=platform)
         field_updates[field] = _prefetch_file_hash(url)
 
-    return new_version, field_updates
+    return new_version, field_updates, {}
 
 
 _HANDLERS = {
@@ -752,7 +756,9 @@ def update_package(
         return old, new, v_changed, f_changed, False, hold
 
     handler = _HANDLERS[meta["type"]]
-    new_version, field_updates = handler(meta, pkg_dir, status, old_version)
+    new_version, field_updates, file_updates = handler(
+        meta, pkg_dir, status, old_version
+    )
 
     hold = _check_hold(meta, new_version, old_version)
     if hold and hold.held:
@@ -773,6 +779,8 @@ def update_package(
         new_version=new_version,
         field_updates=field_updates,
     )
+    for path, content in file_updates.items():
+        path.write_text(content, encoding="utf-8")
 
     _write_last_checked(pkg_dir)
     return old_version, new_version, version_changed, fields_changed, False, hold

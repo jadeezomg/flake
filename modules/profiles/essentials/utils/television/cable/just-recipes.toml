@@ -7,7 +7,7 @@
 [metadata]
 name = "just-recipes"
 description = "Select recipes from a Justfile"
-requirements = [ "just", "bash" ]
+requirements = [ "just", "bash", "jq" ]
 
 [source]
 command = [ "bash -lc 'bash \"${FLAKE}/scripts/shell/just-recipes.bash\" \"${FLAKE}\"'" ]
@@ -15,7 +15,7 @@ no_sort = true
 frecency = false
 
 [preview]
-command = "bash -lc 'just --justfile \"${JUSTFILE}\" --show \"${1%% *}\" 2>/dev/null' -- '{}'"
+command = "bash -lc 'just --justfile \"${JUSTFILE:-${FLAKE}/Justfile}\" --show \"${1%% *}\" 2>/dev/null' -- '{}'"
 
 [ui]
 layout = "landscape"
@@ -48,5 +48,5 @@ description = "Execute a justfile recipe"
 # `flatten-dir`, which must act on the directory the shell is in.
 # The source emits "recipe" or "recipe subcommand". $1 is deliberately
 # unquoted so the subcommand arrives as a second argv entry.
-command = "bash -lc 'exec just --justfile \"${JUSTFILE}\" $1' -- '{}'"
+command = "bash -lc 'exec just --justfile \"${JUSTFILE:-${FLAKE}/Justfile}\" $1' -- '{}'"
 mode = "execute"

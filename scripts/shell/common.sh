@@ -111,15 +111,11 @@ print_pending() { echo -e "${ICON_PENDING} $*"; }
 print_error() { echo -e "${ICON_ERROR} $*"; }
 print_info() { echo -e "${ICON_INFO} $*"; }
 
-# Pipe stdin to the system clipboard: pbcopy on macOS, the DMS clipboard
-# manager (`dms cl copy`, https://danklinux.com/docs/dankmaterialshell/cli-clipboard)
-# on our Wayland desktops, wl-copy/xclip as fallbacks. Returns 1 when no
-# clipboard tool exists.
+# Pipe stdin to the system clipboard: pbcopy on macOS, wl-copy/xclip as
+# Wayland/X11 fallbacks. Returns 1 when no clipboard tool exists.
 clipboard_copy() {
   if command -v pbcopy >/dev/null 2>&1; then
     pbcopy
-  elif command -v dms >/dev/null 2>&1; then
-    dms cl copy
   elif command -v wl-copy >/dev/null 2>&1; then
     wl-copy
   elif command -v xclip >/dev/null 2>&1; then
@@ -219,7 +215,7 @@ prompt_number() {
   if [[ "$msg" =~ default:[[:space:]]*([0-9]+) ]]; then
     default="${BASH_REMATCH[1]}"
   fi
-  read -r -p "${msg} ${default:+[default: $default] }: " input || true
+  read -r -p "${msg}: " input || true
   input="${input//[[:space:]]/}"
   if [[ -z "$input" && -n "$default" ]]; then
     echo "$default"
@@ -237,7 +233,7 @@ prompt_number() {
     echo "$input"
     return
   fi
-  print_error "Invalid number: $input"
+  print_error "Invalid number: $input" >&2
   return 1
 }
 
