@@ -37,7 +37,6 @@ dotfilesLib.mkProfile {
 
       # --- Code metrics & analysis ---
       tokei
-      diffnav
 
       # --- Session recording ---
       asciinema

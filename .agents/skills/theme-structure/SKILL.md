@@ -53,6 +53,7 @@ These files repeat the hex values by hand. A palette change must update all of t
 
 - `apps/notes/typora/theme.nix` renders CSS from `{ palette }`. The owning module writes it to `Typora/themes/birds-of-paradise.css`.
 - `devenv/glow/theme.nix` renders a glamour style from `{ palette }`. `devenv/glow/default.nix` writes it to `glow/birds-of-paradise.json` and points `glow/glow.yml` at it. The yazi preview reads the same file by its path. Stylix has no glow target. If a Stylix update adds one, an `expireWhen` guard warns and turns the module off.
+- `devenv/agents/tuicr/theme.nix` renders a tuicr local theme TOML and its `.tmTheme` syntax theme from `{ palette }`. `devenv/agents/tuicr.nix` writes both to `tuicr/themes/` and sets `tuicr/config.toml` to `theme = "birds-of-paradise"`. Stylix has no tuicr target.
 - `essentials/fastfetch.nix` colors the logo and section keys from `config.dotfiles.theme.palette`.
 - `apps/terminals/herdr-app.nix` writes the Herdr.app theme to `herdr-app/themes/birds-of-paradise.json`. Herdr writes its layout files, which store the selected theme, so the flake does not own them.
 - `theme/qt-kde.nix` (see above).
