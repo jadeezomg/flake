@@ -14,30 +14,22 @@
 {
   expiry,
   lib,
-  system,
 }:
-let
-  isLinux = lib.hasInfix "-linux" system;
-in
-_final: prev:
-if !isLinux then
-  { }
-else
-  {
-    protonup-rs =
-      expiry.expireWhen
-        {
-          fixed = lib.elem "pkg-config" (map (d: d.pname or "") prev.protonup-rs.nativeBuildInputs);
-          reason = "nixpkgs now gives protonup-rs pkg-config and zstd itself (NixOS/nixpkgs@ca5fa5186579).";
-          fallback = prev.protonup-rs;
-        }
-        (
-          prev.protonup-rs.overrideAttrs (old: {
-            nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ prev.pkg-config ];
-            buildInputs = (old.buildInputs or [ ]) ++ [
-              prev.aws-lc
-              prev.zstd
-            ];
-          })
-        );
-  }
+_final: prev: {
+  protonup-rs =
+    expiry.expireWhen
+      {
+        fixed = lib.elem "pkg-config" (map (d: d.pname or "") prev.protonup-rs.nativeBuildInputs);
+        reason = "nixpkgs now gives protonup-rs pkg-config and zstd itself (NixOS/nixpkgs@ca5fa5186579).";
+        fallback = prev.protonup-rs;
+      }
+      (
+        prev.protonup-rs.overrideAttrs (old: {
+          nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ prev.pkg-config ];
+          buildInputs = (old.buildInputs or [ ]) ++ [
+            prev.aws-lc
+            prev.zstd
+          ];
+        })
+      );
+}

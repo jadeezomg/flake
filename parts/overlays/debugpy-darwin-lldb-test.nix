@@ -9,31 +9,25 @@
 {
   expiry,
   lib,
-  system,
 }:
 let
-  isDarwin = builtins.match ".*-darwin" system != null;
   test = "test_lldb_command";
 in
-_final: prev:
-if !isDarwin then
-  { }
-else
-  {
-    pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
-      (_pyfinal: pyprev: {
-        debugpy =
-          expiry.expireWhen
-            {
-              fixed = lib.elem test (pyprev.debugpy.disabledTests or [ ]);
-              reason = "nixpkgs now disables debugpy's test_lldb_command itself.";
-              fallback = pyprev.debugpy;
-            }
-            (
-              pyprev.debugpy.overridePythonAttrs (old: {
-                disabledTests = (old.disabledTests or [ ]) ++ [ test ];
-              })
-            );
-      })
-    ];
-  }
+_final: prev: {
+  pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+    (_pyfinal: pyprev: {
+      debugpy =
+        expiry.expireWhen
+          {
+            fixed = lib.elem test (pyprev.debugpy.disabledTests or [ ]);
+            reason = "nixpkgs now disables debugpy's test_lldb_command itself.";
+            fallback = pyprev.debugpy;
+          }
+          (
+            pyprev.debugpy.overridePythonAttrs (old: {
+              disabledTests = (old.disabledTests or [ ]) ++ [ test ];
+            })
+          );
+    })
+  ];
+}

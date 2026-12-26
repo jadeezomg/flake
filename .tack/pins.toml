@@ -196,3 +196,9 @@ url = "github:ardia-browser/ardia"
 
 [inputs.ardia.follows]
 nixpkgs = "nixpkgs"
+
+[inputs.skillshare]
+url = "github:runkids/skillshare"
+
+[inputs.skillshare.follows]
+nixpkgs = "nixpkgs"

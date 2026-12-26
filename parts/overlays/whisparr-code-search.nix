@@ -16,13 +16,9 @@
 {
   expiry,
   lib,
-  system,
 }:
-let
-  isLinux = builtins.match ".*-linux" system != null;
-in
 _final: prev:
-if !isLinux || !(prev ? whisparr_3) then
+if !(prev ? whisparr_3) then
   { }
 else
   {

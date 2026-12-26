@@ -13,10 +13,10 @@ Use this for everything under `parts/overlays/`, and for every expiry guard outs
 ## Layout
 
 - One overlay per file: `parts/overlays/<name>.nix`.
-- `parts/overlays/default.nix` is the only registry — every overlay is imported and named there. Two entries come from flake inputs, not files: an inline overlay that sets `pkgs.llm-agents` to `inputs.llm-agents.packages.${system}` (upstream's cached builds, not `overlays.shared-nixpkgs`), and `inputs.nix-cachyos-kernel.overlays.pinned`, which is appended only under `isX86_64Linux`. That registry-level platform gate is the exception for input overlays; file overlays still gate inside.
+- `parts/overlays/default.nix` is the only registry — every overlay is imported and named there. It also owns platform grouping: common overlays always load, Linux-only workarounds are imported under `isLinux`, Darwin-only workarounds under `isDarwin`, and input overlays such as `inputs.nix-cachyos-kernel.overlays.pinned` are appended only under `isX86_64Linux`. File overlays are plain `_final: prev:` functions and do not inspect `system`.
 - `lib/expiry.nix` holds the obsolescence guards. Overlays receive them as `expiry`, bound to their file name in `default.nix`; modules reach them through `dotfilesLib.expiry { inherit lib; } "<repo-relative path>"`.
 - `parts/overlays/local-packages.nix` auto-registers `packages/<name>`; never add a second registry. `packages/names.nix` is the single source of package names. Both `local-packages.nix` and `parts/packages.nix` read it, so the overlay and the flake `packages` output cannot drift.
-- Restrict by platform inside the overlay with `builtins.match ".*-darwin" system != null` and return `{ }` when it does not apply.
+- Restrict by platform in the registry (`parts/overlays/default.nix`), not inside the overlay file. Overlay files do not need a `system` argument.
 
 ## Not every workaround belongs in an overlay
 
@@ -39,7 +39,7 @@ So an overlay must encode its own justification as an eval-time condition and wa
 
 ```nix
 (import ./foo-fix.nix {
-  inherit lib system;
+  inherit lib;
   expiry = expiryFor "foo-fix";
 })
 ```
@@ -152,7 +152,7 @@ expiry.expireWhen { … } { foo = prev.foo.overrideAttrs (…); }
 { foo = expiry.expireWhen { … } (prev.foo.overrideAttrs (…)); }
 ```
 
-When one condition covers several packages, evaluate it per package (a small `guard = name: pkg: …` helper) rather than hoisting it above the attrset. Platform gates (`if !isDarwin then { } else …`) are safe: they force only `system`, a plain string.
+When one condition covers several packages, evaluate it per package (a small `guard = name: pkg: …` helper) rather than hoisting it above the attrset. Registry-level platform gates (`lib.optionals isDarwin [ … ]`) are safe: they force only `system`, a plain string.
 
 ## Acting on a warning
 

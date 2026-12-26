@@ -1,5 +1,6 @@
 # Central overlay list. Add new overlays here and in their own file under ./.
-# Each overlay is included per-system; use condition to restrict by system when needed.
+# Each overlay is included per-system. Platform-only workarounds are grouped
+# here so the overlay files stay plain patches.
 #
 # Workaround overlays take `expiry` and guard themselves with lib/expiry.nix, so
 # they warn during evaluation once nixpkgs makes them redundant. The name bound
@@ -10,6 +11,8 @@
 }:
 let
   inherit (inputs.nixpkgs) lib;
+  isLinux = lib.hasSuffix "-linux" system;
+  isDarwin = lib.hasSuffix "-darwin" system;
   isX86_64Linux = system == "x86_64-linux";
   # Shared with modules as `dotfilesLib.expiry`; overlays name their own file.
   expiryFor = name: import ../../lib/expiry.nix { inherit lib; } "parts/overlays/${name}.nix";
@@ -20,37 +23,44 @@ in
   # misses cache.numtide.com for all of them (measured 2026-10-01: 0 of 10 hit).
   # Three of them are Rust compiles. Take the cached builds instead.
   (_final: _prev: { llm-agents = inputs.llm-agents.packages.${system}; })
+  # Skillshare is not in nixpkgs. The upstream overlay builds it with our
+  # nixpkgs (the pin follows nixpkgs).
+  inputs.skillshare.overlays.default
   (import ./local-packages.nix { inherit lib system; })
-  (import ./debugpy-darwin-lldb-test.nix {
-    inherit lib system;
-    expiry = expiryFor "debugpy-darwin-lldb-test";
-  })
   (import ./sops-nix-go-builder.nix {
     inherit inputs lib;
     expiry = expiryFor "sops-nix-go-builder";
-  })
-  (import ./showtime-mpris-volume-deadlock.nix {
-    inherit lib system;
-    expiry = expiryFor "showtime-mpris-volume-deadlock";
   })
   (import ./dsh-official-node.nix {
     inherit lib system;
     expiry = expiryFor "dsh-official-node";
   })
-  (import ./whisparr-code-search.nix {
-    inherit lib system;
-    expiry = expiryFor "whisparr-code-search";
-  })
   (import ./nix-update-flake-store-path.nix {
     inherit lib;
     expiry = expiryFor "nix-update-flake-store-path";
   })
+]
+++ lib.optionals isLinux [
+  (import ./showtime-mpris-volume-deadlock.nix {
+    inherit lib;
+    expiry = expiryFor "showtime-mpris-volume-deadlock";
+  })
+  (import ./whisparr-code-search.nix {
+    inherit lib;
+    expiry = expiryFor "whisparr-code-search";
+  })
   (import ./protonup-rs-system-zstd.nix {
-    inherit lib system;
+    inherit lib;
     expiry = expiryFor "protonup-rs-system-zstd";
   })
+]
+++ lib.optionals isDarwin [
+  (import ./debugpy-darwin-lldb-test.nix {
+    inherit lib;
+    expiry = expiryFor "debugpy-darwin-lldb-test";
+  })
   (import ./slidev-cli-darwin-hmr-test.nix {
-    inherit lib system;
+    inherit lib;
     expiry = expiryFor "slidev-cli-darwin-hmr-test";
   })
 ]

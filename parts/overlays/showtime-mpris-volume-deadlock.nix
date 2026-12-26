@@ -13,30 +13,22 @@
 {
   expiry,
   lib,
-  system,
 }:
-let
-  isLinux = builtins.match ".*-linux" system != null;
-in
-_final: prev:
-if !isLinux then
-  { }
-else
-  {
-    showtime =
-      expiry.recheckWhen
-        {
-          stale = lib.versionAtLeast prev.showtime.version "51";
-          reason = "showtime reached 51; retest drag-and-drop while a video plays and drop the MPRIS volume patch if fixed.";
-        }
-        (
-          prev.showtime.overrideAttrs (old: {
-            postPatch = (old.postPatch or "") + ''
-              substituteInPlace showtime/mpris.py \
-                --replace-fail \
-                  'volume = self.play.get_volume() if self.play else 0.0' \
-                  'volume = self.win.volume if self.win else 0.0'
-            '';
-          })
-        );
-  }
+_final: prev: {
+  showtime =
+    expiry.recheckWhen
+      {
+        stale = lib.versionAtLeast prev.showtime.version "51";
+        reason = "showtime reached 51; retest drag-and-drop while a video plays and drop the MPRIS volume patch if fixed.";
+      }
+      (
+        prev.showtime.overrideAttrs (old: {
+          postPatch = (old.postPatch or "") + ''
+            substituteInPlace showtime/mpris.py \
+              --replace-fail \
+                'volume = self.play.get_volume() if self.play else 0.0' \
+                'volume = self.win.volume if self.win else 0.0'
+          '';
+        })
+      );
+}
