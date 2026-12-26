@@ -14,9 +14,9 @@ dotfilesLib.mkProfile {
     ./network
     ./git.nix
     # Home Manager defaults xdg.enable to false on Darwin, which routes program
-    # configs to ~/Library/Application Support. Several CLI tools (e.g. navi)
-    # only read the XDG path, so enable it and keep config locations in sync
-    # with the Linux hosts.
+    # configs to ~/Library/Application Support. Several CLI tools only read the
+    # XDG path, so enable it and keep config locations in sync with the Linux
+    # hosts.
     (_: {
       xdg.enable = true;
     })

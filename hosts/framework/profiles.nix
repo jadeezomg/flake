@@ -11,9 +11,6 @@ _: {
     apps.enable = true;
     gaming.enable = true;
     theme.variant = "black";
-    desktop = {
-      shell = "noctalia";
-      loginManager = "gdm"; # input.nix has fingerprint PAM rules for gdm, none for noctalia-greeter
-    };
+    desktop.loginManager = "gdm"; # input.nix has fingerprint PAM rules for gdm, none for noctalia-greeter
   };
 }

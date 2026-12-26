@@ -8,7 +8,6 @@ sharedNixOSHost
     rocmSupport = true;
   };
   user = sharedNixOSUser;
-  dmsSettingsFile = "settings-framework.json";
   niriOutputsFile = "outputs-framework.kdl";
 
   # Lightforge's WoW Forever client in its default library, used by the

@@ -12,7 +12,6 @@ _: {
     apps.enable = true;
     gaming.enable = true;
     desktop.loginManager = "noctalia-greeter";
-    desktop.shell = "noctalia";
     # Near-black main background (lib/theme-palette-variants.nix).
     theme.variant = "black";
     # LLM toolbox: unsloth-studio + llama.cpp CLI + hf CLI. The llama.cpp build
