@@ -47,13 +47,13 @@ The Forever client has its own HDR output, and `HDROutput` enables it. On Window
 
 The client cvars, from the strings in `Wow.exe`:
 
-| cvar                   | effect                                                                                                                      |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `HDROutput`            | Enables HDR output when the monitor and render settings support it.                                                         |
-| `useHDRBrightness`     | Makes the client use `HDRBrightness` instead of the detected brightness level.                                              |
-| `HDRBrightness`        | Brightness level for HDR rendering, as paper white in nits (cd/m²). It applies only when `useHDRBrightness` is 1.           |
-| `useHDRPeakBrightness` | Makes the client use `HDRPeakBrightness` instead of the detected peak brightness.                                           |
-| `HDRPeakBrightness`    | Peak brightness of the monitor in nits (cd/m²). It applies only when `useHDRPeakBrightness` is 1. `HDRFactor` clamps to it. |
+| cvar                   | effect                                                                                                                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HDROutput`            | Enables HDR output when the monitor and render settings support it.                                                                                                                                       |
+| `useHDRBrightness`     | Makes the client use `HDRBrightness` instead of the detected brightness level.                                                                                                                            |
+| `HDRBrightness`        | Brightness level for HDR rendering, as paper white in nits (cd/m²). It applies only when `useHDRBrightness` is 1.                                                                                         |
+| `useHDRPeakBrightness` | Makes the client use `HDRPeakBrightness` instead of the detected peak brightness.                                                                                                                         |
+| `HDRPeakBrightness`    | Peak brightness of the monitor in nits (cd/m²). It applies only when `useHDRPeakBrightness` is 1. `HDRFactor` clamps to it.                                                                               |
 | `HDRFactor`            | Factor for how far above SDR lighting HDR can push. The client clamps it to the peak brightness. The default is 2, and forum posts report values up to 8. It has no effect while `useHDRBrightness` is 1. |
 
 Enter these commands in game:
