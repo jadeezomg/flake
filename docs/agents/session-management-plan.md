@@ -1,6 +1,6 @@
 # Plan: Agent session management across hosts
 
-**Status:** Phase 1 (the archive) done 2026-10-26. Phase 2 (the herdr/tuios trial on mini) in progress. tuios was removed from the flake on 2026-12-26; the tuios notes below are trial history.
+**Status:** Phase 1 (the archive) done 2026-10-26. Phase 2 (the herdr/tuios trial on mini) done 2026-12-26: herdr kept, tuios removed. Phases 3–5 remain open. `pi` was removed from the flake on 2026-12-26; the pi mentions below are historical. The tuios notes below are trial history.
 **Related:** [mini.md](../hosts/mini.md), [ADR-0001](../adr/0001-nono-as-single-sandboxing-system.md), [`modules/profiles/devenv/agents/`](../../modules/profiles/devenv/agents/). In the private mini-nix repo: `services/hermes.nix`, `services/atuin.nix`, `services/immich-backup.nix` and `docs/services.md`.
 
 ---
@@ -30,7 +30,7 @@ Status events and telemetry (D) are out of scope. This plan describes D so that 
 
 | Item                  | State                                                                                                                                                                                                                                                                                                       |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| herdr                 | Herdr.app (`herdr-desktop`) + `herdr-core` on every `devenv` host, mini included. The herdr TUI (`llm-agents.herdr`) was removed 2026-12-01. The Claude `SessionStart` hook is in `data/agents/global/settings.json`, so every host has it. mini has no integrations installed. No host has saved machines. |
+| herdr                 | Herdr.app (`herdr-desktop`) + `herdr-core` on every `devenv` host, mini included. The herdr TUI (`llm-agents.herdr`) was removed 2026-12-01. Put Claude hooks in the flake-agents profile `config.yaml` under `hooks.entries`; the flake keeps `hooks` out of `data/agents/global/settings.json`. mini has no integrations installed. No host has saved machines. |
 | tmux, sesh            | Removed 2026-12-01. herdr is the multiplexer; no tmux/sesh in the shell profile (`modules/profiles/minimal/shells/core`).                                                                                                                                                                                   |
 | mini capacity         | `free -g` shows 31 GB total, 22 GB available. `docs/hosts/mini.md` says 24 GB. `/srv` has 1.6 TB free. `buildCores = 2`.                                                                                                                                                                                    |
 | mini user             | `Linger=yes` for jadee (set by `modules/nixos/virtualization.nix` for `devenv` hosts).                                                                                                                                                                                                                      |
@@ -83,7 +83,7 @@ Status events and telemetry (D) are out of scope. This plan describes D so that 
 
 You pick the mode when you start a session (D3). Without a flag, the mode is `local`.
 
-This section uses herdr as the session manager. If D2 had picked tuios, the same steps would apply with the tuios commands (`tuios hosts add` in place of `herdr machine add`).
+This section uses herdr, the session manager kept in D2.
 
 ### Mode `local` (B)
 
@@ -110,8 +110,8 @@ Needs on mini:
 
 - Repo clones, made on demand by `work --on mini`.
 - Git identity and a GitHub token for the agent identities.
-- One interactive login per agent (Claude, codex, pi provider keys).
-- herdr integrations for claude, pi, omp, codex, and opencode.
+- One interactive login per agent (Claude, codex). omp uses provider keys from the sops session env.
+- herdr integrations for claude, omp, codex, and opencode.
 - A memory limit for the herdr service, so that agent builds do not starve llama.cpp.
 
 Limits: no GUI, no browser on screen, and only 2 build cores for Nix builds.
@@ -162,7 +162,7 @@ Options that were not picked:
 Notes:
 
 - If the path is outside `~/git/` and is not the flake checkout, `work --on mini` stops with an error. Move the repo into `~/git/` first.
-- Because every host uses `~/git/<repo>` (D9), the path is the same on the laptop and on mini. Claude, pi, and omp name their session folders after the path, so the archive groups sessions of one repo from both hosts under the same name.
+- Because every host uses `~/git/<repo>` (D9), the path is the same on the laptop and on mini. Claude and omp name their session folders after the path, so the archive groups sessions of one repo from both hosts under the same name.
 - Do not copy uncommitted work. If the local tree is dirty, `work --on mini` prints a warning and continues with the clone on mini.
 - Before you write the command, read the herdr [CLI reference](https://herdr.dev/docs/cli-reference/) for the workspace flags. This plan does not assume any flag that this document does not show.
 
@@ -229,7 +229,7 @@ New risk: two checkouts (desktop and mini) can diverge. Commit and push from min
 
 The session manager keeps agent processes alive and shows their state. Modes A and B depend on it. Mode H does not, because hermes uses its own tmux.
 
-Checked on 2026-10-25.
+Checked on 2026-10-25. The trial is done: herdr was kept and tuios was removed on 2026-12-26. The `pi` mentions in this table describe tool support at that date; `pi` was removed from this flake on 2026-12-26.
 
 | Tool                               | Detach / restart                                                                                | Remote and multi-machine                                                                                                                                | Agent state                                                                                              | Phone                                                  | Worktrees                     | Nix                                                                                                                           | Maturity                                                     |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -254,12 +254,12 @@ Dropped: ccmanager and claude-squad (no remote, no pi or omp), dmux (no remote),
 
 Pick between herdr and tuios with a trial. Do not pick by the feature table alone, because both are pre-1.0 and change each week.
 
-- **herdr** is installed (Herdr.app + herdr-core; the TUI was removed) and its Claude hook is in `settings.json`. Lowest cost to start.
+- **herdr** is installed (Herdr.app + herdr-core; the TUI was removed). Lowest cost to start.
 - **tuios** matches B and the phone better: tailnet discovery, a cross-host Inbox, agents started on other hosts, and a web client.
 - For the trial, run both on mini for one `mini` project for one week. Compare: reconnects after laptop sleep, phone use, Claude resume after a daemon restart, and memory use.
 - If tuios wins, take it from its upstream flake or bump it with an overlay that has an expiry guard. Do not use nixpkgs 0.10.1.
 
-Both tools install hooks into the agent config files. tuios writes through a symlinked `settings.json` on purpose. On our hosts, that file is a live symlink into the flake checkout, so an install changes the repo. Put the hook entries into `data/agents/global/settings.json` by hand, as the herdr hook is today.
+Both tools install hooks into the agent config files. tuios writes through a symlinked `settings.json` on purpose. On our hosts, that file is a live symlink into the flake checkout, so an install changes the repo. Put hook entries in `~/git/flake-agents/profiles/<profile>/config.yaml` under `hooks.entries`. The flake keeps the `hooks` key out of `data/agents/global/settings.json`.
 
 ---
 
@@ -282,7 +282,7 @@ Measured on framework on 2026-10-25. Only paths, sizes, and record keys were rea
 Facts that shape the transport:
 
 - **Claude deletes old transcripts.** `cleanupPeriodDays` defaults to 30. The minimum is 1, and `0` fails validation ([settings reference](https://code.claude.com/docs/en/settings-reference#cleanupperioddays)). The age is the file mtime. The sweep runs in the background after a session starts, at most once a day. On 2026-10-25 the oldest framework file was 24 days old, which agrees with the default. We set it to 120 on that day.
-- **Folder names come from paths.** Claude, pi, and omp encode the project path differently, and caya paths start with `/Users`. Keep one tree per host. Do not merge hosts.
+- **Folder names come from paths.** Claude and omp encode the project path differently, and caya paths start with `/Users`. Keep one tree per host. Do not merge hosts.
 - **JSONL files grow during a session.** One push can copy half a file. The next push completes it.
 - **SQLite stores** (opencode, hermes) must be copied as a `sqlite3 .backup` snapshot, not as the live file with its WAL.
 - **omp `.log` files** are command output, not transcript. Leave them out unless you want them.
@@ -401,7 +401,7 @@ How each agent stores the project path decides how easy the filter is:
 
 | Agent           | Path in                                        | Filter                                                                 |
 | --------------- | ---------------------------------------------- | ---------------------------------------------------------------------- |
-| Claude, pi, omp | Folder name (path slug)                        | An rsync `--exclude` per repo. Each agent spells the slug differently. |
+| Claude, omp     | Folder name (path slug)                        | An rsync `--exclude` per repo. Each agent spells the slug differently. |
 | codex           | `cwd` inside the session file, folders by date | A script reads `session_meta` and skips matches.                       |
 | opencode        | One SQLite file for all projects               | Rows must be filtered, or the whole file stays local.                  |
 | hermes          | Not affected                                   | Hermes does not work in work repos.                                    |
@@ -477,18 +477,18 @@ Changes during the rollout:
 
 Operations notes: `docs/services.md` § 6 Agent session archive, in the private mini-nix repo.
 
-### Phase 2: A, mini as agent host, and the herdr/tuios trial (D2)
+### Phase 2: A, mini as agent host, and the herdr/tuios trial (D2) — done 2026-12-26
 
 In the flake (2026-10-26):
 
-- `mini-nix/services/agent-host.nix` (flag `miniAgentHost`) caps jadee's user slice on mini: `MemoryHigh` 8G, `MemoryMax` 10G. herdr and tuios start their server from the first client, so they have no service unit of their own.
+- `mini-nix/services/agent-host.nix` (flag `miniAgentHost`) caps jadee's user slice on mini: `MemoryHigh` 8G, `MemoryMax` 10G. herdr starts its server from the first client, so it has no service unit of its own.
 - `data/agents/global/settings.json` had the tuios hooks for Claude Code (`tuios agent-hook claude-code --integration 3`). They were removed with tuios on 2026-12-26. They were made with `tuios integration install claude-code --no-skill` against a copy (`CLAUDE_CONFIG_DIR`), because the installer wrote through the symlink into the checkout. Outside a tuios pane, the hook exited 0 after about 10 ms and printed nothing.
 
 Set up mini once, in an SSH shell on mini. These steps write runtime files, not flake files:
 
-1. Log in to the agents: `claude`, then `codex login`. pi and omp use the provider keys from the sops session env.
-2. Install the herdr integrations: `herdr integration install claude`, then the same for `pi`, `omp`, and `codex`. They write into `~/.claude/hooks`, `~/.pi/agent/extensions`, `~/.omp/agent/extensions`, and `~/.codex`.
-3. Make sure that `git -C ~/git/flake status` shows no change. The herdr entry for Claude is already in `settings.json`.
+1. Log in to the agents: `claude`, then `codex login`. omp uses the provider keys from the sops session env.
+2. Install the herdr integrations: `herdr integration install claude`, then the same for `omp` and `codex`. They write into `~/.claude/hooks`, `~/.omp/agent/extensions`, and `~/.codex`.
+3. Make sure that `git -C ~/git/flake status` shows no change. Put Claude hooks in `~/git/flake-agents/profiles/<profile>/config.yaml` under `hooks.entries`, not in `data/agents/global/settings.json`.
 4. Clone a test repo into `~/git/<repo>`.
 
 Set up each laptop once:
@@ -538,7 +538,7 @@ After the trial, keep one tool. Done 2026-12-26: herdr was kept and tuios was re
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `data/agents/session-sources.nix`                        | Agent name → session folders, relative to `$HOME`. One list for push, index, and backup.                         |
 | `modules/profiles/devenv/agents/session-push.nix`        | HM: systemd user timer (Linux) or launchd agent (Darwin) that pushes to mini.                                    |
-| `modules/profiles/devenv/agents/session-manager.nix`     | HM: config of the D2 tool (herdr or tuios). The server unit for hosts that need it.                              |
+| `modules/profiles/devenv/agents/session-manager.nix`     | HM: config of the D2 tool (herdr). The server unit for hosts that need it.                                       |
 | `modules/profiles/devenv/agents/work.nix`                | HM: the `work` command.                                                                                          |
 | `modules/profiles/desktop/noctalia/config/settings.toml` | Path `~/Git/community-plugins` becomes `~/git/community-plugins` (D9).                                           |
 | `AGENTS.md`                                              | New text for the remote-edit rule (D8).                                                                          |

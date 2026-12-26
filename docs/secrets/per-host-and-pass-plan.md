@@ -102,7 +102,7 @@ flowchart TB
 Do **not** put `PROTON_PASS_PERSONAL_ACCESS_TOKEN` inside the agent sandbox. The Pass agent token lives on the host (sops host file or libsecret after a one-time `agent create`). A small host helper used by the broker (or a pre-start sync into libsecret) calls:
 
 ```bash
-PROTON_PASS_AGENT_REASON="nono broker: openrouter for pi-flake" \
+PROTON_PASS_AGENT_REASON="nono broker: openrouter for omp-flake" \
   pass-cli item view --vault-name Agents --item-title openrouter_api_key --field password
 ```
 
@@ -308,7 +308,7 @@ just secrets-rotate password-framework
 ### Phase 4 — Agent vault + access grant (class D)
 
 1. Create vault `Agents`; inventory titles match nono account names; bootstrap + sync.
-2. Per coding agent (claude / pi / omp), as the human:
+2. Per coding agent (claude / omp), as the human:
 
    ```bash
    pass-cli agent create claude-flake --expiration 1m --vault Agents

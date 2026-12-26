@@ -30,7 +30,7 @@ The root **`Justfile`** `default` recipe runs `tv` with the `just-recipes` cable
 You change Vorssaint settings in the app, and then you copy them into the flake:
 
 1. Change the settings in the Vorssaint window on the Mac.
-2. Run `just vorssaint-sync`. The script reads the live `com.vorssaint.utils` defaults domain and writes `data/vorssaint.nix`.
+2. Run `just vorssaint-sync`. The script reads the live `com.vorssaint.utils` defaults domain and writes `modules/profiles/apps/darwin/brew-casks/data/vorssaint.nix`.
 3. Read the diff, then commit the file.
 
 The script leaves out app state, such as onboarding markers, migration flags, window sizes and per-display caches. It also leaves out data values, date values, and strings with a null character, because `targets.darwin.defaults` cannot write them. It shows a warning for each value that it leaves out. Run `just vorssaint-check` to compare the flake with the live app without a write. If they differ, the check exits with 1.

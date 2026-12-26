@@ -164,7 +164,7 @@ decisions (ADR-0003 to ADR-0007) and the LLM benchmarks are in `docs/adr/` and
   BIOS, `logind.lidSwitch = "ignore"`. No `tlp` (laptop-oriented, conflicts with
   thermald). Wake-on-LAN pointless (always on).
 - **AMT-over-VPN** — needs a Tailscale subnet router on another always-on host.
-- Verify Stylix/DMS/Niri stay inert with `desktop.enable = false` during a
+- Verify Stylix/Noctalia/Niri stay inert with `desktop.enable = false` during a
   `just build-dry`; gate their imports on headless if any leak.
 
 ## 8. Rebuilding from scratch

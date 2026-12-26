@@ -26,8 +26,6 @@ These files repeat the hex values by hand. A palette change must update all of t
 
 - `scripts/src/flake_scripts/lib/palette.py` (Rich styles for the Python scripts).
 - `data/agents/omp/themes/birds-of-paradise.json` (OMP agent theme).
-- `modules/profiles/desktop/dms/config/birds-of-paradise.json`.
-- `modules/profiles/desktop/dms/config/themes/birds-of-paradise/theme.json`.
 - `modules/profiles/desktop/niri/config.kdl` (focus ring `active-color` and `inactive-color`).
 - `modules/profiles/desktop/umbriel/config.toml` (`colors.border.focused`, the brown `bg-primary`).
 - `modules/profiles/desktop/umbriel/outputs-desktop.toml` and `outputs-framework.toml` (`colors.border.unfocused`, the black variant's `bg-primary`).
@@ -45,9 +43,9 @@ These files repeat the hex values by hand. A palette change must update all of t
 - With `autoEnable`, do not hand-write colors for an app that a Stylix target covers. Commit 59afbdc removed the hand-written nushell theme for this reason.
 - App modules can read `config.stylix.*` (for example, `ghostty.nix` reads the font names).
 - App modules can post-process Stylix output. `devgui/ides/zed/theme.nix` is the pattern: an activation script after `linkGeneration` copies `zed/themes/stylix.json` out of the store and patches it with `jq`.
-- Two deliberate exceptions exist:
+- One deliberate exception exists:
   - Starship: `essentials/shell-theme/starship.nix` sets `palette = lib.mkForce "birds-of-paradise"` and builds the palette from `config.dotfiles.theme.palette`. `shell-theme/` holds only this file and the `default.nix` that imports it.
-  - VSCode: `stylix.nix` disables the `vscode` target. `devgui/ides/vscode/default.nix` installs the marketplace `birds-of-paradise` extension instead. This is the one sanctioned second palette source for an app.
+- VSCode is unthemed: `stylix.nix` disables the `vscode` target. `devgui/ides/vscode/default.nix` seeds a starter `settings.json` only; the user installs marketplace extensions directly, so the module ships no theme and is not a palette source.
 
 ## Palette consumers that generate config
 
@@ -70,7 +68,6 @@ These files repeat the hex values by hand. A palette change must update all of t
 
 The helper module `lib/home/live-xdg-symlinks.nix` is exposed as `config.lib.dotfiles` (`mkLiveSymlink`, `xdgConfigDirSymlinks`). Edits to a live-symlinked file apply without a switch.
 
-- DMS: `desktop/dms/default.nix` links `~/.config/DankMaterialShell/*` from `dms/config` with `xdgConfigDirSymlinks`. The theme JSON files above travel this way.
 - OMP: `devenv/agents/global-config.nix` links `~/.omp/agent/themes/birds-of-paradise.json` to the `data/agents` file.
 - Noctalia: `desktop/noctalia/default.nix` links `~/.local/state/noctalia/settings.toml` with `mkLiveSymlink`. This file wins over the HM-generated `config.toml`.
 
@@ -86,11 +83,11 @@ Do not feed `settings.toml` into `programs.noctalia.settings`. When the GUI save
 - If you add a color for Stylix, map it in `lib/theme-base16.nix`.
 - If you change a hex value, update every mirror in the list above.
 - If you add a font, change `lib/theme-fonts.nix` only. Both consumers follow it.
-- Do not add a second palette source for one app. VSCode is the only exception.
+- Do not add a second palette source for one app.
 
 ## Checks
 
 1. Run `just fmt` after Nix or Python edits.
 2. Ask the user to build the affected Home Manager output. Do not run build or switch commands yourself.
 3. Read the generated theme file and make sure that the hex values match `lib/theme-palette.nix`.
-4. For live-symlinked desktop configs, run `just symlink-check`. For the strict DMS check, run `just symlink-check-dms`. The underlying command is `uv run --project scripts symlink-check {all|dms-settings|noctalia-settings}`.
+4. For live-symlinked desktop configs, run `just symlink-check` (Noctalia settings and niri). For the strict Noctalia settings check, run `uv run --project scripts symlink-check noctalia-settings`; it has no recipe.

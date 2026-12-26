@@ -15,7 +15,7 @@ Single-flake, multi-host NixOS/Darwin dotfiles for `desktop`, `framework`, `caya
 - `xdg-default-apps`: MIME defaults and desktop app ownership.
 - `llm-hosting`: mini's local LLM serving: backends, models, context/KV, embeddings, `mini llm` ops.
 - `nix-tracing`: OpenTelemetry: Nix eval/build traces, mini's Tempo/Grafana, traced services (hermes, open-webui, Caddy).
-- `desktop-session`: niri, umbriel, Noctalia, DMS, greeters, keybinds and per-host outputs.
+- `desktop-session`: niri, umbriel, Noctalia, greeters, keybinds and per-host outputs.
 - `flake-update`: input and package updates, and builds that broke after a bump.
 
 ## Local hazards
