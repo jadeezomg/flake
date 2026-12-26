@@ -1,12 +1,14 @@
 # Keep cache cadence with cache paths so readers and schedulers move together.
 {
   dotfilesLib,
+  host,
   lib,
   pkgs,
   ...
 }:
 let
-  helpers = dotfilesLib.hostStatus { inherit pkgs; };
+  openRouterEnabled = host.openRouter or false;
+  helpers = dotfilesLib.hostStatus { inherit pkgs host; };
   inherit (helpers)
     hostStatus
     credentialCacheSources
@@ -74,13 +76,10 @@ in
     ) cacheSources
   );
 
-  # openrouter is gated out on Darwin: the refresher would call
-  # `op read op://Employee/openrouter_api_key/credential`, which pops the
-  # 1Password "exec is trying to access 1Password" prompt every 5 minutes.
-  # OpenRouter usage tracking remains Linux-only.
+  # OpenRouter is NixOS-only; hosts without host.openRouter skip its refresher.
   launchd.agents = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
     lib.mapAttrs' (name: source: lib.nameValuePair "host-status-${name}" (mkDarwinAgent source)) (
-      lib.filterAttrs (name: _: name != "openrouter") cacheSources
+      lib.filterAttrs (name: _: name != "openrouter" || openRouterEnabled) cacheSources
     )
   );
 }

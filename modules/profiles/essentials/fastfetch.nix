@@ -11,6 +11,7 @@
 {
   config,
   dotfilesLib,
+  host,
   lib,
   pkgs,
   ...
@@ -23,7 +24,8 @@ let
   # via a minimal subshell whose PATH does not include
   # /etc/profiles/per-user/<user>/bin on Darwin, so an unqualified `host-status`
   # falls through to the `|| echo '?'` fallback.
-  hs = "${(dotfilesLib.hostStatus { inherit pkgs; }).hostStatus}/bin/host-status";
+  hs = "${(dotfilesLib.hostStatus { inherit pkgs host; }).hostStatus}/bin/host-status";
+  openRouterEnabled = host.openRouter or false;
 
   # Edit one accent here to recolor its section.
   systemAccent = theme."accent-yellow";
@@ -295,9 +297,9 @@ in
             text = "${hs} render claude 2>/dev/null || echo '?'";
           }
         ]
-        # OpenRouter refresher is Linux-only; on Darwin the cache is never
-        # populated and the row would show "(no data)" forever.
-        ++ lib.optional (!pkgs.stdenv.hostPlatform.isDarwin) {
+        # OpenRouter is NixOS-only; hosts without host.openRouter never populate
+        # the cache and the row would show "(no data)" forever.
+        ++ lib.optional openRouterEnabled {
           type = "command";
           key = "├ 󰈸 ";
           keyColor = projectAccent;

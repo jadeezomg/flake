@@ -2,9 +2,13 @@
 # fastfetch or shell startup never fails because an optional service/API is down.
 # Cache TTL is controlled by the Home Manager scheduler in
 # modules/profiles/essentials/host-status.nix.
-{ pkgs }:
+{
+  pkgs,
+  host ? { },
+}:
 let
   inherit (pkgs) lib;
+  openRouterEnabled = host.openRouter or false;
 
   cacheDir = "$HOME/.cache/host-status";
 
@@ -22,6 +26,30 @@ let
     };
   };
 
+  openrouterKeySource = ''
+    key="$(secret-tool lookup service nono account openrouter_api_key 2>/dev/null || true)"
+  '';
+
+  claudeCredentialSource =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      ''
+        creds_json="$(/usr/bin/security find-generic-password -s 'Claude Code-credentials' -w 2>/dev/null || true)"
+        [ -n "$creds_json" ] || exit 0
+        token="$(printf '%s' "$creds_json" | jq -r '.claudeAiOauth.accessToken // ""' 2>/dev/null || true)"
+      ''
+    else
+      ''
+        creds="$HOME/.claude/.credentials.json"
+        [ -r "$creds" ] || exit 0
+        token="$(jq -r '.claudeAiOauth.accessToken // ""' "$creds" 2>/dev/null || true)"
+      '';
+
+  generationStatCommand =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      ''mtime="$(/usr/bin/stat -f %m "$profile" 2>/dev/null || echo 0)"''
+    else
+      ''mtime="$(stat -c %Y "$profile" 2>/dev/null || echo 0)"'';
+
   mkOpenRouterRefresh =
     source:
     pkgs.writeShellApplication {
@@ -33,19 +61,13 @@ let
           curl
           jq
         ]
-        ++ lib.optional stdenv.hostPlatform.isLinux libsecret
-        ++ lib.optional stdenv.hostPlatform.isDarwin _1password-cli;
+        ++ [ libsecret ];
       text = ''
         mkdir -p "${cacheDir}"
         cache="${source.cachePath}"
         tmp="$cache.tmp.$$"
 
-        # Credential sources: 1Password on Darwin, libsecret on Linux.
-        if [ "$(uname)" = "Darwin" ]; then
-          key="$(op read "op://Employee/openrouter_api_key/credential" 2>/dev/null || true)"
-        else
-          key="$(secret-tool lookup service nono account openrouter_api_key 2>/dev/null || true)"
-        fi
+        ${openrouterKeySource}
 
         if [ -z "$key" ]; then
           exit 0
@@ -77,15 +99,7 @@ let
 
         # Claude Code stores its OAuth blob in the macOS Keychain on Darwin
         # ("Claude Code-credentials"); Linux ships a plaintext credentials.json.
-        if [ "$(uname)" = "Darwin" ]; then
-          creds_json="$(/usr/bin/security find-generic-password -s 'Claude Code-credentials' -w 2>/dev/null || true)"
-          [ -n "$creds_json" ] || exit 0
-          token="$(printf '%s' "$creds_json" | jq -r '.claudeAiOauth.accessToken // ""' 2>/dev/null || true)"
-        else
-          creds="$HOME/.claude/.credentials.json"
-          [ -r "$creds" ] || exit 0
-          token="$(jq -r '.claudeAiOauth.accessToken // ""' "$creds" 2>/dev/null || true)"
-        fi
+        ${claudeCredentialSource}
         [ -n "$token" ] || exit 0
 
         version="$(claude --version 2>/dev/null | head -1 | grep -oE '[0-9.]+' | head -1 || echo "2.0.0")"
@@ -184,11 +198,7 @@ let
         # bare `stat -f %m` on Darwin would invoke GNU stat (which treats
         # `-f` as --file-system and emits a `File: ...` header). Pin to
         # BSD stat by absolute path; Linux keeps GNU semantics.
-        if [ "$(uname)" = "Darwin" ]; then
-          mtime="$(/usr/bin/stat -f %m "$profile" 2>/dev/null || echo 0)"
-        else
-          mtime="$(stat -c %Y "$profile" 2>/dev/null || echo 0)"
-        fi
+        ${generationStatCommand}
         now="$(date +%s)"
         age=$(( now - mtime ))
         if [ $age -lt 3600 ]; then
@@ -201,13 +211,12 @@ let
       }
 
       skills_status() {
-        local dir="''${FLAKE:-$HOME/git/flake}"
-        local local_dir="$dir/data/agents/skills/local"
+        local local_dir="$HOME/git/flake-agents/skills"
         local local_count=0
         if [ -d "$local_dir" ]; then
           local_count="$(find "$local_dir" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')"
         fi
-        printf 'apm: %s authored + upstream bundles\n' "$local_count"
+        printf 'skillshare: %s skills\n' "$local_count"
       }
 
       openrouter_json() {
@@ -294,7 +303,7 @@ let
         printf '%-12s %s\n' 'Containers'  "$(containers_status)"
         printf '%-12s %s\n' 'Agents'      "$(agents_status)"
         printf '%-12s %s\n' 'Claude'      "$(claude_status)"
-        ${lib.optionalString (!pkgs.stdenv.hostPlatform.isDarwin) ''
+        ${lib.optionalString openRouterEnabled ''
           printf '%-12s %s\n' 'OpenRouter'  "$(openrouter_status)"
         ''}
         printf '%-12s %s\n' 'Skills'      "$(skills_status)"

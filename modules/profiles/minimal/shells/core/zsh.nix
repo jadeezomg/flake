@@ -1,8 +1,6 @@
 {
   dotfilesLib,
   config,
-  pkgs,
-  lib,
   ...
 }:
 let
@@ -30,11 +28,7 @@ in
       share = true;
     };
 
-    shellAliases =
-      aliases
-      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        trash = "gio trash";
-      };
+    shellAliases = aliases;
 
     initContent = ''
       bindkey '^p' history-search-backward

@@ -5,7 +5,7 @@
 }:
 let
   # Sops *attribute* name for the GitHub PAT file. Must be one of `githubPatSecretAttrs` in
-  # `modules/profiles/minimal/shells/sops-session-env.nix` (e.g. "github-token" or "gh-token").
+  # `modules/profiles/minimal/linux/sops-session-env.nix` (e.g. "github-token" or "gh-token").
   githubPatSecretAttrName = "github-token";
   home = config.home.homeDirectory;
   secretDir = "${home}/.config/sops-secrets";

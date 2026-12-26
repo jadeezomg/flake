@@ -1,5 +1,6 @@
 {
   config,
+  host,
   inputs,
   lib,
   pkgs,
@@ -29,7 +30,11 @@ let
       sharedSearch
       ;
   };
-  defaultProfileData = if pkgs.stdenv.hostPlatform.isLinux then defaultProfile else cayaProfile;
+  profiles = {
+    caya = cayaProfile;
+    default = defaultProfile;
+  };
+  defaultProfileData = profiles.${host.zenProfile or "default"};
   activeProfileExtensions = defaultProfileData.profileExtensions;
   policies = import ./policies.nix {
     inherit pkgs lib extensions;

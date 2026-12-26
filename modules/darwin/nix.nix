@@ -23,6 +23,20 @@ in
     extra-substituters = map (c: c.url) darwinCaches;
     extra-trusted-public-keys = map (c: c.key) darwinCaches;
 
+    # nix-darwin Homebrew generates a Brewfile derivation that references
+    # /bin/sh; the Darwin sandbox rejects it unless these host prefixes are
+    # allowed. They must live here, not in nix.settings, which is inert.
+    allowed-impure-host-deps = [
+      "/bin/sh"
+      "/bin/bash"
+      "/usr/bin/env"
+    ];
+    extra-sandbox-paths = [
+      "/bin/sh"
+      "/bin/bash"
+      "/usr/bin/env"
+    ];
+
     # Needed for `nix build`/`nix develop` on flakes that carry their own
     # substituters, and for signing-key overrides when pulling from a builder.
     trusted-users = [

@@ -393,11 +393,6 @@ setup-age-editor:
     echo "Editor public key (add as &editor in .sops.yaml if rotating):"
     nix develop "$FLAKE" --command age-keygen -y "$kf"
 
-[doc('Create caya HM/runtime age key (~/.config/sops/age/keys.txt); must match &caya')]
-[group('config')]
-setup-age-darwin:
-    @just setup-age-editor
-
 [doc('First install only: create NixOS host age key at /var/lib/private/sops/age/keys.txt')]
 [group('config')]
 bootstrap-sops-host-key:
@@ -520,13 +515,6 @@ verify-sops-host-key anchor="framework":
     fi
     exit "$failed"
 
-
-[doc('Sync sops secrets into 1Password "Employee" vault (Darwin); needs op signin')]
-[group('config')]
-sync-1password:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    bash "$FLAKE/scripts/shell/sync-1password.bash"
 
 [doc('Sync mini media secrets into the Proton Pass CLI default vault')]
 [group('config')]

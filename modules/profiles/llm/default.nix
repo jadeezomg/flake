@@ -45,20 +45,24 @@ in
   config = lib.mkMerge [
     { dotfiles.profiles.llm.llamaCppPackage = lib.mkDefault llamaCpp; }
 
+    {
+      assertions = [
+        {
+          assertion = !cfg.tools.enable || config.dotfiles.profiles.devenv.enable;
+          message = "llm.tools needs podman from the devenv.containers profile on both platforms; enable dotfiles.profiles.devenv.";
+        }
+      ];
+    }
+
     (lib.mkIf cfg.tools.enable {
       # Unsloth Studio user service (podman). Darwin has no systemd user
-      # services; the `just unsloth*` recipes drive podman there directly.
+      # services; the `just unsloth*` recipes drive container podman directly.
       home-manager.sharedModules = lib.optionals (!isDarwin) [ ./unsloth.nix ];
 
-      environment.systemPackages =
-        lib.optionals (!isDarwin) [
-          cfg.llamaCppPackage
-          pkgs.python314Packages.huggingface-hub
-        ]
-        ++ lib.optionals isDarwin [
-          # For the `just unsloth*` recipes (no systemd on darwin).
-          pkgs.podman
-        ];
+      environment.systemPackages = lib.optionals (!isDarwin) [
+        cfg.llamaCppPackage
+        pkgs.python314Packages.huggingface-hub
+      ];
     })
   ];
 }

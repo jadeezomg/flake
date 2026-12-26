@@ -3,16 +3,11 @@
   config,
   pkgs,
   host ? { },
-  isDarwin ? false,
   lib,
   ...
 }:
 let
   buildCores = host.buildCores or 6;
-  nixExperimentalFeatures = dotfilesLib.nixExperimentalFeatures {
-    inherit lib;
-    inherit isDarwin;
-  };
 in
 {
   nix.settings = {
@@ -35,24 +30,10 @@ in
     # Darwin (Determinate / unused). NixOS applies these after `switch`; the
     # *evaluating* client also needs them — see `lib/nix-experimental-features.nix`
     # and Home Manager `nix.settings` on Linux.
-    experimental-features = nixExperimentalFeatures;
+    experimental-features = dotfilesLib.nixExperimentalFeatures;
 
     trusted-users = [
       "jadee"
-    ];
-  }
-  // lib.optionalAttrs isDarwin {
-    # nix-darwin Homebrew generates a Brewfile derivation that references
-    # /bin/sh; Darwin sandbox rejects it unless these host prefixes are allowed.
-    allowed-impure-host-deps = [
-      "/bin/sh"
-      "/bin/bash"
-      "/usr/bin/env"
-    ];
-    extra-sandbox-paths = [
-      "/bin/sh"
-      "/bin/bash"
-      "/usr/bin/env"
     ];
   };
 

@@ -11,7 +11,7 @@ from collections import Counter
 from typing import Any, cast
 from urllib.parse import urlparse
 
-from flake_scripts.lib.common import bad, dim_lines, xdg_config_home
+from flake_scripts.lib.common import bad, dim_lines, host_is_darwin, xdg_config_home
 
 try:
     import lz4.block
@@ -25,7 +25,7 @@ _FOLDER_NUMERIC_ID_RE = re.compile(r"^(\d+-\d+)$")
 
 
 def _default_zen_profile_root() -> str:
-    if sys.platform == "darwin":
+    if host_is_darwin():
         return os.path.expanduser("~/Library/Application Support/zen/Profiles/default")
     zen_root = xdg_config_home() / "zen"
     primary = zen_root / "default"

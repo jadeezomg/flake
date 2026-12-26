@@ -1,7 +1,5 @@
 {
   dotfilesLib,
-  pkgs,
-  lib,
   ...
 }:
 let
@@ -11,11 +9,7 @@ in
 {
   programs.bash = {
     enable = true;
-    shellAliases =
-      aliases
-      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        trash = "gio trash";
-      };
+    shellAliases = aliases;
 
     initExtra = ''
       zz() { cd ${paths.home}; }

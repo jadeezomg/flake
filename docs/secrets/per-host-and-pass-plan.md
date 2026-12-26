@@ -1,7 +1,7 @@
 # Plan: per-host sops + Proton Pass (human + agent)
 
 **Status (2026-11-02):** proposed, mostly not implemented.
-Done: commit 5319f9bc moved `mini/**` to the private `mini-nix` repo. Its `.sops.yaml` lists `editor`, `framework` and `mini`, so the desktop and caya keys cannot decrypt `mini/**`.
+Done: commit 5319f9bc moved `mini/**` to the private `mini-nix` repo. Its `.sops.yaml` lists `editor`, `framework` and `mini`, so the desktop key cannot decrypt `mini/**`. Caya uses the 1Password `Employee` vault via the `op` CLI and is not a SOPS recipient; SOPS is NixOS-only.
 Open: the framework key still decrypts `mini/**`. Matrix, Telegram and the password hashes stay in the one shared `secrets/secrets.yaml`, and `.sops.yaml` has one creation rule.
 Phases 0 to 5 are open: no `shared.yaml`, `secrets/hosts/`, `secrets/pass-inventory.yaml` or `secrets-rotate` recipes exist. `sessionEnvExcludeAttrs` is empty, so `KAGI_*` still export. `sops-keyring.nix` still copies sops values into libsecret.
 
@@ -20,7 +20,7 @@ Related: [sops-age-keys.md](./sops-age-keys.md), [SCHEMA.md](../../secrets/SCHEM
 5. **Easy rotation** — one recipe path to rotate tokens/passwords, update the right sops file, and upsert the matching Proton Pass item(s).
 6. **Pass inventory** — every Pass item that mirrors (or is sourced from) a sops secret is declared in a committed registry so nothing is “created once and forgotten.”
 
-Non-goals for this plan: moving mini daemon secrets into Pass as sole source of truth (headless; no interactive unlock); replacing Darwin 1Password in the same change (keep parallel; Linux = Pass).
+Non-goals for this plan: moving mini daemon secrets into Pass as sole source of truth (headless; no interactive unlock). Caya uses 1Password as its sole credential store via the `op` CLI; SOPS is NixOS-only (Linux = Pass).
 
 ---
 
@@ -35,20 +35,18 @@ secrets/
     mini.yaml              # &editor + &mini
     framework.yaml         # &editor + &framework
     desktop.yaml           # &editor + &desktop
-    caya.yaml              # &editor + &caya
   SCHEMA.md                # updated for multi-file
   pass-inventory.yaml      # committed, NON-SECRET registry of Pass↔sops links
 ```
 
 `.sops.yaml` gets one `creation_rules` entry per path (not one shared rule for everything):
 
-| `path_regex`                    | Recipients                                 |
-| ------------------------------- | ------------------------------------------ |
-| `secrets/shared\.yaml`          | editor + framework + desktop + caya + mini |
-| `secrets/hosts/mini\.yaml`      | editor + mini                              |
-| `secrets/hosts/framework\.yaml` | editor + framework                         |
-| `secrets/hosts/desktop\.yaml`   | editor + desktop                           |
-| `secrets/hosts/caya\.yaml`      | editor + caya                              |
+| `path_regex`                    | Recipients                          |
+| ------------------------------- | ----------------------------------- |
+| `secrets/shared\.yaml`          | editor + framework + desktop + mini |
+| `secrets/hosts/mini\.yaml`      | editor + mini                       |
+| `secrets/hosts/framework\.yaml` | editor + framework                  |
+| `secrets/hosts/desktop\.yaml`   | editor + desktop                    |
 
 Yes: **shared + per-host is the intended model.** Sops can only vary recipients per _file_, so this is how per-path isolation works.
 
@@ -110,7 +108,7 @@ PROTON_PASS_AGENT_REASON="nono broker: openrouter for pi-flake" \
 
 Then injects as today. You still get `pass-cli agent monitor` audit entries; the coding agent never sees the Pass token or the API key. That preserves ADR 0001 while using [agent access grant](https://protonpass.github.io/pass-cli/commands/agent/#agent-access-grant).
 
-Darwin stays on 1Password + `just sync-1password` until a follow-up.
+Caya uses the 1Password `Employee` vault directly through the `op` CLI. It is not a SOPS recipient; no sync from SOPS is needed.
 
 ---
 
@@ -286,7 +284,7 @@ just secrets-rotate password-framework
 3. Update [`.sops.yaml`](../../.sops.yaml) creation_rules as above.
 4. Teach Nix multi-file defaults:
    - [`lib/default.nix`](../../lib/default.nix): replace single `sopsFile` with `sopsFiles = { shared = …; host = …; }` or `defaultSopsFile` + explicit `sopsFile` on host-only secrets.
-   - [`modules/nixos/sops.nix`](../../modules/nixos/sops.nix) / [`modules/profiles/minimal/security.nix`](../../modules/profiles/minimal/security.nix): `defaultSopsFile = shared`; host modules set `sops.secrets.<name>.sopsFile = hosts/${hostKey}.yaml`.
+   - [`modules/nixos/sops.nix`](../../modules/nixos/sops.nix) / [`modules/profiles/minimal/linux/security.nix`](../../modules/profiles/minimal/linux/security.nix): `defaultSopsFile = shared`; host modules set `sops.secrets.<name>.sopsFile = hosts/${hostKey}.yaml`.
    - [`modules/nixos/user.nix`](../../modules/nixos/user.nix): password hashes from `hosts/${hostKey}.yaml`.
 5. Update SCHEMA, age-keys docs, secrets-structure skill, sync-media script path.
 6. Verify: on framework, `sops -d secrets/hosts/mini.yaml` **fails**; `sops -d secrets/shared.yaml` and `hosts/framework.yaml` succeed. Switch still works.
@@ -301,7 +299,7 @@ just secrets-rotate password-framework
 ### Phase 3 — Human interactive via Pass (class C)
 
 1. Create vault `Interactive`; inventory entries + `just sync-pass --vault Interactive`.
-2. Remove class C keys from session-env exports in [`sops-session-env.nix`](../../modules/profiles/minimal/shells/sops-session-env.nix) / [`security.nix`](../../modules/profiles/minimal/security.nix) (stop auto `KAGI_*` etc. in every process).
+2. Remove class C keys from session-env exports in [`sops-session-env.nix`](../../modules/profiles/minimal/linux/sops-session-env.nix) / [`security.nix`](../../modules/profiles/minimal/linux/security.nix) (stop auto `KAGI_*` etc. in every process).
 3. Ship thin wrappers (HM packages or shell functions), e.g. `kagi` → `pass-cli run -- …` with dotenv refs, so first use prompts unlock if locked.
 4. Document: `pass-cli login`, `pass-cli session lock|unlock`, `PROTON_PASS_LINUX_KEYRING=dbus` (already used by media sync).
 5. Keep kagi.toml optional/empty for cwd-local use; prefer env from `pass-cli run`.
@@ -319,7 +317,7 @@ just secrets-rotate password-framework
    ```
 
 3. Store each agent token in **that workstation’s** sops host file (class A-ish meta-secret) or libsecret — **not** in `shared.yaml`, **not** session-env. Add inventory entries for agent tokens themselves if mirrored (usually sops-only meta).
-4. Replace [`sops-keyring.nix`](../../modules/profiles/minimal/shells/sops-keyring.nix) auto-sops→libsecret for class D with either:
+4. Replace [`sops-keyring.nix`](../../modules/profiles/minimal/linux/sops-keyring.nix) auto-sops→libsecret for class D with either:
    - **4a (simpler):** `just sync-pass-agents` / activation after Pass unlock: agent helper refreshes libsecret from Pass agent `item view` + reason; nono profiles unchanged; or
    - **4b (tighter):** broker credential helper shells out to `pass-cli` per inject (live audit every request). Prefer **4a first**, then 4b if monitor noise / freshness needs it.
 5. Update [`lib/nono-profiles.nix`](../../lib/nono-profiles.nix) / `agent doctor` checks for Pass session + agent grants instead of only `secret-tool lookup`.

@@ -3,8 +3,10 @@
 Canonical layout of `secrets/secrets.yaml`. Edit with `sops secrets/secrets.yaml`.
 
 Mini's service secrets (`mini/**`) live in the private `mini-nix` repo
-(`secrets/secrets.yaml`, schema in that repo). This file holds everything
-shared: user password hashes, session-env keys, matrix/telegram/hermes, wifi.
+(`secrets/secrets.yaml`, schema in that repo). This file holds NixOS/shared
+machine secrets: user password hashes, session-env keys, matrix/telegram/hermes,
+wifi. Caya credentials live in the 1Password `Employee` vault and are accessed
+through the `op` CLI; do not add caya credentials here.
 
 Every entry below lists:
 
@@ -16,16 +18,18 @@ Every entry below lists:
 ## Encryption scope
 
 > **All secrets** in `secrets/secrets.yaml` are encrypted to **every** recipient in
-> `.sops.yaml` (`&editor`, `&framework`, `&desktop`, `&caya`, `&mini` when listed).
+> `.sops.yaml` (`&editor`, `&framework`, `&desktop`, `&mini` when listed).
 > Any host with a valid runtime private key can decrypt the full file. The
 > **Consumed on** column is which host reads the value — not who can decrypt it.
+> Caya is not a SOPS recipient.
 
 ## Conventions
 
-- Every key that `modules/profiles/minimal/security.nix` declares exports to
-  the user session env through `modules/profiles/minimal/shells/sops-session-env.nix`
+- Every key that `modules/profiles/minimal/linux/security.nix` declares exports
+  to the Linux user session env through
+  `modules/profiles/minimal/linux/sops-session-env.nix`
   (`openrouter_api_key` → `OPENROUTER_API_KEY`). Use this form for any secret
-  that interactive shells must see. Nesting does not decide export: `kagi/*`
+  that interactive Linux shells must see. Nesting does not decide export: `kagi/*`
   exports too.
 - Other keys (`users/jadee/password_<hostKey>`, `matrix/registration_token`) are
   read only by explicit `sops.secrets.<path>` declarations in Nix modules.
@@ -56,12 +60,12 @@ host doesn't invalidate the others' `/etc/shadow` on next switch.
 
 | Path                 | Source                                                                      | Consumed by                                                                                                   | Consumed on |
 | -------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------- |
-| `github_token`       | https://github.com/settings/tokens (fine-grained, read-only, `public_repo`) | `NIX_CONFIG` access-tokens for flake fetching (not exported as `GITHUB_TOKEN`, so `gh` uses `gh auth`)        | all hosts   |
-| `agent_pat`          | GitHub PAT with `repo` + `workflow` scope for AFK agents                    | shell env `AGENT_PAT`, and mini-nix `services/hermes.nix` → `GITHUB_TOKEN` in hermes env                      | all hosts   |
-| `openrouter_api_key` | https://openrouter.ai/keys                                                  | shell env `OPENROUTER_API_KEY`                                                                                | all hosts   |
-| `context7_api_key`   | https://context7.com/dashboard                                              | `ctx7` CLI via env `CONTEXT7_API_KEY`                                                                         | all hosts   |
-| `inception_api_key`  | (project-specific; document at point of use)                                | shell env `INCEPTION_API_KEY`                                                                                 | as needed   |
-| `hf_token`           | https://huggingface.co/settings/tokens                                      | shell env `HF_TOKEN` and `HUGGING_FACE_HUB_TOKEN`, mini-nix `secrets.nix` → `mini-llm-hf.env`, and hermes env | all hosts   |
+| `github_token`       | https://github.com/settings/tokens (fine-grained, read-only, `public_repo`) | `NIX_CONFIG` access-tokens for flake fetching (not exported as `GITHUB_TOKEN`, so `gh` uses `gh auth`)        | NixOS hosts |
+| `agent_pat`          | GitHub PAT with `repo` + `workflow` scope for AFK agents                    | shell env `AGENT_PAT`, and mini-nix `services/hermes.nix` → `GITHUB_TOKEN` in hermes env                      | NixOS hosts |
+| `openrouter_api_key` | https://openrouter.ai/keys                                                  | shell env `OPENROUTER_API_KEY` and nono OpenRouter broker (NixOS only; never caya)                            | NixOS hosts |
+| `context7_api_key`   | https://context7.com/dashboard                                              | `ctx7` CLI via env `CONTEXT7_API_KEY`                                                                         | NixOS hosts |
+| `inception_api_key`  | (project-specific; document at point of use)                                | shell env `INCEPTION_API_KEY`                                                                                 | NixOS hosts |
+| `hf_token`           | https://huggingface.co/settings/tokens                                      | shell env `HF_TOKEN` and `HUGGING_FACE_HUB_TOKEN`, mini-nix `secrets.nix` → `mini-llm-hf.env`, and hermes env | NixOS hosts |
 
 > Add new flat keys here in **lower_snake_case**; the session-env layer
 > uppercases and underscores them automatically.
@@ -69,7 +73,7 @@ host doesn't invalidate the others' `/etc/shadow` on next switch.
 ### kagi (nested group, rendered into ~/.kagi.toml)
 
 Grouped under a `kagi:` map in `secrets.yaml`. Wired in
-`modules/profiles/minimal/security.nix` via explicit `sops.secrets` attrs
+`modules/profiles/minimal/linux/security.nix` via explicit `sops.secrets` attrs
 (`kagi-api-key`, `kagi-session-token`) that feed the `sops.templates."kagi.toml"`
 `[auth]` block. The session-env layer (`sops-session-env.nix`) also exports
 them as `KAGI_API_KEY` and `KAGI_SESSION_TOKEN`, because `sessionEnvExcludeAttrs`
@@ -79,8 +83,8 @@ hermes env file separately.
 
 | Path                 | Source                                                           | Consumed by                                                               | Consumed on |
 | -------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------- |
-| `kagi/api_key`       | https://kagi.com/settings/api                                    | `kagi` CLI via `~/.kagi.toml` `[auth] api_key` (sops attr `kagi-api-key`) | all hosts   |
-| `kagi/session_token` | Kagi session link token (https://kagi.com/settings/user_details) | `kagi` CLI via `~/.kagi.toml` `[auth] session_token`; hermes env on mini  | all hosts   |
+| `kagi/api_key`       | https://kagi.com/settings/api                                    | `kagi` CLI via `~/.kagi.toml` `[auth] api_key` (sops attr `kagi-api-key`) | NixOS hosts |
+| `kagi/session_token` | Kagi session link token (https://kagi.com/settings/user_details) | `kagi` CLI via `~/.kagi.toml` `[auth] session_token`; hermes env on mini  | NixOS hosts |
 
 ### Home wifi
 
@@ -126,7 +130,7 @@ services also read. The `services/...` paths are in mini-nix.
 See [docs/secrets/sops-age-keys.md](../docs/secrets/sops-age-keys.md).
 
 - **Editor key** — `~/.config/sops/age/keys.txt` → `&editor`; for `sops secrets/secrets.yaml`
-- **Host runtime keys** — NixOS: `/var/lib/private/sops/age/keys.txt`; Darwin: HM path → `&<hostKey>`
+- **Host runtime keys** — NixOS: `/var/lib/private/sops/age/keys.txt` → `&<hostKey>`. Caya has no SOPS key; use the 1Password `Employee` vault via `op`.
 - **SSH login** — public keys in `data/users/users.nix`; private keys stay on clients
 - **SSH deploy** — private keys in sops for daemons only; mini's are in the private mini-nix repo
 

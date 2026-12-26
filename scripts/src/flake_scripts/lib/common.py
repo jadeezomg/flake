@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import socket
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -34,6 +36,28 @@ def resolve_flake_root(
         if (parent / "flake.nix").is_file():
             return parent
     return (Path.home() / "git" / "flake").resolve()
+
+
+def host_is_darwin() -> bool:
+    """True on a macOS host."""
+    return sys.platform == "darwin"
+
+
+def active_host() -> str | None:
+    """Return the active flake host from .flake-host, else the hostname."""
+    marker = resolve_flake_root() / ".flake-host"
+    if marker.is_file():
+        try:
+            value = marker.read_text().strip()
+        except OSError:
+            value = ""
+        if value:
+            return value
+    hostname = socket.gethostname().lower()
+    for name in ("framework", "desktop", "mini", "caya"):
+        if name in hostname:
+            return name
+    return None
 
 
 def host_is_nixos() -> bool:

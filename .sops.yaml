@@ -1,6 +1,8 @@
 # Age key model (see docs/secrets/sops-age-keys.md):
 #   editor  — your personal key (~/.config/sops/age/keys.txt); edit secrets from any dev machine
-#   <host>  — per-machine runtime key (/var/lib/private/sops/age/keys.txt on NixOS; HM path on Darwin)
+#   <host>  — per-machine runtime key on NixOS (/var/lib/private/sops/age/keys.txt)
+# Caya credentials live in the 1Password Employee vault via the op CLI; caya is
+# not a SOPS recipient.
 #
 # Editor key
 # mkdir -p ~/.config/sops/age
@@ -21,7 +23,6 @@ keys:
 
   - &framework age1nkadhmd3f5y7zeme8tjftkdjxsgyz8rwu2nqcrl5tu4t9enj0q0sp7n42u
   - &desktop age1y9h34vax2fkhlluxadltze4djctcsszznldq24d66pmj3r7kfuzss9h083
-  - &caya age1yrt6l02984f5gemerpzlf5v4ymakdmf45qhu3ecy2qtjwuzn43tqh755nz
   - &mini age1dftlzwuka6xamn2a2d0ed79qz9sdz0m05gu9vn52hqgkwezlkchsul69gg
 
 creation_rules:
@@ -31,5 +32,4 @@ creation_rules:
           - *editor
           - *framework
           - *desktop
-          - *caya
           - *mini

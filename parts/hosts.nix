@@ -44,7 +44,6 @@ let
   # profiles (modules/profiles/*); only external input modules and the
   # flakeRoot option plumbing are imported unconditionally here.
   homeModules = [
-    inputs.sops-nix.homeModules.sops
     inputs.stylix.homeModules.stylix
     inputs.vicinae.homeManagerModules.default
     ../lib/home/dotfiles.nix
@@ -66,7 +65,7 @@ let
       host = hostData.hosts.${hostKey};
       guestHmUsers = builtins.filter (u: (u.manageHome or true)) (host.extraUsers or [ ]);
       mkUserCfg = {
-        imports = homeModules;
+        imports = homeModules ++ lib.optionals (!isDarwin) [ inputs.sops-nix.homeModules.sops ];
         home.stateVersion = host.stateVersion;
       };
     in
@@ -180,7 +179,6 @@ let
                   ;
               };
             modules = [
-              sops-nix.darwinModules.sops
               home-manager.darwinModules.home-manager
               (mkHomeManagerModule {
                 inherit hostKey user packageSets;

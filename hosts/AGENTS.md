@@ -34,4 +34,4 @@ Per-machine configuration: host facts, profile toggles, and host-specific system
 9. If `just init` must find the host from its hostname, add the host to `detect_host_from_hostname` in `scripts/shell/common.sh`. Otherwise, run `just _init <name>` on the machine.
 10. To push agent sessions to mini, switch the new host once. Put the public key of `~/.ssh/agent_push_ed25519` into `host.nix` as `agentPushKey`. Then deploy mini and switch the host again.
 
-For a Darwin host, use `hosts/caya` as the model. Its `host.nix` sets `system`, `username` and `stateVersion` itself. Its age key comes from `just setup-age-darwin`, and steps 4, 6, 8 and 10 do not apply.
+For a Darwin host, use `hosts/caya` as the model. Its `host.nix` sets `system`, `username` and `stateVersion` itself. Caya uses 1Password for credentials through the `op` CLI and is not a SOPS recipient; steps 4, 6, 8 and 10 do not apply.

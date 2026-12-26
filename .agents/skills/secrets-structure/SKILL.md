@@ -23,7 +23,7 @@ Use this for `secrets/`, `.sops.yaml`, secret-consuming Nix modules, `Justfile` 
 
 - Editor age key: `~/.config/sops/age/keys.txt`, anchor `&editor`. Create it with `just setup-age-editor`.
 - NixOS host runtime keys: `/var/lib/private/sops/age/keys.txt`, anchors `&framework`, `&desktop`, `&mini`. Set in `modules/nixos/sops.nix`.
-- Darwin (`caya`): anchor `&caya`. There is no Darwin system-level sops config. The key path `~/.config/sops/age/keys.txt` comes from the shared HM module `modules/profiles/minimal/security.nix`, which applies on all hosts. `just setup-age-darwin` creates it.
+- Caya (`aarch64-darwin`) uses 1Password exclusively: credentials live in the `Employee` vault and are accessed through the `op` CLI (`op://Employee/<item>/credential` in nono profiles). Caya has no SOPS age key and is not a recipient in `.sops.yaml`.
 - SSH login private keys stay on clients. Host age private keys stay on hosts. Never store either in SOPS.
 - SSH deploy private keys can live in SOPS for daemon use only. Current example: `mini/backup/unraid-ssh-key` in mini-nix (`services/immich-backup.nix`, `services/agent-sessions.nix`). Public halves are not stored.
 - The `.sops.yaml` `path_regex` matches only files directly in `secrets/`. A file in a subdirectory gets no recipients.
@@ -38,8 +38,8 @@ Use this for `secrets/`, `.sops.yaml`, secret-consuming Nix modules, `Justfile` 
 
 ## Wiring forms
 
-1. HM session-env secret. Declare `sops.secrets."<attr>" = { key = "<yaml/path>"; path = ...; }` in `security.nix`. `sops-session-env.nix` exports every attribute declared there. The variable name is the attribute in upper case, with `-` changed to `_` (`openrouter-api-key` -> `OPENROUTER_API_KEY`). `sessionEnvExcludeAttrs` is empty, so `kagi-api-key` and `kagi-session-token` (from nested `kagi/*`) export as `KAGI_API_KEY` and `KAGI_SESSION_TOKEN`. Fan-outs: `github-token` -> `NIX_CONFIG` only. It does not export `GITHUB_TOKEN`, because `gh` prefers that variable over `gh auth`. `hf-token` -> `HF_TOKEN`, `HUGGING_FACE_HUB_TOKEN` (`hfTokenSecretAttrs`). Delivery: shell init for bash, zsh, and nushell. On Linux, also `~/.config/environment.d/50-sops-secrets.conf` plus `systemctl --user set-environment`. On Darwin, a launchd agent that calls `launchctl setenv`.
-2. Keyring secret. `sops-keyring.nix` (Linux only) copies a curated subset into libsecret (gnome-keyring) for the nono sandbox broker. The map is `agentKeyMap`: `openrouter-api-key`, `context7-api-key`, and `agent-pat` (stored as `github_token`).
+1. HM session-env secret (NixOS only). Declare `sops.secrets."<attr>" = { key = "<yaml/path>"; path = ...; }` in `modules/profiles/minimal/linux/security.nix`. `sops-session-env.nix` exports every attribute declared there. The variable name is the attribute in upper case, with `-` changed to `_` (`openrouter-api-key` -> `OPENROUTER_API_KEY`). `sessionEnvExcludeAttrs` is empty, so `kagi-api-key` and `kagi-session-token` (from nested `kagi/*`) export as `KAGI_API_KEY` and `KAGI_SESSION_TOKEN`. Fan-outs: `github-token` -> `NIX_CONFIG` only. It does not export `GITHUB_TOKEN`, because `gh` prefers that variable over `gh auth`. `hf-token` -> `HF_TOKEN`, `HUGGING_FACE_HUB_TOKEN` (`hfTokenSecretAttrs`). Delivery: shell init for bash, zsh, and nushell, plus `~/.config/environment.d/50-sops-secrets.conf` and `systemctl --user set-environment`.
+2. Keyring secret (NixOS only). `minimal/linux/sops-keyring.nix` copies a curated subset into libsecret (gnome-keyring) for the nono sandbox broker. The map is `agentKeyMap`: `openrouter-api-key`, `context7-api-key`, and `agent-pat` (stored as `github_token`).
 3. Plain `sops.secrets` file. Declare `sops.secrets."<yaml/path>"` and read `.path` in the consumer. Examples: `users/jadee/password_<hostKey>` (`modules/nixos/user.nix`), `mini/media/**` and `mini/backup/**` in mini-nix `services/`, and `grafana_secret_key` (mini-nix `services/tracing.nix`, `owner = "grafana"`, read through Grafana's `$__file{<path>}` syntax).
 4. `sops.templates`. Declare the secrets, then render a file with `config.sops.placeholder.<attr>`. Current templates:
    - `caddy.env` (mini-nix `services/caddy.nix`): `cloudflare_dns_api_token`, `tailscale_authkey`.
@@ -48,7 +48,7 @@ Use this for `secrets/`, `.sops.yaml`, secret-consuming Nix modules, `Justfile` 
    - `mini-llm-hf.env` (mini-nix `secrets.nix`): `hf_token`.
    - `ntfy.env` (mini-nix `services/ntfy.nix`): `mini/ntfy/*`.
    - `networkmanager-yukikaze.env` (`modules/nixos/home-wifi.nix`): `wifi/yukikaze_psk`.
-   - `kagi.toml` (`security.nix`, HM): `kagi-api-key`, `kagi-session-token` -> `~/.kagi.toml`.
+   - `kagi.toml` (`minimal/linux/security.nix`, HM): `kagi-api-key`, `kagi-session-token` -> `~/.kagi.toml`.
    - `vicinae-github.json` (`modules/profiles/apps/vicinae.nix`, HM): `github-token`, only if that attribute exists.
 
 ## Procedure: add a secret
@@ -63,13 +63,13 @@ Use this for `secrets/`, `.sops.yaml`, secret-consuming Nix modules, `Justfile` 
 
 - `secret-set <path>`: set one key from stdin, no editor.
 - `setup-age-editor`: create the editor key.
-- `setup-age-darwin`: same as `setup-age-editor`, for caya.
 - `bootstrap-sops-host-key`: first install only, host path must be empty.
 - `bootstrap-sops-host-key-from-editor`: temporary copy of the editor key as host key. Rotate before production.
 - `rotate-sops-host-key`: back up, generate a new host key, print the pubkey. Update `.sops.yaml` and `updatekeys` before switch.
 - `verify-sops-host-key <anchor>`: compare host pubkey with the anchor. Fails if host key equals editor key.
-- `sync-1password`: push secrets to the 1Password vault on Darwin.
 - `sync-media-secrets-to-pass`: push `mini/media/**` from the mini-nix secrets file to Proton Pass. `MINI_SOPS_FILE` overrides the path.
+
+Caya credentials use 1Password directly through `op`; do not add a SOPS-to-1Password sync path or a caya SOPS recipient.
 
 ## Safety rules
 

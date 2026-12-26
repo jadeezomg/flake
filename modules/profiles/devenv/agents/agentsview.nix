@@ -1,8 +1,9 @@
 # caya's own agentsview server. caya keeps its work sessions to itself (D1 in
 # docs/agents/session-management-plan.md), so it indexes its local agent
 # folders here instead of pushing them to the archive on mini. The agentsview
-# MCP entry in ./apm.nix reads this server on caya and the archive on mini
-# everywhere else (agentsviewServer in lib/nono-profiles.nix).
+# MCP entry in ~/git/flake-agents/profiles/caya/mcp.yaml reads this server;
+# the Linux profile reads the archive on mini instead (agentsviewServer in
+# lib/nono-profiles.nix).
 #
 # It runs as a launchd agent, outside the nono sandbox, because it must read
 # the session folders of every agent and write its own data folder.
@@ -10,11 +11,12 @@
 {
   config,
   dotfilesLib,
+  host,
   pkgs,
   ...
 }:
 let
-  inherit (dotfilesLib.nonoProfiles { inherit pkgs; }) agentsviewPort;
+  inherit (dotfilesLib.nonoProfiles { inherit pkgs host; }) agentsviewPort;
 in
 {
   launchd.agents.agentsview = {

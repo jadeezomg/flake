@@ -8,7 +8,6 @@ Reference for age/sops key management in this flake. SSH login/destinations: [Ap
 | ---------------------------------------- | ------------------------------------------ |
 | Edit secrets                             | `sops secrets/secrets.yaml`                |
 | Create editor key                        | `just setup-age-editor`                    |
-| Caya HM/runtime age key                  | `just setup-age-darwin`                    |
 | First install host key (empty path only) | `just bootstrap-sops-host-key`             |
 | Unblock switch (temporary)               | `just bootstrap-sops-host-key-from-editor` |
 | **Dedicated host key (after Phase 1)**   | **`just rotate-sops-host-key`**            |
@@ -22,12 +21,15 @@ See also: [SCHEMA.md](../../secrets/SCHEMA.md).
 ## Encryption model
 
 > **Current model:** one shared recipient set for the whole `secrets/secrets.yaml`.
-> Every listed anchor (`&editor`, `&framework`, `&desktop`, `&caya`, `&mini`) can
+> Every listed anchor (`&editor`, `&framework`, `&desktop`, `&mini`) can
 > decrypt **every** secret. Paths like `users/jadee/password_desktop` are
 > **organizational only** — not cryptographic isolation.
 >
 > Mini's service secrets (`mini/**`) live in the private `mini-nix` repo with
 > its own recipient set (`editor`, `framework`, `mini`).
+>
+> Caya is not a SOPS recipient. Its credentials live in the 1Password `Employee`
+> vault and are accessed through the `op` CLI; SOPS is NixOS-only.
 >
 > Any host with a valid runtime private key can read all secrets in a file.
 > Tighter per-path `creation_rules` are possible later but not used today.
@@ -44,11 +46,10 @@ See also: [SCHEMA.md](../../secrets/SCHEMA.md).
 │  Age host keys           NixOS switch decrypts passwords        │
 │  Private: /var/lib/private/sops/age/keys.txt                    │
 │  Public: &framework, &desktop, &mini in .sops.yaml              │
-├─────────────────────────────────────────────────────────────────┤
-│  Darwin runtime          HM sops on caya only                   │
-│  Private: ~/.config/sops/age/keys.txt   Public: &caya           │
 └─────────────────────────────────────────────────────────────────┘
 ```
+
+Caya uses 1Password exclusively; it does not decrypt SOPS files.
 
 **Do not store in sops:** SSH host keys, SSH login private keys, age host private keys.
 
@@ -56,13 +57,12 @@ See also: [SCHEMA.md](../../secrets/SCHEMA.md).
 
 ## Recipients in `.sops.yaml`
 
-| Anchor       | Role                | Private key location                   |
-| ------------ | ------------------- | -------------------------------------- |
-| `&editor`    | Human edits secrets | `~/.config/sops/age/keys.txt`          |
-| `&framework` | Framework runtime   | `/var/lib/private/sops/age/keys.txt`   |
-| `&desktop`   | Desktop runtime     | same path on desktop                   |
-| `&mini`      | Mini runtime        | same path on mini                      |
-| `&caya`      | Caya HM/runtime     | `~/.config/sops/age/keys.txt` on macOS |
+| Anchor       | Role                | Private key location                 |
+| ------------ | ------------------- | ------------------------------------ |
+| `&editor`    | Human edits secrets | `~/.config/sops/age/keys.txt`        |
+| `&framework` | Framework runtime   | `/var/lib/private/sops/age/keys.txt` |
+| `&desktop`   | Desktop runtime     | same path on desktop                 |
+| `&mini`      | Mini runtime        | same path on mini                    |
 
 ---
 
@@ -163,16 +163,9 @@ Store the new `/var/lib/private/sops/age/keys.txt` and the `.bak.*` file offline
 
 ---
 
-## Phase 3 — Caya (Darwin)
+## Phase 3 — Caya (1Password only)
 
-No system-level sops — home-manager only. Caya uses one age key for HM runtime decryption (`&caya`).
-
-```bash
-just setup-age-darwin    # creates ~/.config/sops/age/keys.txt if missing
-age-keygen -y ~/.config/sops/age/keys.txt   # must match &caya
-```
-
-If caya is also a secret-editing machine, that same file is the editor key — ensure `&editor` and `&caya` both list the pubkey (or use separate keys and two yaml anchors).
+Caya does not use SOPS and is not a recipient. Its credentials live in the 1Password `Employee` vault and are consumed through the `op` CLI (`op://Employee/<item>/credential` in nono profiles, or `op read` / `op run` in commands). Keep caya's old `~/.config/sops/age/keys.txt` separate from any editor key, or remove it if it was only the caya runtime key. OpenRouter is NixOS-only.
 
 ---
 
@@ -266,7 +259,6 @@ Consumed by `modules/nixos/user.nix` → `hashedPasswordFile`.
 - [ ] Framework: Phase 1 (if needed) → **`rotate-sops-host-key`** → verify → switch
 - [ ] Desktop: dedicated host key + verify
 - [ ] Mini: §4.3 checklist complete → bootstrap toggle removed
-- [ ] Caya: `&caya` matches HM key
 - [ ] `sops updatekeys` after every recipient change
 - [ ] Host private keys backed up outside git
 - [ ] `flake switch` succeeds on all NixOS hosts

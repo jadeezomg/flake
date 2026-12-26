@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from flake_scripts.lib.common import (
+    active_host,
     bad,
     host_is_nixos,
     info,
@@ -59,7 +60,7 @@ def _resolved_flake_profile_dirname():
             return v
     return (
         _FLAKE_ZEN_PROFILE_ALTERNATE
-        if sys.platform == "darwin"
+        if active_host() == _FLAKE_ZEN_PROFILE_ALTERNATE
         else _FLAKE_ZEN_PROFILE_PRIMARY
     )
 

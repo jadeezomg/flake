@@ -1,6 +1,6 @@
 # Single source of truth for nono-sandboxed agent profiles and wrappers.
 # omp (oh-my-pi) is a fork of pi-mono with extended tooling. It coexists with
-# pi side-by-side: same OpenRouter broker route, same git identity, isolated
+# pi side-by-side: same broker route, same git identity, isolated
 # config directories (~/.omp vs ~/.pi). omp ships native --mode acp so its Zed
 # integration goes direct (no pi-acp adapter).
 #
@@ -8,19 +8,28 @@
 #
 {
   pkgs,
+  host ? { },
 }:
 let
   inherit (pkgs) lib;
   nono = pkgs.llm-agents.nono;
 
-  # Per-platform credential-key resolution.
-  #   Linux  → libsecret account name (service "nono", account <name>)
-  #   Darwin → 1Password URI under the Employee vault
-  # The vault name is duplicated in scripts/shell/sync-1password.bash.
+  # Credential backend, OpenRouter, and local agentsview are host policy, not
+  # OS facts. libsecret uses account names; 1Password uses Employee vault URIs.
   # Item-naming convention is shared so the same `<name>` works on both.
+  use1Password = host.use1Password or false;
+  openRouterEnabled = host.openRouter or false;
+  agentsviewLocal = host.agentsviewLocal or false;
   opVault = "Employee";
-  mkCredentialKey =
-    name: if pkgs.stdenv.hostPlatform.isDarwin then "op://${opVault}/${name}/credential" else name;
+  mkCredentialKey = name: if use1Password then "op://${opVault}/${name}/credential" else name;
+  openRouterCredential = {
+    upstream = "https://openrouter.ai/api/v1";
+    credential_key = mkCredentialKey "openrouter_api_key";
+    env_var = "OPENROUTER_API_KEY";
+    inject_mode = "header";
+    inject_header = "Authorization";
+    credential_format = "Bearer {}";
+  };
 
   loopbackPorts = [
     3000
@@ -48,15 +57,17 @@ let
     11434
   ];
 
-  # agentsview session search for agents (MCP entry in apm.nix). The Linux
-  # hosts read the private archive on mini. caya keeps its work sessions to
-  # itself (D1 in docs/agents/session-management-plan.md), so it reads a local
-  # server (modules/profiles/devenv/agents/agentsview.nix).
-  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+  # agentsview session search for agents (MCP entries in ~/git/flake-agents/profiles). Most hosts
+  # read the private archive on mini. A host with `agentsviewLocal` keeps its
+  # sessions to itself (D1 in docs/agents/session-management-plan.md) and reads
+  # a local server (modules/profiles/devenv/agents/agentsview.nix).
   agentsviewDomain = "sessions.jadee.fyi";
   agentsviewPort = 8089;
   agentsviewServer =
-    if isDarwin then "http://127.0.0.1:${toString agentsviewPort}" else "https://${agentsviewDomain}";
+    if agentsviewLocal then
+      "http://127.0.0.1:${toString agentsviewPort}"
+    else
+      "https://${agentsviewDomain}";
 
   # The rootless podman socket lets agents reach host-managed containers.
   # Sockets must go in `allow_file` (r+w on a single path); `unix_socket`
@@ -123,8 +134,8 @@ let
           "context7.com"
         ]
         ++ lib.optional (extraCredentials ? openrouter) "openrouter.ai"
-        ++ lib.optional (!isDarwin) agentsviewDomain;
-        open_port = loopbackPorts ++ lib.optional isDarwin agentsviewPort;
+        ++ lib.optional (!agentsviewLocal) agentsviewDomain;
+        open_port = loopbackPorts ++ lib.optional agentsviewLocal agentsviewPort;
         custom_credentials = sharedCustomCredentials // extraCredentials;
         credentials = [
           "context7"
@@ -150,7 +161,7 @@ let
 
     pi-flake = mkAgentProfile {
       name = "pi-flake";
-      description = "pi coding agent — OpenRouter broker, podman socket, loopback dev ports";
+      description = "pi coding agent — broker creds, podman socket, loopback dev ports";
       baseProfiles = [ "linux-host-compat" ];
       # nix_runtime: agent binary lives in /nix/store; without it the
       # wrapper's /nix/store/.../bin/env exec fails (directory not readable).
@@ -164,22 +175,15 @@ let
         "$HOME/.npm-global"
         "$HOME/.npm"
       ];
-      extraCredentials = {
-        openrouter = {
-          upstream = "https://openrouter.ai/api/v1";
-          credential_key = mkCredentialKey "openrouter_api_key";
-          env_var = "OPENROUTER_API_KEY";
-          inject_mode = "header";
-          inject_header = "Authorization";
-          credential_format = "Bearer {}";
-        };
+      extraCredentials = lib.optionalAttrs openRouterEnabled {
+        openrouter = openRouterCredential;
       };
-      extraServiceList = [ "openrouter" ];
+      extraServiceList = lib.optional openRouterEnabled "openrouter";
     };
 
     omp-flake = mkAgentProfile {
       name = "omp-flake";
-      description = "oh-my-pi (omp) — OpenRouter broker, podman socket, loopback dev ports";
+      description = "oh-my-pi (omp) — broker creds, podman socket, loopback dev ports";
       baseProfiles = [ "linux-host-compat" ];
       extraGroups = [
         "nix_runtime"
@@ -192,17 +196,10 @@ let
         "$HOME/.npm-global"
         "$HOME/.npm"
       ];
-      extraCredentials = {
-        openrouter = {
-          upstream = "https://openrouter.ai/api/v1";
-          credential_key = mkCredentialKey "openrouter_api_key";
-          env_var = "OPENROUTER_API_KEY";
-          inject_mode = "header";
-          inject_header = "Authorization";
-          credential_format = "Bearer {}";
-        };
+      extraCredentials = lib.optionalAttrs openRouterEnabled {
+        openrouter = openRouterCredential;
       };
-      extraServiceList = [ "openrouter" ];
+      extraServiceList = lib.optional openRouterEnabled "openrouter";
     };
   };
 
@@ -336,7 +333,7 @@ let
   ];
   profileNames = map (n: metadata.${n}.profileName) agentNames;
 
-  linuxChecks = [
+  libsecretChecks = [
     {
       label = "gnome-keyring-daemon serving org.freedesktop.secrets";
       cmd = "${pkgs.dbus}/bin/dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.NameHasOwner string:org.freedesktop.secrets >/dev/null 2>&1";
@@ -347,7 +344,7 @@ let
     cmd = "${pkgs.libsecret}/bin/secret-tool lookup service nono username ${acc} target default >/dev/null 2>&1";
   }) credentialAccounts;
 
-  darwinChecks = [
+  onePasswordChecks = [
     {
       label = "1Password CLI signed in";
       cmd = "${pkgs._1password-cli}/bin/op whoami >/dev/null 2>&1";
@@ -369,8 +366,8 @@ let
     cmd = "${nono}/bin/nono profile show ${p} >/dev/null 2>&1";
   }) profileNames;
 
-  platformChecks = if pkgs.stdenv.hostPlatform.isDarwin then darwinChecks else linuxChecks;
-  doctorChecks = platformChecks ++ commonChecks;
+  credentialChecks = if use1Password then onePasswordChecks else libsecretChecks;
+  doctorChecks = credentialChecks ++ commonChecks;
 
   # Each check becomes a bash function so shellcheck sees a real shell AST
   # rather than a quoted command-as-string passed to `eval`.
@@ -406,10 +403,10 @@ let
       if [ $fail -gt 0 ]; then
         printf '\n\033[31m%d check(s) failed\033[0m\n\n' "$fail"
         printf 'Hints:\n'
-        printf '  - credential entries missing -> Linux: run home-manager switch (sops-keyring activation); Darwin: run "just sync-1password"\n'
+        printf '  - credential entries missing -> Linux: run home-manager switch (sops-keyring activation); Darwin: check the Employee vault items\n'
         printf '  - podman socket missing -> systemctl --user enable --now podman.socket (Linux) or podman machine start (Darwin)\n'
         printf '  - profile not resolving -> check ~/.config/nono/profiles/ after HM switch\n'
-        printf '  - 1Password not signed in -> op signin then re-run "just sync-1password"\n'
+        printf '  - 1Password not signed in -> op signin\n'
         exit 1
       fi
       printf '\nall checks passed.\n'
