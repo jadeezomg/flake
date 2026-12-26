@@ -85,7 +85,7 @@ build_nh_cmd() {
     if is_darwin; then echo "${prefix} build"; else echo "${prefix} boot"; fi
     ;;
   dry)
-    if is_darwin; then echo "${prefix} build --dry-run"; else echo "${prefix} test"; fi
+    echo "${prefix} build --dry"
     ;;
   dev) echo "${prefix} switch --show-trace" ;;
   *) echo "${prefix} ${action}" ;;

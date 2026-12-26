@@ -34,19 +34,15 @@ _build mode:
     print_header "BUILD"; h="$(get_host "")"
     case "{{mode}}" in
       build)
-        is_darwin && sc="nh darwin build '${FLAKE_REF}#${h}'" || sc="nh os build '${FLAKE_REF}#${h}'"
         pending="Building $h..."; done_msg="OK"
         ;;
       boot)
-        is_darwin && sc="nh darwin build '${FLAKE_REF}#${h}'" || sc="nh os boot '${FLAKE_REF}#${h}'"
         pending="Boot $h..."; done_msg="Next reboot"
         ;;
       dry)
-        is_darwin && sc="nh darwin build --dry '${FLAKE_REF}#${h}'" || sc="nh os build --dry '${FLAKE_REF}#${h}'"
         pending="Dry $h..."; done_msg=""
         ;;
       dev)
-        is_darwin && sc="nh darwin switch --show-trace '${FLAKE_REF}#${h}'" || sc="nh os switch --show-trace '${FLAKE_REF}#${h}'"
         pending="Trace $h..."; done_msg=""
         ;;
       *)
@@ -54,6 +50,7 @@ _build mode:
         exit 1
         ;;
     esac
+    sc="$(build_nh_cmd {{mode}}) '${FLAKE_REF}#${h}'"
     notify "Flake Build" "$pending" "pending"
     print_info "-> $sc"; run_logged "Flake Build" bash -c "$sc"
     if [[ -n "$done_msg" ]]; then
@@ -92,7 +89,7 @@ switch:
       || notify "Flake Switch" "Check failed [continue]" "pending"
     echo ""
     h="$(get_host "")"
-    is_darwin && nhp="nh darwin" || nhp="nh os"
+    nhp="$(nh_prefix)"
     # 1) Build first — nothing gets committed unless the build succeeds.
     notify "Flake Switch" "Building $h..." "pending"
     print_info "-> $nhp build"
@@ -128,7 +125,7 @@ switch-fast:
     print_header "SWITCH"
     notify "Flake Switch" "Fast" "info"; echo ""
     h="$(get_host "")"
-    is_darwin && sc="nh darwin switch '${FLAKE_REF}#${h}'" || sc="nh os switch '${FLAKE_REF}#${h}'"
+    sc="$(build_nh_cmd switch) '${FLAKE_REF}#${h}'"
     notify "Flake Switch" "Switching $h..." "pending"
     print_info "-> $sc"; run_logged "Flake Switch" bash -lc "$sc"; print_header "END"
 
