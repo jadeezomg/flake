@@ -1,8 +1,7 @@
 # Port of niri/window-rules.kdl. Rules apply in order, and later values win.
 # niri background-effect { blur true } is blur = true. niri xray false is
 # blur_optimized = false. Umbriel has no exclude, no block-out-from
-# screen-capture, and no popup corner radius. The DMS layer rules are not
-# ported.
+# screen-capture, and no popup corner radius.
 #
 # Rules set no opacity, except for YouTube Music and KDE Connect. Umbriel
 # draws the window border at the rule opacity, and the border must stay fully
@@ -37,7 +36,6 @@ blur = true
 [[window_rule]]
 match.title = '^\(unset\)$'
 default_floating = true
-default_output = "Dell Inc. AW3926QW C2DR7K4"
 # niri used 0.15 x 0.05 of the screen. Umbriel fractions start at 0.1.
 default_floating_size_px = { width = 640, height = 90 }
 default_position = { x = 10, y = 10, anchor = "top_right" }
@@ -148,9 +146,9 @@ match.app_id = '^org\.kde\.kdeconnect\.'
 opacity = 0.9
 blur = true
 
-# Open DMS windows (quickshell) and Vicinae as floating
+# Open quickshell and Vicinae as floating
 [[window_rule]]
-match.app_id = [ 'org\.quickshell$', 'com\.danklinux\.dms', 'vicinae' ]
+match.app_id = [ 'org\.quickshell$', 'vicinae' ]
 default_floating = true
 blur_optimized = false
 

@@ -1,6 +1,5 @@
-// Default Niri keybinds that work with DMS
-// These keybinds don't conflict with DMS and are always active
-// Shell-specific binds live in shell.kdl → keybinds-dms.kdl or keybinds-noctalia.kdl
+// Default Niri keybinds
+// Shell-specific binds live in shell.kdl → keybinds-noctalia.kdl
 
 binds {
     // Mod-Shift-/, which is usually the same as Mod-?,
@@ -16,7 +15,6 @@ binds {
         spawn-sh r#"id=$(niri msg -j windows | jq -r 'map(select(.app_id | test("^zen(-|$)"))) | sort_by(.id) | first | .id // empty'); if [ -n "$id" ]; then niri msg action focus-window --id "$id"; else zen-twilight || zen-beta; fi"#;
     }
     Mod+P hotkey-overlay-title="Proton Pass" { spawn "proton-pass"; }
-    // Super+X hotkey-overlay-title="App Launcher: Toggle" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
     Mod+B hotkey-overlay-title="Blueman Manager" { spawn "blueman-manager"; }
 
     Mod3+Space repeat=false hotkey-overlay-title="Handy: Toggle Transcription" {
@@ -37,7 +35,7 @@ binds {
     // For example, this is a standard bind to toggle the screen reader (orca).
     Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
 
-    // Audio mic mute (doesn't conflict with DMS)
+    // Audio mic mute
     XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
 
     // Example media keys mapping using playerctl.

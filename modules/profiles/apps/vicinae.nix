@@ -1,5 +1,5 @@
 # Vicinae launcher (HM) — apps profile on Linux only. Darwin uses Vorssaint.
-# Linux: systemd autostart + niri Mod+Space toggle (keybinds-dms.kdl).
+# Linux: systemd autostart + niri Mod+Space toggle (keybinds-noctalia.kdl).
 {
   config,
   inputs,

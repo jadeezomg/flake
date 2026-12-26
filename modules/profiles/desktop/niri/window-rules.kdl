@@ -50,7 +50,6 @@ window-rule {
     match title="(unset)"
     // match app-id="dev.zed.Zed"
     open-floating true
-    open-on-output "DP-2"
     default-window-height { proportion 0.05; }
     default-column-width { proportion 0.15; }
     default-floating-position x=10 y=10 relative-to="top-right"
@@ -77,7 +76,6 @@ window-rule {
     }
 }
 
-// Recommended window rules for DMS integration
 // GNOME applications
 window-rule {
     match app-id=r#"^org.gnome."#
@@ -103,9 +101,6 @@ window-rule {
 }
 
 layer-rule {
-    match namespace="^dms:"
-    // match namespace="^dms:bar$"
-    match namespace="^dms:app-launcher$"
     match namespace="vicinae"
 
     background-effect {
@@ -167,10 +162,9 @@ window-rule {
 }
 
 
-// Open DMS windows (quickshell) as floating by default
+// Open quickshell and Vicinae windows as floating by default
 window-rule {
     match app-id=r#"org.quickshell$"#
-    match app-id=r#"com.danklinux.dms"#
     match app-id=r#"vicinae"#
     open-floating true
     background-effect {
