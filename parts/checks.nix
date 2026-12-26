@@ -13,9 +13,8 @@
       ...
     }:
     {
-      # Skills and MCP registration moved to APM
-      # (modules/profiles/devenv/agents/apm.nix); their eval tests went with
-      # the registries they covered.
+      # Skills and MCP registration moved to ~/git/flake-agents through
+      # skillshare; their eval tests went with the registries they covered.
       checks =
         { }
         // lib.optionalAttrs (system == "aarch64-darwin") {

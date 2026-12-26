@@ -53,23 +53,23 @@ just health          # git status, disk, nh os info
 
 ## Justfile groups
 
-| Group         | Recipes                                                                                                                                                                                                                                                           |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `build`       | `build`, `build-boot`, `build-dev`, `build-dry`                                                                                                                                                                                                                   |
-| `switch`      | `switch`, `switch-fast`, `switch-check`, `quit-apps`                                                                                                                                                                                                              |
-| `generations` | `generation-list`, `generation-switch`, `generation-delete`, `generation-bootloader`                                                                                                                                                                              |
-| `gc`          | `gc` (= `gc-keep`), `gc-days`, `gc-all`                                                                                                                                                                                                                           |
-| `format`      | `fmt`, `fmt-notree`, `lint`                                                                                                                                                                                                                                       |
-| `backups`     | `backups`, `backups-clean`, `backups-clean-dry`                                                                                                                                                                                                                   |
-| `check`       | `update-packages`, `nix-update-pkg`, `symlink-check`, `symlink-check-dms`                                                                                                                                                                                         |
-| `config`      | `init`, `_init`, `secret-set`, `setup-age-editor`, `setup-age-darwin`, sops host-key lifecycle (`bootstrap-sops-host-key`, `bootstrap-sops-host-key-from-editor`, `rotate-sops-host-key`, `verify-sops-host-key`), `sync-1password`, `sync-media-secrets-to-pass` |
-| `system`      | `health`, `rollback`, `update`, `flatten-dir`, `flatten-dir-dry`, `wow-ui`, `wow-addons`                                                                                                                                                                          |
-| `repo`        | `git` (quiet fmt + status/log + commit + push)                                                                                                                                                                                                                    |
-| `zen`         | `zen-sync`, `zen-check`                                                                                                                                                                                                                                           |
-| `vorssaint`   | `vorssaint-sync`, `vorssaint-check`                                                                                                                                                                                                                               |
-| `llm`         | `unsloth`, `unsloth-stop`, `unsloth-reset`, `unsloth-logs`, `unsloth-status` (mini: `mini llm`)                                                                                                                                                                   |
-| `unraid`      | `just unraid <cmd>`: `ssh`, `fancurve-deploy`, `fancurve-status`                                                                                                                                                                                                  |
-| `meta`        | `list`, `info`                                                                                                                                                                                                                                                    |
+| Group         | Recipes                                                                                                                                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `build`       | `build`, `build-boot`, `build-dev`, `build-dry`                                                                                                                                                                             |
+| `switch`      | `switch`, `switch-fast`, `switch-check`, `quit-apps`                                                                                                                                                                        |
+| `generations` | `generation-list`, `generation-switch`, `generation-delete`, `generation-bootloader`                                                                                                                                        |
+| `gc`          | `gc` (= `gc-keep`), `gc-days`, `gc-all`                                                                                                                                                                                     |
+| `format`      | `fmt`, `fmt-notree`, `lint`                                                                                                                                                                                                 |
+| `backups`     | `backups`, `backups-clean`, `backups-clean-dry`                                                                                                                                                                             |
+| `check`       | `update-packages`, `nix-update-pkg`, `symlink-check`, `symlink-check-dms`                                                                                                                                                   |
+| `config`      | `init`, `_init`, `secret-set`, `setup-age-editor`, sops host-key lifecycle (`bootstrap-sops-host-key`, `bootstrap-sops-host-key-from-editor`, `rotate-sops-host-key`, `verify-sops-host-key`), `sync-media-secrets-to-pass` |
+| `system`      | `health`, `rollback`, `update`, `flatten-dir`, `flatten-dir-dry`, `wow-ui`, `wow-addons`                                                                                                                                    |
+| `repo`        | `git` (quiet fmt + status/log + commit + push)                                                                                                                                                                              |
+| `zen`         | `zen-sync`, `zen-check`                                                                                                                                                                                                     |
+| `vorssaint`   | `vorssaint-sync`, `vorssaint-check`                                                                                                                                                                                         |
+| `llm`         | `unsloth`, `unsloth-stop`, `unsloth-reset`, `unsloth-logs`, `unsloth-status` (mini: `mini llm`)                                                                                                                             |
+| `unraid`      | `just unraid <cmd>`: `ssh`, `fancurve-deploy`, `fancurve-status`                                                                                                                                                            |
+| `meta`        | `list`, `info`                                                                                                                                                                                                              |
 
 `mini <cmd>` is a separate command, not a group in this Justfile. It runs the Justfile of the private mini-nix repo (`modules/profiles/minimal/shells/mini-cli.nix`). Its recipes are `pull`, `deploy`, `deploy-dry`, `deploy-boot`, `bump`, `ship`, `ssh`, `reboot`, `dns-sync` and `secret-set`. It also has status and restart recipes for hermes, media, immich and immich-backup. The `llm` sub-module has `models`, `chat`, `perf`, `embedding`, `bench` and more.
 
@@ -106,7 +106,7 @@ flake/
 
 ## Scripts
 
-The Bash scripts in `scripts/shell/` back the Justfile, including the host-ops helpers (`flatten-dir.bash`, `sync-1password.bash`, …). The `mini` command also runs `mini-*.bash` and `dns-sync.bash` from this checkout. `scripts/` is also a uv Python project. Its console entry points are in `pyproject.toml`: `symlink-check`, `update-packages`, `zen-sync` and `vorssaint-sync`. `scripts/README.md` has the details.
+The Bash scripts in `scripts/shell/` back the Justfile, including the host-ops helpers (`flatten-dir.bash`, …). The `mini` command also runs `mini-*.bash` and `dns-sync.bash` from this checkout. `scripts/` is also a uv Python project. Its console entry points are in `pyproject.toml`: `symlink-check`, `update-packages`, `zen-sync` and `vorssaint-sync`. `scripts/README.md` has the details.
 
 ## Flake inputs (high level)
 
@@ -137,7 +137,8 @@ Nearly every input is a pin in `.tack/pins.toml`; `tack update` locks them in `.
 | `nix-homebrew`, `homebrew-*`    | Homebrew pins (non-flake fetches)                                                               |
 | `nixos-hardware`                | hardware modules                                                                                |
 | `nix-cachyos-kernel`            | CachyOS kernel (x86_64-linux)                                                                   |
-| `llm-agents`                    | agent CLI overlay (`pkgs.llm-agents.*`: codex, claude-code, pi, omp, apm, nono, herdr, …)       |
+| `llm-agents`                    | agent CLI overlay (`pkgs.llm-agents.*`: codex, claude-code, pi, omp, nono, herdr, …)            |
+| `skillshare`                    | global skill and MCP deployer from `~/git/flake-agents` (not in nixpkgs)                        |
 | `hermes-agent`                  | Hermes agent NixOS module. mini-nix runs `services.hermes-agent` on mini                        |
 | `corecycler`                    | CoreCycler stability tester on desktop (`hosts/desktop/corecycler.nix`)                         |
 | `delta`                         | Zed's Delta, Linux only (`modules/profiles/devgui/ides/default.nix`)                            |
@@ -152,7 +153,7 @@ Available in system/home modules (see `parts/hosts.nix` for the full list): `inp
 
 `secrets/secrets.yaml` is encrypted with sops and age. See [docs/secrets/sops-age-keys.md](docs/secrets/sops-age-keys.md). Edit it with `sops secrets/secrets.yaml`. Editor key: `just setup-age-editor` → `~/.config/sops/age/keys.txt`.
 
-Home Manager exports some secrets to the user session environment through `modules/profiles/minimal/shells/sops-session-env.nix`. On Linux it uses env.d and `systemctl --user set-environment`. On Darwin it uses a LaunchAgent and `launchctl setenv`. Every new shell gets them, and so does every GUI app started outside a terminal.
+On NixOS, Home Manager exports SOPS secrets to the user session environment through `modules/profiles/minimal/linux/sops-session-env.nix`, using env.d and `systemctl --user set-environment`. Every new shell gets them, and so does every GUI app started outside a terminal. Caya credentials live in the 1Password `Employee` vault and are consumed through the `op` CLI.
 
 ## Where to add things
 

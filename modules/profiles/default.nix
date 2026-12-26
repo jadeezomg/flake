@@ -71,7 +71,7 @@
       };
 
       devenv = {
-        enable = mkEnableOption "the devenv profile, the headless SSH-safe dev core: tools (just, gh, lazygit, jujutsu), cloud (awscli2, awslogs), agents (agent CLIs, MCP config, the `data/agents/skills/` install), containers (podman CLI/TUI/compose), databases (rainfrog TUI). Only the languages below have their own flags";
+        enable = mkEnableOption "the devenv profile, the headless SSH-safe dev core: tools (just, gh, lazygit, jujutsu), cloud (awscli2, awslogs), agents (agent CLIs, skillshare sync for `~/git/flake-agents`, MCP config), containers (podman CLI/TUI/compose), databases (rainfrog TUI). Only the languages below have their own flags";
         languages = mkOption {
           type = types.attrsOf (
             types.submodule {
@@ -97,7 +97,7 @@
       };
 
       llm = {
-        tools.enable = mkEnableOption "the LLM toolbox: llama.cpp CLI, huggingface-hub CLI, and the unsloth-studio podman user service (podman only on darwin)";
+        tools.enable = mkEnableOption "the LLM toolbox: llama.cpp CLI, huggingface-hub CLI, and the unsloth-studio podman user service on Linux; podman comes from devenv.containers";
 
         llamaCppBackend = mkOption {
           type = types.nullOr (

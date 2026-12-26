@@ -16,11 +16,9 @@ The host is based on nixpkgs. Packages live in a read-only Nix store. For this r
 
 ## Agent skills
 
-Global skills live in `~/git/flake-agents`. Edit `skills/<name>/SKILL.md` there, including its `references/` files, and never the installed copies under `~/.omp/agent/skills`, `~/.claude/skills` or `~/.agents/skills`. The host targets, MCP servers and hooks live in `profiles/linux/` and `profiles/caya/`. Caya-only additions to the orchestrate skill live in `work/orchestrate/caya.md`.
+Global skills live in `~/git/flake-agents`. Edit `skills/<name>/SKILL.md` there, including its `references/` files, and never the installed copies under `~/.omp/agent/skills`, `~/.claude/skills` or `~/.agents/skills`. The host targets, MCP servers and hooks live in `profiles/linux/` and `profiles/caya/`. Caya-only additions to the orchestrate skill live in `skills/orchestrate-caya/SKILL.md`.
 
-Skillshare deploys this repo to the agents. A flake switch does not deploy it. Commit and push changes with git in `~/git/flake-agents`. Project-only skills stay in the repo's `.agents/skills/`. The flake still owns the global instruction files, Claude `settings.json`, omp `config.yml`, themes and mods.
-
-Until the skillshare cutover, APM still deploys the old copies in `data/agents/skills/local/` on flake switch. Do not edit them. Make the change in `~/git/flake-agents/skills/` and tell the user that hosts need the cutover.
+Skillshare deploys this repo to the agents. A flake switch does not deploy it; the login and daily `skillshare-sync` timer on each host pulls the repo and runs `skillshare sync --all --plugins`. Commit and push changes with git in `~/git/flake-agents`. Project-only skills stay in the repo's `.agents/skills/`. The flake owns the global instruction files, Claude `settings.json`, omp `config.yml`, themes and mods.
 
 ### Secrets and sensitive data
 

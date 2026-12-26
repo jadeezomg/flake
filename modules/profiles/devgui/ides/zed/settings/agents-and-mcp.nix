@@ -1,6 +1,7 @@
 # `context_servers` (MCP for Zed's own agent panel) is deliberately absent.
-# APM owns MCP now and has no Zed target; the ACP agents below read their own
-# configs, so claude and omp still reach every server through ~/.claude.json.
+# Skillshare owns MCP from ~/git/flake-agents/profiles and has no Zed target;
+# the ACP agents below read their own configs, so claude and omp still reach
+# every server through ~/.claude.json and ~/.omp/agent/mcp.json.
 _: {
   agent_servers = {
     # rohan-patra fork of the Claude Agent SDK ACP adapter (diff preview

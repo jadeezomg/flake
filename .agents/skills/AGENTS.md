@@ -6,13 +6,13 @@ Project-only skills for this repository.
 
 ## Use skills
 
-- `agent-structure`: project-only `.agents/skills/` vs global-install `data/agents/skills/`.
+- `agent-structure`: project-only `.agents/skills/` vs global skills in `~/git/flake-agents`, and agent config wiring.
 
 ## Local hazards
 
 - Use `.agents/skills/<name>/SKILL.md` only for skills that make sense inside this flake.
 - `.claude/skills` symlinks to `.agents/skills` for Claude Code discovery.
-- Global skills live in `~/git/flake-agents/skills/` (migration in progress, see the global `AGENTS.md`). Do not use `data/agents/skills/local/` for new skills. Those copies are the outgoing APM setup until the cutover.
+- Global skills live in `~/git/flake-agents/skills/`, deployed by skillshare. The flake links package-shipped skills (`terminal-browser`, `tuicr`) from `modules/profiles/devenv/agents/skillshare.nix`.
 - Keep `SKILL.md` concise; add sibling reference files only when needed.
 
 ## Structure skills
@@ -20,7 +20,7 @@ Project-only skills for this repository.
 - `module-structure`: `modules/profiles/**` profile/app layout.
 - `flake-structure`: top-level flake layout outside profiles.
 - `overlays`: `parts/overlays/` and self-expiring workaround overlays.
-- `agent-structure`: `.agents/skills/`, global `data/agents/`, and installed agent config.
+- `agent-structure`: `.agents/skills/`, global `~/git/flake-agents`, `data/agents/`, and installed agent config.
 - `secrets-structure`: SOPS/age secret layout and wiring.
 - `theme-structure`: shared palette and app theme generation.
 - `xdg-default-apps`: MIME defaults and desktop app ownership.

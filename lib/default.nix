@@ -44,13 +44,12 @@ in
   shellEnvData = import ./shells/env-data.nix;
   shellPaths = import ./shells/paths.nix;
 
-  # apply: { pkgs }
+  # apply: { pkgs, host? }
   nonoProfiles = import ./nono-profiles.nix;
-  # apply: { pkgs }
+  # apply: { pkgs, host? }
   hostStatus = import ./host-status.nix;
   # apply: pkgs
   minimalPackages = import ./packages/minimal.nix;
-  # apply: { lib, isDarwin }
   nixExperimentalFeatures = import ./nix-experimental-features.nix;
   expiry = import ./expiry.nix;
   # apply: { path, packages?, linuxPackages?, darwinPackages?, hm?, extra? }
@@ -87,9 +86,6 @@ in
   # the live paths from `agentDataFiles` are the checkout itself, for files
   # that must stay editable (live symlinks).
   agentsDataDir = ../data/agents;
-  # A store path, so APM's local `path:` deps do not depend on where the flake
-  # is checked out — see modules/profiles/devenv/agents/apm.nix.
-  agentSkillsDir = ../data/agents + "/skills";
   # Where each agent keeps its sessions. The push on each host and the
   # archive on mini read the same list.
   agentSessionSources = import ../data/agents/session-sources.nix;
@@ -101,7 +97,6 @@ in
     claudeTheme = "${root}/global/themes/dark-ansi-dock.json";
     ompConfig = "${root}/omp/config.yml";
     ompTheme = "${root}/omp/themes/birds-of-paradise.json";
-    localSkills = "${root}/skills/local";
   };
   sopsFile = ../secrets/secrets.yaml;
 }

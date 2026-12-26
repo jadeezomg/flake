@@ -6,7 +6,7 @@ We unify the previously parallel `nono` and `agent-sandbox.nix` paths onto **non
 
 ## Coupled decisions
 
-**Broker-mode credentials via libsecret.** OpenRouter, Context7, and GitHub credentials are loaded from sops into the gnome-keyring (libsecret) at home-manager activation by `modules/profiles/minimal/shells/sops-keyring.nix`. Profiles reference them via `keyring://nono/<account>` URIs; nono's reverse proxy injects them as headers on outbound requests, so the sandbox env never sees the value.
+**Broker-mode credentials via libsecret.** OpenRouter, Context7, and GitHub credentials are loaded from sops into the gnome-keyring (libsecret) at home-manager activation by `modules/profiles/minimal/linux/sops-keyring.nix`. Profiles reference them via `keyring://nono/<account>` URIs; nono's reverse proxy injects them as headers on outbound requests, so the sandbox env never sees the value.
 
 **Per-agent git identity with co-author trailer.** Each agent gets its own author/committer identity (`claude-jadee <claude@jadee.fyi>`, `pi-jadee <pi@jadee.fyi>`) via `GIT_AUTHOR_*` / `GIT_COMMITTER_*` env vars set in the agent profile. omp shares pi's identity since both are pi-derived ("the pi family"); differentiation is via config dir (`~/.omp` vs `~/.pi`), not author. A flake-built `prepare-commit-msg` hook (referenced via `GIT_CONFIG_GLOBAL` → `core.hooksPath`) appends `Co-Authored-By: jadeezomg <github@jadee.fyi>` to every commit, idempotently via `git interpret-trailers --if-exists doNothing`. The host's `~/.gitconfig` remains visible inside the sandbox via the inherited `git_config` policy group; env vars override identity at git's resolution layer, so leaked aliases are not a security concern.
 
@@ -41,6 +41,6 @@ We unify the previously parallel `nono` and `agent-sandbox.nix` paths onto **non
 The code moved past four parts of this ADR. The decision itself, nono as the single agent sandbox, still holds.
 
 - omp packaging: the flake does not fetch the omp release binary now. `lib/nono-profiles.nix` takes `pkgs.llm-agents.omp` from the `llm-agents` input (commit 2a431e59, 2026-07-27), so `update-packages` does not handle omp. This replaces "oh-my-pi as a multi-platform binary release".
-- omp MCP: `omp-mcp.nix` does not exist now. The `ompMcp` step in `modules/profiles/devenv/agents/apm.nix` merges the APM servers into `~/.omp/agent/mcp.json`. omp reads the user configs of other tools, such as `~/.claude.json`, only for the providers in `enabledProviders`. This replaces the MCP sentence in "omp coexists with pi".
+- omp MCP: `omp-mcp.nix` does not exist now. Skillshare syncs the servers from `~/git/flake-agents/profiles/<profile>/mcp.yaml` into `~/.omp/agent/mcp.json` (and `~/.claude.json` on caya). omp reads the user configs of other tools, such as `~/.claude.json`, only for the providers in `enabledProviders`. This replaces the MCP sentence in "omp coexists with pi".
 - mini: agents run on mini now, in herdr or tuios sessions (mode `mini` in `docs/agents/session-management-plan.md`). Item 5 is on the roadmap again. This ADR does not record how those agents get their credentials.
 - Names: the profiles use `open_port`, not `port_localhost`. The Kagi CLI is `kagi` (package `kagi-cli`), not `kagi-ken-cli`.

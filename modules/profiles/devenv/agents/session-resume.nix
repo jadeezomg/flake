@@ -17,7 +17,6 @@
 # Claude only: pi, omp, and codex keep sessions in other layouts.
 {
   hostKey,
-  isDarwin,
   lib,
   pkgs,
   ...
@@ -111,7 +110,7 @@ let
     };
   };
 in
-lib.mkIf (!isDarwin) {
+{
   home.packages = [ resume ];
   xdg.configFile."television/cable/agent-sessions.toml".source = channel;
 }

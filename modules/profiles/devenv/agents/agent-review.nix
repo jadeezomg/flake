@@ -1,7 +1,7 @@
 # agent-review: an omp agent in a new Herdr.app terminal reviews the change of
 # the agent in the current terminal, asks it questions, and sends it the
 # findings. ./agent-review.bash has the commands. The skills request-review
-# (author) and peer-review (reviewer) in data/agents/skills/local/ hold the
+# (author) and peer-review (reviewer) in ~/git/flake-agents/skills/ hold the
 # protocol.
 { pkgs, ... }:
 {

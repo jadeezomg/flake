@@ -29,5 +29,5 @@ Single-flake, multi-host NixOS/Darwin dotfiles for `desktop`, `framework`, `caya
 - Run `flake fmt` after editing `.nix` files.
 - Run `git add` before Nix eval/build; flakes only see tracked files.
 - Never change `.flake-host` (read is fine; do not create, edit, or delete it). Never commit secrets or `.flake-host`; use SOPS for encrypted secrets.
-- Do not edit installed agent files under `~/.claude/` or `~/AGENTS.md`. Skills and MCP there are APM's output and are overwritten on switch; edit `modules/profiles/devenv/agents/apm.nix` and `data/agents/skills/local/` instead.
+- Do not edit installed agent files under `~/.claude/`, `~/.omp/agent/` or `~/AGENTS.md`. Global skills and MCP come from `~/git/flake-agents` through skillshare; edit that repo and run `skillshare sync --all --plugins`. The flake owns the skillshare sync timer and agent configuration under `modules/profiles/devenv/agents/`.
 - Non-nixpkgs packages that write mutable state need a removal path when dropped from the flake (see `packages/AGENTS.md`).

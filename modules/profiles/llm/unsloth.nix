@@ -1,5 +1,5 @@
-# Unsloth Studio podman container as a user service. Agent skills install
-# moved to ../devenv/agents/apm.nix.
+# Unsloth Studio podman container as a user service. Agent skills deploy
+# from ~/git/flake-agents through ../devenv/agents/skillshare.nix.
 { pkgs, ... }:
 let
   unslothDefaults = {

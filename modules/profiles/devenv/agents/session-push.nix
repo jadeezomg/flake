@@ -20,7 +20,6 @@
   dotfilesLib,
   host,
   hostKey,
-  isDarwin,
   lib,
   pkgs,
   ...
@@ -88,45 +87,43 @@ let
     '';
   };
 in
-lib.mkIf (!isDarwin) (
-  lib.mkMerge [
-    {
-      # The key has no passphrase, because a timer uses it. mini limits it to
-      # write-only rsync into this host's folder.
-      home.activation.agentPushKey = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        if [[ ! -e ${lib.escapeShellArg keyFile} ]]; then
-          run mkdir -p ${lib.escapeShellArg (dirOf keyFile)}
-          run ${pkgs.openssh}/bin/ssh-keygen -q -t ed25519 -N "" \
-            -C "agent-push@${hostKey}" -f ${lib.escapeShellArg keyFile}
-        fi
-      '';
-    }
+lib.mkMerge [
+  {
+    # The key has no passphrase, because a timer uses it. mini limits it to
+    # write-only rsync into this host's folder.
+    home.activation.agentPushKey = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      if [[ ! -e ${lib.escapeShellArg keyFile} ]]; then
+        run mkdir -p ${lib.escapeShellArg (dirOf keyFile)}
+        run ${pkgs.openssh}/bin/ssh-keygen -q -t ed25519 -N "" \
+          -C "agent-push@${hostKey}" -f ${lib.escapeShellArg keyFile}
+      fi
+    '';
+  }
 
-    (lib.mkIf (host ? agentPushKey) {
-      home.packages = [ push ];
+  (lib.mkIf (host ? agentPushKey) {
+    home.packages = [ push ];
 
-      systemd.user = {
-        services.agent-session-push = {
-          Unit.Description = "Push agent session files to the archive on mini";
-          Service = {
-            Type = "oneshot";
-            ExecStart = lib.getExe push;
-            Nice = 10;
-            IOSchedulingClass = "idle";
-          };
-        };
-
-        timers.agent-session-push = {
-          Unit.Description = "Push agent session files to mini every 15 minutes";
-          Timer = {
-            OnCalendar = "*:0/15";
-            RandomizedDelaySec = "2m";
-            # Catch up after sleep or power off.
-            Persistent = true;
-          };
-          Install.WantedBy = [ "timers.target" ];
+    systemd.user = {
+      services.agent-session-push = {
+        Unit.Description = "Push agent session files to the archive on mini";
+        Service = {
+          Type = "oneshot";
+          ExecStart = lib.getExe push;
+          Nice = 10;
+          IOSchedulingClass = "idle";
         };
       };
-    })
-  ]
-)
+
+      timers.agent-session-push = {
+        Unit.Description = "Push agent session files to mini every 15 minutes";
+        Timer = {
+          OnCalendar = "*:0/15";
+          RandomizedDelaySec = "2m";
+          # Catch up after sleep or power off.
+          Persistent = true;
+        };
+        Install.WantedBy = [ "timers.target" ];
+      };
+    };
+  })
+]
