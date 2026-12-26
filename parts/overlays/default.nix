@@ -27,10 +27,6 @@ in
   # nixpkgs (the pin follows nixpkgs).
   inputs.skillshare.overlays.default
   (import ./local-packages.nix { inherit lib system; })
-  (import ./sops-nix-go-builder.nix {
-    inherit inputs lib;
-    expiry = expiryFor "sops-nix-go-builder";
-  })
   (import ./dsh-official-node.nix {
     inherit lib system;
     expiry = expiryFor "dsh-official-node";
@@ -48,10 +44,6 @@ in
   (import ./whisparr-code-search.nix {
     inherit lib;
     expiry = expiryFor "whisparr-code-search";
-  })
-  (import ./protonup-rs-system-zstd.nix {
-    inherit lib;
-    expiry = expiryFor "protonup-rs-system-zstd";
   })
 ]
 ++ lib.optionals isDarwin [
