@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync live Vorssaint settings into the flake (brew-casks/data/vorssaint.nix)."""
+"""Sync live Vorssaint settings into the flake (apps/darwin/brew-casks/data/vorssaint.nix)."""
 
 from __future__ import annotations
 
@@ -13,14 +13,14 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from flake_scripts.lib.common import bad, info, resolve_flake_root, warn
+from flake_scripts.lib.common import bad, host_is_darwin, info, resolve_flake_root, warn
 
 _FLAKE_ROOT = resolve_flake_root(anchor=Path(__file__))
 _DATA_FILE = (
     _FLAKE_ROOT
     / "modules"
     / "profiles"
-    / "work"
+    / "apps"
     / "darwin"
     / "brew-casks"
     / "data"
@@ -317,7 +317,7 @@ def main(argv=None):
     try:
         if args.input:
             domain = plistlib.loads(Path(args.input).expanduser().read_bytes())
-        elif sys.platform != "darwin":
+        elif not host_is_darwin():
             bad(
                 "Vorssaint runs on macOS only; use --input on other hosts.", stderr=True
             )

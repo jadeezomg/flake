@@ -21,7 +21,8 @@ in
     ./shrimply.nix
     ./terminals
   ]
-  ++ lib.optionals (!isDarwin) [ ./media.nix ];
+  ++ lib.optionals (!isDarwin) [ ./media.nix ]
+  ++ lib.optionals isDarwin [ ./darwin.nix ];
 
   # The category files read `apps.enable` directly. Only notes keeps its own
   # flag, because other modules still read it.

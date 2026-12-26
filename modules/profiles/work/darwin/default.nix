@@ -10,10 +10,6 @@ let
   cfg = config.dotfiles.profiles.work;
 in
 {
-  home-manager.sharedModules = lib.mkIf cfg.enable [
-    ./brew-casks
-  ];
-
   homebrew = lib.mkIf cfg.enable {
     brews = [
       "trash" # Send files to Finder Trash from CLI
@@ -36,14 +32,6 @@ in
       # --- Utilities ---
       "handy" # Offline speech-to-text desktop app
       "soirihiroka/tap/shrimply" # Video editor (own tap)
-      "vorssaint" # Menu bar toolkit: mouse, clipboard, screenshots and more (brew-casks/vorssaint.nix)
-
-      # --- Fonts (not in nixpkgs) ---
-      "font-sf-mono"
-      "font-sf-pro"
-
-      # --- Design Resources ---
-      "sf-symbols" # Apple SF Symbols
     ];
 
     masApps = {

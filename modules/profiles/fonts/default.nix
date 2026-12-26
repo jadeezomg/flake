@@ -14,7 +14,7 @@ let
   themeFonts = dotfilesLib.themeFonts { inherit pkgs; };
 in
 {
-  imports = [ ./full.nix ];
+  imports = [ ./full.nix ] ++ lib.optionals isDarwin [ ./darwin.nix ];
 
   config = lib.mkIf cfg.enable {
     fonts.packages = map (font: font.package) [
