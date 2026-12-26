@@ -208,11 +208,11 @@ default_output = "Dell Inc. AW3926QW C2DR7K4"
 default_maximize_to_edges = true
 vrr = "always"
 
-# Cursor and Zed open at 90% width here, not full width (window-rules.toml).
+# Zed opens at 90% width here, not full width (window-rules.toml).
 # This file loads after window-rules.toml, so this rule wins. Games keep
 # default_maximize_to_edges above.
 [[window_rule]]
-match.app_id = [ '^cursor$', '^dev\.zed\.Zed$' ]
+match.app_id = '^dev\.zed\.Zed$'
 default_scrolling_extent = 0.9
 
 # kitty opens at a quarter of the width here, not 0.4 (window-rules.toml).

@@ -79,7 +79,7 @@ $ url: echo ""
 # Open with a specific app
 open -a '<app>' <path>
 
-$ app: echo "Safari;Google Chrome;Zen Browser;Zed;Cursor" | tr ';' '\n'
+$ app: echo "Safari;Google Chrome;Zen Browser;Zed" | tr ';' '\n'
 $ path: fd --max-depth 3
 
 # Reveal a file in Finder

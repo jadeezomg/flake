@@ -10,9 +10,9 @@
 # in theme/gui.nix). Apps that cannot do that, such as Electron apps, stay
 # opaque.
 
-# Cursor and Zed IDE at full width
+# Zed IDE at full width
 [[window_rule]]
-match.app_id = [ '^cursor$', '^dev\.zed\.Zed$' ]
+match.app_id = '^dev\.zed\.Zed$'
 default_scrolling_extent = 1.0
 
 [[window_rule]]
@@ -115,10 +115,6 @@ default_scrolling_extent = 0.4
 match.app_id = 'steam'
 match.title = '^notificationtoasts_\d+_desktop$'
 default_position = { x = 10, y = 10, anchor = "top_right" }
-
-[[window_rule]]
-match.app_id = 'cursor'
-blur = true
 
 # niri also set geometry-corner-radius 15 here, but the shell rule (5) loaded
 # later and won. These apps keep the global corner_radius from shell.toml.

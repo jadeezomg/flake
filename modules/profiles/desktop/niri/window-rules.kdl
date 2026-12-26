@@ -7,9 +7,8 @@ window-rule {
     opacity 1.0
 }
 
-// Set Cursor and Zed IDE to full width
+// Set Zed IDE to full width
 window-rule {
-    match app-id=r#"^cursor$"#
     match app-id=r#"^dev\.zed\.Zed$"#
 
     default-column-width { proportion 1.0; }
@@ -124,16 +123,6 @@ window-rule {
     match app-id="steam" title=r#"^notificationtoasts_\d+_desktop$"#
     default-floating-position x=10 y=10 relative-to="top-right"
 }
-
-window-rule {
-    match app-id="cursor"
-    opacity 0.90
-
-    background-effect {
-        blur true
-    }
-}
-
 
 // layout {
 //     background-color "00000020"

@@ -135,11 +135,6 @@ zed <file>
 
 $ file: fd --type f --max-depth 4
 
-# code -> cursor (Cursor IDE)
-code <path>
-
-$ path: fd --max-depth 3
-
 % aliases, git-shortcuts
 
 ; Shell aliases defined in aliases.nix (all shells).
