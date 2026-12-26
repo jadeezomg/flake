@@ -3,11 +3,12 @@
 #   Unsupported/no-getter (arm64 getter is not optional-bti-ldr-x0-this-imm-ret)
 #   Unsupported/no-getter (x64 sysv getter is not a recognized this->field accessor)
 # The node-addon-require-builtin addon scans the node binary for a known
-# machine-code pattern. nixpkgs builds node with zerocallusedregs hardening,
-# which changes that pattern, so the scan fails. The official nodejs.org binary
-# works. This overlay keeps the upstream dsh package and only swaps the node
-# binary in its wrapper for the official one. On Linux, autoPatchelf points the
-# official binary at the Nix glibc and libstdc++.
+# machine-code pattern. nixpkgs's cc-wrapper adds leaf frame-pointer flags
+# (-fno-omit-frame-pointer -mno-omit-leaf-frame-pointer), which change that
+# pattern, so the scan fails; zerocallusedregs is not the cause. The official
+# nodejs.org binary works. This overlay keeps the upstream dsh package and only
+# swaps the node binary in its wrapper for the official one. On Linux,
+# autoPatchelf points the official binary at the Nix glibc and libstdc++.
 #   https://github.com/NixOS/nixpkgs/issues/565667
 #   https://github.com/numtide/llm-agents.nix/issues/9994
 #
@@ -66,11 +67,10 @@ else
                   --add-flags "${dsh}/lib/node_modules/@deepseek-ai/dsh/lib/bin.js"
               '';
         in
-        expiry.expireWhen
+        expiry.recheckWhen
           {
-            fixed = lib.elem "zerocallusedregs" (prev.nodejs.hardeningDisable or [ ]);
-            reason = "nixpkgs nodejs now disables zerocallusedregs (NixOS/nixpkgs#565667).";
-            fallback = dsh;
+            stale = lib.versionAtLeast prev.nodejs.version "25.0";
+            reason = "node reached 25.0 (last verified against node 24.20.0); retest whether Nix's node still crashes dsh (NixOS/nixpkgs#565667).";
           }
           (
             expiry.recheckWhen {
