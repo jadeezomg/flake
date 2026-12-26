@@ -2,7 +2,7 @@
 dotfilesLib.mkProfile {
   path = [ "essentials" ];
   # HM widgets: host-status service/timer, fastfetch config, CLI utils
-  # (television cable, navi cheats, yazi), prompt/shell theming, and the
+  # (television cable and cheats, yazi), prompt/shell theming, and the
   # workstation env exports (FLAKE, PATH, flake helpers).
   hm = [
     ./host-status.nix

@@ -2,7 +2,6 @@
   imports = [
     ./core.nix
     ./text.nix
-    ./navi
     ./television
     ./yazi
   ];

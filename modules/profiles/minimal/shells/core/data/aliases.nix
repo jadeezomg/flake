@@ -24,7 +24,7 @@
     zed = "zeditor";
 
     cl = "clear";
-    h = "history";
+    h = "atuin search -i";
 
     gst = "git status";
     gad = "git add .";

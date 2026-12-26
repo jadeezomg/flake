@@ -14,7 +14,7 @@ pkgs: with pkgs; [
 
   # --- Structured data & text transforms ---
   jq
-  yq
+  yq-go
   sd
 
   # --- Disk, processes, quick benchmarks ---
@@ -23,7 +23,6 @@ pkgs: with pkgs; [
   btop
   nvtop
   lsof
-  hyperfine
 
   # --- HTTP, DNS, reachability ---
   curl

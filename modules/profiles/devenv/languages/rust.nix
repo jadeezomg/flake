@@ -11,6 +11,7 @@ dotfilesLib.mkProfile {
       bacon
       clippy
       cargo
+      cargo-audit
       cargo-generate
       cargo-nextest
       cargo-seek
