@@ -54,15 +54,15 @@ Both `update-packages` and `nix-update-pkg` run `nix-update` from the flake devS
 
 ## Choose a fix after a bump
 
-| Break                                                              | Fix                                                              | Model                                                   |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------- |
-| A nixpkgs package fails to build or test, and upstream will fix it | Overlay with `expireWhen` or `recheckWhen`                       | `parts/overlays/`, rules in `overlays`                  |
-| The fixed version is already in nixos-unstable-small               | `pkgs-small.<pkg>` behind `expireWhen` on `pkgs.<pkg>.version`   | `tuios` in `modules/profiles/devenv/agents/default.nix` |
-| A local package in `packages/<name>` got a bad release             | `hold` in `update.json`, not `--version=skip` (it never expires) | `packages/AGENTS.md`                                    |
-| A module option or unit changed                                    | Fix the module. If the fix is a workaround, add a guard          | `overlays` § Module-level guards                        |
-| A `permittedInsecurePackages` entry no longer matches              | Move the version in `lib/pkgs.nix`                               | commit `1f04971f` (ventoy)                              |
-| A fixed-output hash mismatch                                       | Set `lib.fakeHash`, ask for a build, paste the `got:` hash       | Caddy below                                             |
-| A store path must stay fixed                                       | Pin the input to a rev in `flake.nix`, with a comment. No guard  | `nixpkgs-skhd`                                          |
+| Break                                                              | Fix                                                              | Model                                                 |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------- | ----------------------------------------------------- |
+| A nixpkgs package fails to build or test, and upstream will fix it | Overlay with `expireWhen` or `recheckWhen`                       | `parts/overlays/`, rules in `overlays`                |
+| The fixed version is already in nixos-unstable-small               | `pkgs-small.<pkg>` behind `expireWhen` on `pkgs.<pkg>.version`   | No current example; `pkgs-small` is in `lib/pkgs.nix` |
+| A local package in `packages/<name>` got a bad release             | `hold` in `update.json`, not `--version=skip` (it never expires) | `packages/AGENTS.md`                                  |
+| A module option or unit changed                                    | Fix the module. If the fix is a workaround, add a guard          | `overlays` § Module-level guards                      |
+| A `permittedInsecurePackages` entry no longer matches              | Move the version in `lib/pkgs.nix`                               | commit `1f04971f` (ventoy)                            |
+| A fixed-output hash mismatch                                       | Set `lib.fakeHash`, ask for a build, paste the `got:` hash       | Caddy below                                           |
+| A store path must stay fixed                                       | Pin the input to a rev in `flake.nix`, with a comment. No guard  | `nixpkgs-skhd`                                        |
 
 ## Known hazards
 

@@ -36,9 +36,10 @@ let
     pkgs.openssh
   ];
 
-  # `claude plugin` commands fire the session hooks of settings.json (tuios,
-  # herdr). Those hooks are for real sessions, and the activation PATH has no
-  # tuios, so they only fail. A settings file turns them off for these runs.
+  # `claude plugin` commands can fire session hooks from settings.json or
+  # installed plugins. Those hooks are for real sessions, and the activation
+  # PATH is minimal, so they only fail. A settings file turns them off for
+  # these runs.
   claudeNoHooks = pkgs.writeText "claude-no-hooks.json" (builtins.toJSON { disableAllHooks = true; });
 
   flakeRoot = config.dotfiles.flakeRoot;

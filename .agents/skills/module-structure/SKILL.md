@@ -23,7 +23,7 @@ Use this skill for `modules/**`, mainly `modules/profiles/**`. For hosts, packag
 
 - System modules (NixOS and darwin): `inputs`, `hostData`, `dotfilesLib`, `host`, `hostKey`, `user`, `isDarwin`, `pkgs-stable`, `pkgs-small`. NixOS also gets `system`. Darwin does not.
 - HM modules: `inputs`, `hostData`, `dotfilesLib`, `host`, `hostKey`, `isDarwin`, `pkgs`, `pkgs-stable`, `pkgs-small`. HM does not get `user` or `system`. HM reads system profile flags through `osConfig`.
-- `pkgs-small` is for a package that is newer on `nixos-unstable-small`. Today only `devenv/agents/default.nix` uses it (`tuios`, behind an `expireWhen` guard).
+- `pkgs-small` is for a package that is newer on `nixos-unstable-small`. No module uses it today.
 - `hostKey` is `desktop`, `framework`, `caya`, or `mini`. `host` is the record from `hosts/hosts.nix`. `hostData` is the full registry.
 - `dotfilesLib` is `lib/default.nix`. It exports `palette`, `paletteVariants`, `mkThemeBase16`, `themeFonts`, `themeWallpapersDir`, `noctaliaSettingsToml`, `shellEnvData`, `shellPaths`, `minimalPackages`, `nixCaches`, `sshDestinations`, `lanHosts`, `hostFacts`, `users`, `hostStatus`, `nonoProfiles`, `nixExperimentalFeatures`, `expiry`, `mkProfile`, `agentsDataDir`, `agentSkillsDir`, `agentSessionSources`, `agentDataFiles`, and `sopsFile`. Functions are unapplied. MCP registration lives in `modules/profiles/devenv/agents/apm.nix`, not in `dotfilesLib`.
 

@@ -49,9 +49,6 @@ dotfilesLib.mkProfile {
       # nixpkgs
       ctx7
       context7-mcp
-      # Session manager in the herdr/tuios trial (D2 in
-      # docs/agents/session-management-plan.md).
-      tuios
       # herdr-core (`hc`): runs terminals and agents headless and keeps them
       # alive.
       herdr-core

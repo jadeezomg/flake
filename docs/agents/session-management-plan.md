@@ -1,6 +1,6 @@
 # Plan: Agent session management across hosts
 
-**Status:** Phase 1 (the archive) done 2026-10-26. Phase 2 (the herdr/tuios trial on mini) in progress.
+**Status:** Phase 1 (the archive) done 2026-10-26. Phase 2 (the herdr/tuios trial on mini) in progress. tuios was removed from the flake on 2026-12-26; the tuios notes below are trial history.
 **Related:** [mini.md](../hosts/mini.md), [ADR-0001](../adr/0001-nono-as-single-sandboxing-system.md), [`modules/profiles/devenv/agents/`](../../modules/profiles/devenv/agents/). In the private mini-nix repo: `services/hermes.nix`, `services/atuin.nix`, `services/immich-backup.nix` and `docs/services.md`.
 
 ---
@@ -66,7 +66,7 @@ Status events and telemetry (D) are out of scope. This plan describes D so that 
 | #   | Question                                                      | Options                                                                                                     | Recommendation                                                                                                                                                                              |
 | --- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | D1  | Do caya sessions go to the archive?                           | (a) No. (b) Yes, in a separate restic repo with its own key. (c) Yes, same as personal hosts.               | **Decided 2026-10-25: (a).** Work sessions are out of scope. The push design works for caya later, because caya connects out.                                                               |
-| D2  | Which session manager?                                        | herdr, tuios, or another tool from [§ Session manager](#session-manager).                                   | **Decided 2026-10-25: trial both** on mini. herdr is the default until the trial ends.                                                                                                      |
+| D2  | Which session manager?                                        | herdr, tuios, or another tool from [§ Session manager](#session-manager).                                   | **Decided 2026-10-25: trial both** on mini. herdr is the default until the trial ends. **Decided 2026-12-26: keep herdr and remove tuios.**                                                 |
 | D3  | Where does a project declare its run mode?                    | (1) Registry in the flake. (2) Marker file in each repo. (3) Flag at start only.                            | **Decided 2026-10-25: (3).** See [§ Mode selection](#mode-selection).                                                                                                                       |
 | D4  | How do session files reach mini?                              | rsync push timer, Syncthing, or the index tool's own sync.                                                  | **Decided 2026-10-25:** rsync push timer with a write-only key. See [§ Transport](#transport).                                                                                              |
 | D4b | Which SSH path for the push off the LAN?                      | Second OpenSSH port on `tailscale0`, LAN only, or Tailscale SSH without a forced command.                   | **Decided 2026-10-25:** port 2222 on the tailnet only, dedicated user `agent-push`. See [§ Push path](#push-path-d4b).                                                                      |
@@ -83,7 +83,7 @@ Status events and telemetry (D) are out of scope. This plan describes D so that 
 
 You pick the mode when you start a session (D3). Without a flag, the mode is `local`.
 
-This section uses herdr as the session manager. If D2 picks tuios, the same steps apply with the tuios commands (`tuios hosts add` in place of `herdr machine add`).
+This section uses herdr as the session manager. If D2 had picked tuios, the same steps would apply with the tuios commands (`tuios hosts add` in place of `herdr machine add`).
 
 ### Mode `local` (B)
 
@@ -482,21 +482,19 @@ Operations notes: `docs/services.md` § 6 Agent session archive, in the private 
 In the flake (2026-10-26):
 
 - `mini-nix/services/agent-host.nix` (flag `miniAgentHost`) caps jadee's user slice on mini: `MemoryHigh` 8G, `MemoryMax` 10G. herdr and tuios start their server from the first client, so they have no service unit of their own.
-- `data/agents/global/settings.json` has the tuios hooks for Claude Code (`tuios agent-hook claude-code --integration 3`) next to the herdr `SessionStart` hook. They were made with `tuios integration install claude-code --no-skill` against a copy (`CLAUDE_CONFIG_DIR`), because the installer writes through the symlink into the checkout. Outside a tuios pane, the hook exits 0 after about 10 ms and prints nothing.
+- `data/agents/global/settings.json` had the tuios hooks for Claude Code (`tuios agent-hook claude-code --integration 3`). They were removed with tuios on 2026-12-26. They were made with `tuios integration install claude-code --no-skill` against a copy (`CLAUDE_CONFIG_DIR`), because the installer wrote through the symlink into the checkout. Outside a tuios pane, the hook exited 0 after about 10 ms and printed nothing.
 
 Set up mini once, in an SSH shell on mini. These steps write runtime files, not flake files:
 
 1. Log in to the agents: `claude`, then `codex login`. pi and omp use the provider keys from the sops session env.
 2. Install the herdr integrations: `herdr integration install claude`, then the same for `pi`, `omp`, and `codex`. They write into `~/.claude/hooks`, `~/.pi/agent/extensions`, `~/.omp/agent/extensions`, and `~/.codex`.
 3. Make sure that `git -C ~/git/flake status` shows no change. The herdr entry for Claude is already in `settings.json`.
-4. Install the tuios integrations: `tuios integration install pi omp codex --no-skill`. Do not install `claude-code` (its hooks are in the flake) or `hermes` (hermes runs as a service, not in a pane).
-5. Clone a test repo into `~/git/<repo>`.
+4. Clone a test repo into `~/git/<repo>`.
 
 Set up each laptop once:
 
-6. `herdr machine add mini`. It asks before it installs or replaces anything on mini.
-7. `tuios hosts add mini mini`, then `tuios hosts test mini`.
-8. Phone: an SSH app to mini over the tailnet, then `herdr` or `tuios attach`.
+5. `herdr machine add mini`. It asks before it installs or replaces anything on mini.
+6. Phone: an SSH app to mini over the tailnet, then `herdr attach`.
 
 The `mini` ssh alias uses the LAN address. Away from home, use the tailnet name. Background connections over Tailscale SSH need D7 (an `accept` rule).
 
@@ -511,7 +509,7 @@ Trial: one week from the end of the setup. Run the same project on mini in both 
 | Memory of the server after one day (`systemctl show user-1000.slice -p MemoryCurrent`, and per process).     |       |       |
 | One view of desktop, framework, and mini (preview of Phase 4).                                               |       |       |
 
-After the trial, keep one tool. Remove the other from `modules/profiles/devenv/agents/default.nix` (and `darwin.nix`), its hooks from `settings.json`, and its integration files on each host (`herdr integration uninstall`, `tuios integration uninstall`).
+After the trial, keep one tool. Done 2026-12-26: herdr was kept and tuios was removed from `modules/profiles/devenv/agents/default.nix` and its hooks from `settings.json`. Remove tuios integration files and data on each host with `tuios integration uninstall` and by removing `~/.config/tuios` and `~/.local/share/tuios`.
 
 ### Phase 3: mode selection
 
