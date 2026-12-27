@@ -7,12 +7,26 @@ theme:
 symbolPreset: nerd
 statusLine:
   preset: custom
-  separator: powerline
+  leftSegments:
+    - model
+    - mode
+    - path
+    - git
+    - pr
+  rightSegments:
+    - session_name
+    - token_total
+    - usage
+    - context_pct
+  segmentOptions:
+    usage:
+      showResetCredits: false
+  separator: pipe
   sessionAccent: false
   showHookStatus: true
   compactThinkingLevel: true
   transparent: true
-  contextLine: embedded
+  contextLine: percentage
 terminal:
   showImages: true
   showProgress: true
@@ -166,15 +180,14 @@ prewalk:
 contextPromotion:
   enabled: false
 composer:
-  shape: rule
-  tokenRate: true
-  providerIcon: true
+  shape: band
+  tokenRate: false
+  providerIcon: false
   bar:
     - mode
     - time_spent
     - path
     - git
-    - pr
     - usage
     - cache_hit
 codexResets:
