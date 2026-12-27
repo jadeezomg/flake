@@ -101,11 +101,13 @@ window-rule {
 }
 
 // Herdr.app draws its own translucent panes, like Noctalia's surfaces.
+// Without draw-border-with-background false, niri paints its opaque border
+// behind the window and hides the wallpaper.
 window-rule {
     match app-id="^herdr-app$"
+    draw-border-with-background false
     background-effect {
         blur true
-        xray false
     }
 }
 

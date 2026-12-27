@@ -1,8 +1,7 @@
-# Herdr.app (herdr-desktop) theme, built from the host palette variant.
-# Herdr reads every file in ~/.config/herdr-app/themes/ and derives the panel
-# colors that `colors` does not set. You pick the theme once in the theme
-# menu. Herdr saves that choice in the layout file, which it writes itself, so
-# this module does not own the layout.
+# Herdr.app (herdr-desktop) theme, built from the host palette variant, plus
+# the Noctalia layout and its cloned sheet-tabs mod. Herdr reads every file in
+# themes/ and derives the panel colors that `colors` does not set. Theme picks
+# and saved clicks live in layouts/.state/, which Herdr writes itself.
 {
   config,
   lib,
@@ -11,6 +10,8 @@
 }:
 let
   p = config.dotfiles.theme.palette;
+  inherit (config.lib.dotfiles) mkLiveSymlink;
+  herdrDir = "${config.dotfiles.flakeRoot}/modules/profiles/apps/terminals/herdr-app";
 in
 {
   # Herdr checks which agents are installed by running a POSIX script (`2>&1`)
@@ -34,6 +35,17 @@ in
     # offers omp even though herdr-core detects the process. Add it through the
     # table's own extension file.
     configFile = {
+      "herdr-app/layouts/noctalia.json" = mkLiveSymlink "${herdrDir}/layouts/noctalia.json";
+
+      "herdr-app/mods/sheet-tabs-noctalia/main.js" =
+        mkLiveSymlink "${herdrDir}/mods/sheet-tabs-noctalia/main.js";
+      "herdr-app/mods/sheet-tabs-noctalia/mod.json" =
+        mkLiveSymlink "${herdrDir}/mods/sheet-tabs-noctalia/mod.json";
+      "herdr-app/mods/sheet-tabs-noctalia/preview.svg" =
+        mkLiveSymlink "${herdrDir}/mods/sheet-tabs-noctalia/preview.svg";
+      "herdr-app/mods/sheet-tabs-noctalia/sidebar.js" =
+        mkLiveSymlink "${herdrDir}/mods/sheet-tabs-noctalia/sidebar.js";
+
       "herdr-app/programs.json".text = builtins.toJSON {
         programs = {
           omp = {

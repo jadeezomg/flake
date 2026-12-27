@@ -110,10 +110,11 @@ match.app_id = [ '^org\.wezfurlong\.wezterm$', 'ghostty', 'kitty', 'org\.gnome\.
 default_scrolling_extent = 0.4
 
 # Herdr.app draws its own translucent panes, like Noctalia's surfaces.
+# Ignore client blur requests so this rule controls blur, matching niri.
 [[window_rule]]
 match.app_id = '^herdr-app$'
 blur = true
-blur_optimized = false
+blur_client_requests = false
 
 [[window_rule]]
 match.app_id = 'steam'
