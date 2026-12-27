@@ -40,9 +40,9 @@
 		"type": "github",
 		"owner": "ardia-browser",
 		"repo": "ardia",
-		"rev": "060d62140b794a34aa1df8b30a333b9eea3ff817",
-		"narHash": "sha256-PDCX+CTqt0b65AcjcKnUHb37gXV506r/JKWghI1Akno=",
-		"lastModified": 1798322838,
+		"rev": "7f1a58bebf32e39d4011fdb47cc287922e6e869e",
+		"narHash": "sha256-BIG3OAsbpavnBCnvYtHPk5baKz6JCRB7fvkgQL2MOHY=",
+		"lastModified": 1798327439,
 		"public": true
 	},
 	"corecycler": {
@@ -142,12 +142,12 @@
 		"type": "github",
 		"owner": "homebrew",
 		"repo": "homebrew-core",
-		"rev": "4cdd2de45e16189c408baad4bf09dc95e56c5d7a",
-		"narHash": "sha256-/+xjTeTLjq50k6SHA/GGJSAowouEy6xj9ljAlH1sOSY=",
-		"lastModified": 1798322396,
+		"rev": "930c3501474160f277b56bbbe055516043f0aa9a",
+		"narHash": "sha256-rs4SYlwyUWhg4Ox8oMEhTxr4PPFavx73CJExTCfD9mQ=",
+		"lastModified": 1798326920,
 		"archive": {
-			"hash": "sha256-JOpDJt+0X7tK/e+nRpyVSFkX23XSSCJXdrE3rFayios=",
-			"outHash": "sha256-fUakC1idaOAa6FyIMj3wNjnXWPdLqccnuJTpX3d6BhU="
+			"hash": "sha256-e4hBGqRd9Lkx2Abjr+oB8KcWt+Mj34xheSu8w34qUpM=",
+			"outHash": "sha256-WHMYrCcBHCoru39yrbLP32gXy2caPtP7VsYtuwGB2fQ="
 		},
 		"public": true
 	},
@@ -155,12 +155,12 @@
 		"type": "github",
 		"owner": "soirihiroka",
 		"repo": "homebrew-tap",
-		"rev": "25776940161299afdea06c36541d5e5c19e15bca",
-		"narHash": "sha256-vP+bPpweAKwVUfMKbQ6BbQkRArnOpTHxdOWwPJN0tXA=",
-		"lastModified": 1798317765,
+		"rev": "52f4a4eaa365d193ddb638ceb20597f8755c2051",
+		"narHash": "sha256-YBiBV252x/UImyc6kPCDMZLzhiS/cdcXsvMBiECrrqA=",
+		"lastModified": 1798323345,
 		"archive": {
-			"hash": "sha256-3SiF9A2D18mYDRAQM0PijKCvHlLRMAd9g0z61XeCuO4=",
-			"outHash": "sha256-abGcrpsUu7ZXw6v7XIN3SYGdEJyirewLJO7id+6l8sA="
+			"hash": "sha256-g16YwKUNEM1u0OsNI+A8V6bRlHBb78bUp3LukRtHDrc=",
+			"outHash": "sha256-PfssBYd0aYCERFJPWbKI9N3YnlCySTdlT57xHYCnLb8="
 		},
 		"public": true
 	},
