@@ -74,9 +74,9 @@
       default = "confirm";
     };
 
-    # External access: require approval. Prefer the funnel CLIs documented in
-    # data/agents/global/AGENTS.md (kagi, ctx7) — they have stable
-    # network shape, persistent caching, and known auth.
+    # External access: require approval. Prefer the funnel CLI documented in
+    # data/agents/global/AGENTS.md (kagi) — it has stable network shape,
+    # persistent caching, and known auth.
     fetch = {
       default = "confirm";
     };
@@ -88,7 +88,7 @@
     "mcp:context7-mcp:resolve-library-id" = {
       default = "allow";
     };
-    "mcp:context7-mcp:get-library-docs" = {
+    "mcp:context7-mcp:query-docs" = {
       default = "allow";
     };
   };

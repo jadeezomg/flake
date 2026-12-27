@@ -12,7 +12,7 @@ Project-only skills for this repository.
 
 - Use `.agents/skills/<name>/SKILL.md` only for skills that make sense inside this flake.
 - `.claude/skills` symlinks to `.agents/skills` for Claude Code discovery.
-- Global skills live in `~/git/flake-agents/skills/`, deployed by skillshare. The flake links package-shipped skills (`herdr-core`, `terminal-browser`, `tuicr`) from `modules/profiles/devenv/agents/skillshare.nix`.
+- Global skills live in `~/git/flake-agents/skills/`, deployed by skillshare. The flake links package-shipped skills (`agentsview-finding-history`, `context7-mcp`, `herdr-core`, `just`, `terminal-browser`, `tuicr`) from `modules/profiles/devenv/agents/skillshare.nix`.
 - Keep `SKILL.md` concise; add sibling reference files only when needed.
 
 ## Structure skills

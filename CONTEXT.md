@@ -24,7 +24,7 @@ A nono profile defining the sandbox capabilities for one agent. Materialized by 
 _Avoid_: "agent config" (overloaded with the agent's own runtime settings)
 
 **Tool profile** (deferred):
-A nono profile wrapping a single human-invoked CLI (`kagi`, `ctx7`) with only the credential it needs. Tracked as future work in ADR-0001; today these CLIs run unsandboxed and read keys from session env.
+A nono profile wrapping a single human-invoked CLI (`kagi`) with only the credential it needs. Tracked as future work in ADR-0001; today this CLI runs unsandboxed and reads keys from session env.
 _Avoid_: "CLI sandbox"
 
 **Broker**:

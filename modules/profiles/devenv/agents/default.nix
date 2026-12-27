@@ -50,7 +50,6 @@ dotfilesLib.mkProfile {
       kagi-cli
 
       # nixpkgs
-      ctx7
       context7-mcp
       # herdr-core (`hc`): runs terminals and agents headless and keeps them
       # alive.

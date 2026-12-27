@@ -64,7 +64,9 @@ let
   # setup links them into the global skill directories next to skillshare's
   # links; skillshare merge mode preserves these local links.
   packageSkills = {
+    context7-mcp = "${pkgs.context7-mcp}/share/skills/context7-mcp/context7-mcp";
     herdr-core = "${pkgs.herdr-core}/share/skills/herdr-core/herdr-core";
+    just = "${pkgs.just}/share/skills/just/just";
     terminal-browser = "${pkgs.llm-agents.terminal-browser}/lib/terminal-browser/skills/default/terminal-browser";
     # A bare store path would name the skill after its hash, so the skill sits in $out/tuicr.
     tuicr = "${tuicrSkill}/tuicr";
@@ -77,12 +79,20 @@ let
 
   packageSkillActions = lib.concatMap (
     base:
-    map (name: {
-      inherit name;
-      target = "${home}/${base}/${name}";
-      source = packageSkills.${name};
-      backup = "${apmBackupDir}/${lib.replaceStrings [ "/" ] [ "-" ] "${base}/${name}"}";
-    }) (lib.attrNames packageSkills)
+    let
+      action = name: source: {
+        inherit name source;
+        target = "${home}/${base}/${name}";
+        backup = "${apmBackupDir}/${lib.replaceStrings [ "/" ] [ "-" ] "${base}/${name}"}";
+      };
+      agentsviewSource =
+        if base == ".claude/skills" then
+          "${pkgs.llm-agents.agentsview}/share/agentsview/skills/claude/agentsview-finding-history"
+        else
+          "${pkgs.llm-agents.agentsview}/share/agentsview/skills/agents/agentsview-finding-history";
+    in
+    map (name: action name packageSkills.${name}) (lib.attrNames packageSkills)
+    ++ [ (action "agentsview-finding-history" agentsviewSource) ]
   ) skillTargets;
 
   installPackageSkill = item: ''
@@ -190,6 +200,10 @@ lib.mkMerge [
         syncScript
       ];
       sessionVariables.SKILLSHARE_CONFIG = skillshareConfig;
+      file = {
+        ".claude/agents/agentsview-search-conversations.md".source =
+          "${pkgs.llm-agents.agentsview}/share/agentsview/skills/claude/agentsview-search-conversations.md";
+      };
       activation.packageSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${lib.concatMapStringsSep "\n" installPackageSkill packageSkillActions}
         ${oldTuicrCleanup}
