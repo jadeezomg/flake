@@ -260,6 +260,13 @@ order = [ "default", "side", "laptop" ]
 [battery.device."/org/freedesktop/UPower/devices/battery_hidpp_battery_0"]
 warning_threshold = 15
 
+[calendar]
+enabled = true
+
+    [calendar.account.personal_google]
+    color = "primary"
+    type = "google"
+
 [control_center]
 hidden_tabs = []
 
