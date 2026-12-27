@@ -143,9 +143,6 @@ url = "github:xddxdd/nix-cachyos-kernel/release"
 [inputs.corecycler]
 url = "github:Daaboulex/linux-corecycler"
 
-[inputs.corecycler.follows]
-nixpkgs = "nixpkgs"
-
 [inputs.llm-agents]
 url = "github:numtide/llm-agents.nix"
 
