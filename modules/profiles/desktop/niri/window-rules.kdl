@@ -100,6 +100,15 @@ window-rule {
     default-column-width { proportion 0.4; }
 }
 
+// Herdr.app draws its own translucent panes, like Noctalia's surfaces.
+window-rule {
+    match app-id="^herdr-app$"
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
 layer-rule {
     match namespace="vicinae"
 

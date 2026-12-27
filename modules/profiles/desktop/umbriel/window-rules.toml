@@ -109,6 +109,12 @@ blur = true
 match.app_id = [ '^org\.wezfurlong\.wezterm$', 'ghostty', 'kitty', 'org\.gnome\.NautilusPreviewer' ]
 default_scrolling_extent = 0.4
 
+# Herdr.app draws its own translucent panes, like Noctalia's surfaces.
+[[window_rule]]
+match.app_id = '^herdr-app$'
+blur = true
+blur_optimized = false
+
 [[window_rule]]
 match.app_id = 'steam'
 match.title = '^notificationtoasts_\d+_desktop$'
