@@ -44,14 +44,18 @@ in
 
       "herdr-app/layouts/noctalia.json" = mkLiveSymlink "${herdrDir}/layouts/noctalia.json";
 
+      # Herdr's mod loader rejects an imported JS module whose realpath is
+      # outside the mod folder, so sidebar.js cannot be a symlink: "./sidebar.js"
+      # would resolve into the checkout. The entry files stay live symlinks;
+      # the activation below copies the imported modules beside them, and
+      # Herdr writes its generated jsconfig.json and gpui-kit.d.ts into that
+      # real folder instead of the repo.
       "herdr-app/mods/sheet-tabs-noctalia/main.js" =
         mkLiveSymlink "${herdrDir}/mods/sheet-tabs-noctalia/main.js";
       "herdr-app/mods/sheet-tabs-noctalia/mod.json" =
         mkLiveSymlink "${herdrDir}/mods/sheet-tabs-noctalia/mod.json";
       "herdr-app/mods/sheet-tabs-noctalia/preview.svg" =
         mkLiveSymlink "${herdrDir}/mods/sheet-tabs-noctalia/preview.svg";
-      "herdr-app/mods/sheet-tabs-noctalia/sidebar.js" =
-        mkLiveSymlink "${herdrDir}/mods/sheet-tabs-noctalia/sidebar.js";
 
       # Herdr's built-in program table now includes omp with its icon, tile,
       # colors and match entry. Keep only the local short display name.
@@ -126,5 +130,23 @@ in
     else
       echo "herdr-app: $settings is not valid JSON; skipping policy defaults" >&2
     fi
+  '';
+
+  # Herdr rejects module imports that resolve outside the mod folder, so the
+  # imported JS modules must be real files there. The entry files are live
+  # symlinks from xdg.configFile; copy every other JS module afterwards.
+  home.activation.herdrAppMod = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    export PATH=${lib.makeBinPath [ pkgs.coreutils ]}:$PATH
+    modDir=${lib.escapeShellArg "${config.xdg.configHome}/herdr-app/mods/sheet-tabs-noctalia"}
+    srcDir=${lib.escapeShellArg "${herdrDir}/mods/sheet-tabs-noctalia"}
+    $DRY_RUN_CMD mkdir -p "$modDir"
+    for file in "$srcDir"/*.js; do
+      name=$(basename "$file")
+      if [ "$name" = "main.js" ]; then
+        continue
+      fi
+      $DRY_RUN_CMD rm -f "$modDir/$name"
+      $DRY_RUN_CMD cp "$file" "$modDir/$name"
+    done
   '';
 }
