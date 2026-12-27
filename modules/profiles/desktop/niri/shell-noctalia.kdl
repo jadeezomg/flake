@@ -2,10 +2,10 @@
 include "keybinds-noctalia.kdl"
 
 window-rule {
-  // Rounded corners for a modern look.
-  geometry-corner-radius 5
+  // 0px right-angle architecture.
+  geometry-corner-radius 0
 
-  // Clips window contents to the rounded corner boundaries.
+  // Clips window contents to the window geometry.
   clip-to-geometry true
 }
 

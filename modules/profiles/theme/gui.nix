@@ -15,6 +15,27 @@ let
   # Wallpaper/image data lives in ./wallpapers and ./images; the live
   # symlinks below expose them under ~/Pictures.
   assetsDir = "${config.dotfiles.flakeRoot}/modules/profiles/theme";
+
+  palette = config.dotfiles.theme.palette;
+
+  # Stylix's Noctalia target maps mPrimary = base0D, mSecondary = base0E,
+  # mTertiary/mHover = base0C, and mError = base08. The base16 slots are the
+  # blue, magenta, cyan, and cream accents every other app uses. Override those
+  # slots for Noctalia only: the shell accents are the palette greens and
+  # errors use the ANSI red. Keep the base16 scheme itself unchanged so the
+  # terminals and other Stylix targets keep their semantic colors.
+  noHash = lib.removePrefix "#";
+  noctaliaPaletteColors = {
+    base08 = noHash palette.ansi-red;
+    base0C = noHash palette.ansi-green;
+    base0D = noHash palette.ansi-bright-green;
+    base0E = noHash palette.ansi-green;
+  };
+  # The Stylix Noctalia target reads colors.withHashtag, so the override must
+  # patch that nested view too; a top-level baseXX override alone is ignored.
+  noctaliaPaletteOverride = noctaliaPaletteColors // {
+    withHashtag = lib.mapAttrs (_: v: "#${v}") noctaliaPaletteColors;
+  };
 in
 {
   stylix = {
@@ -38,6 +59,8 @@ in
     image = ./wallpapers/wallpaper.jpg;
 
     targets = {
+      noctalia.colors.override = noctaliaPaletteOverride;
+
       gtk = {
         enable = true;
         # GTK apps draw their own translucent background, so the compositor

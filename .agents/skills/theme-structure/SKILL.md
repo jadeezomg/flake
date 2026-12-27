@@ -26,9 +26,9 @@ These files repeat the hex values by hand. A palette change must update all of t
 
 - `scripts/src/flake_scripts/lib/palette.py` (Rich styles for the Python scripts).
 - `data/agents/omp/themes/birds-of-paradise.json` (OMP agent theme).
-- `modules/profiles/desktop/niri/config.kdl` (focus ring `active-color` and `inactive-color`).
-- `modules/profiles/desktop/umbriel/config.toml` (`colors.border.focused`, the brown `bg-primary`).
-- `modules/profiles/desktop/umbriel/outputs-desktop.toml` and `outputs-framework.toml` (`colors.border.unfocused`, the black variant's `bg-primary`).
+- `modules/profiles/desktop/niri/config.kdl` (focus ring `active-color` = `ansi-bright-green` and `inactive-color` = `sidebar-border`; border `active-color`/`inactive-color` = `sidebar-border` and `urgent-color` = `accent-red`).
+- `modules/profiles/desktop/umbriel/config.toml` (`colors.border.focused` = `ansi-bright-green`).
+- `modules/profiles/desktop/umbriel/outputs-desktop.toml` and `outputs-framework.toml` (`colors.border.unfocused` = `sidebar-border`).
 
 ## Theme profile split (`modules/profiles/theme/`)
 

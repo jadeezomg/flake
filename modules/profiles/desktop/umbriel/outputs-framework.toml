@@ -1,11 +1,10 @@
 # Port of niri/outputs-framework.kdl. Umbriel has no per-output struts, so
 # the top strut is not ported.
 
-# This host uses the black palette variant (hosts/framework/profiles.nix), so
-# inactive windows get its main background (bg-primary #110c0b), fully opaque.
-# config.toml sets the brown border of the active window.
+# Inactive windows get the structural border in sidebar-border, fully opaque.
+# config.toml sets the bright-green border of the active window.
 [colors.border]
-unfocused = "#110c0bff"
+unfocused = "#6a4d32ff"
 
 # Window sizes in thirds (Mod+R)
 [layout]

@@ -53,6 +53,13 @@ in
   })
 ]
 ++ lib.optionals isLinux [
+  # Noctalia comes from its flake input so the package matches the pinned home
+  # module; nixpkgs' copy lags at 5.7.0. The next overlay patches the controls.
+  inputs.noctalia.overlays.default
+  (import ./noctalia-control-radii.nix {
+    inherit lib;
+    expiry = expiryFor "noctalia-control-radii";
+  })
   (import ./mission-center-nvtop-path.nix {
     inherit lib;
     expiry = expiryFor "mission-center-nvtop-path";

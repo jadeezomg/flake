@@ -54,7 +54,7 @@ layout {
         width 10
         gap -20
         gaps-between-tabs 15
-        corner-radius 3
+        corner-radius 0
         length total-proportion=0.10
         position "top"
         hide-when-single-tab
@@ -106,7 +106,7 @@ layout {
         // off
 
         // How many logical pixels the ring extends out from the windows.
-        width 3
+        width 2
 
         // Colors can be set in a variety of ways:
         // - CSS named colors: "red"
@@ -114,15 +114,16 @@ layout {
         // - CSS-like notation: "rgb(255, 127, 0)", rgba(), hsl() and a few others.
 
         // Color of the ring on the active monitor.
-        // Using accent-blue from Birds of Paradise theme
-        active-color "#372725"
+        // Signal blade: ansi-bright-green from Birds of Paradise theme,
+        // matching Noctalia's primary accent.
+        active-color "#a3ddc6"
 
         // Color of the ring on inactive monitors.
         //
         // The focus ring only draws around the active window, so the only place
         // where you can see its inactive-color is on other monitors.
-        // Using bg-tertiary from Birds of Paradise theme
-        inactive-color "#372725"
+        // Using sidebar-border from Birds of Paradise theme.
+        inactive-color "#6a4d32"
 
         // You can also use gradients. They take precedence over solid colors.
         // Gradients are rendered the same as CSS linear-gradient(angle, from, to).
@@ -147,13 +148,14 @@ layout {
         // off
 
         width 1
-        // Colors are managed by noctalia-shell via stylix
-        // active-color "#ffc87f"
-        // inactive-color "#111111"
+        // 1px structural hairline around every window. The 2px signal blade
+        // focus ring stays the active indicator.
+        active-color "#6a4d32"
+        inactive-color "#6a4d32"
 
         // Color of the border around windows that request your attention.
-        // Colors are managed by noctalia-shell via stylix
-        // urgent-color "#9b0000"
+        // Using accent-red from Birds of Paradise theme.
+        urgent-color "#A40042"
 
         // Gradients can use a few different interpolation color spaces.
         // For example, this is a pastel rainbow gradient via in="oklch longer hue".
@@ -165,8 +167,8 @@ layout {
 
     // You can enable drop shadows for windows.
     shadow {
-        // Enable shadows for depth and visual separation
-        on
+        // Hairline borders and tonal zones carry depth; no soft shadows.
+        off
 
         // By default, the shadow draws only around its window, and not behind it.
         // Uncomment this setting to make the shadow draw behind its window.

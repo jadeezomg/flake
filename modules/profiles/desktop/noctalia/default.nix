@@ -8,7 +8,6 @@
 let
   inherit (config.lib.dotfiles) mkLiveSymlink;
 
-  noctaliaPkg = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
   extraPackages = import ./extra-packages.nix { inherit pkgs; };
 
   hostSettingsFile = host.noctaliaSettingsFile or "settings.toml";
@@ -29,7 +28,7 @@ in
 
   programs.noctalia = {
     enable = true;
-    package = noctaliaPkg;
+    package = pkgs.noctalia;
     extraPackages = extraPackages;
     systemd.enable = false;
     checkConfig = true;

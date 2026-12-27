@@ -1,13 +1,11 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
   ...
 }:
 let
   cfg = config.dotfiles.profiles.desktop;
-  noctaliaPkg = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   imports = [
@@ -38,7 +36,7 @@ in
 
       noctalia = {
         enable = true;
-        package = noctaliaPkg;
+        package = pkgs.noctalia;
         systemd.enable = false;
         recommendedServices.enable = false;
       };

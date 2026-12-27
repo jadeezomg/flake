@@ -121,8 +121,7 @@ match.app_id = 'steam'
 match.title = '^notificationtoasts_\d+_desktop$'
 default_position = { x = 10, y = 10, anchor = "top_right" }
 
-# niri also set geometry-corner-radius 15 here, but the shell rule (5) loaded
-# later and won. These apps keep the global corner_radius from shell.toml.
+# These apps keep the global square corner_radius from shell.toml.
 # GNOME apps and Ghostty get their blur from the GTK rule above.
 [[window_rule]]
 match.app_id = [ 'zen', 'dev\.zed\.Zed' ]

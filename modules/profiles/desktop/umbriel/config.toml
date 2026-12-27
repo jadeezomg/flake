@@ -57,12 +57,12 @@ gap = 10
 
 [appearance]
 prefer_no_csd = true
-# niri focus-ring width
-border_width = 3
+# niri focus-ring width: 2px signal blade
+border_width = 2
 
     # niri shadow {}. Umbriel has no spread.
     [appearance.shadow]
-    enabled = true
+    enabled = false
     softness = 30
     offset_x = 0
     offset_y = 5
@@ -82,10 +82,11 @@ border_width = 3
 [colors]
 shadow = "#00000080"
 
-    # The active window gets the brown palette background (bg-primary #372725),
-    # fully opaque. The host file sets the unfocused color.
+    # The active window gets the 2px signal blade in ansi-bright-green,
+    # fully opaque, matching Noctalia's primary accent. The host file sets the
+    # unfocused color.
     [colors.border]
-    focused = "#372725ff"
+    focused = "#a3ddc6ff"
 
 # niri hot-corners top-right. Umbriel hot corners apply to every output.
 [hot_corners.top_right]

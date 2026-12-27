@@ -8,8 +8,8 @@ order = [ "default", "side", "laptop" ]
 
     [bar.default]
     background_opacity = 0.8
-    border = "on_secondary"
-    border_width = 3.0
+    border = "outline_variant"
+    border_width = 1.0
     capsule_radius = 0
     capsule_thickness = 0.7
     center = [ "group:g3" ]
@@ -21,6 +21,7 @@ order = [ "default", "side", "laptop" ]
     padding = 20
     radius = 0
     reserve_space = false
+    shadow = false
     show_on_workspace_switch = false
     start = [ "status", "group:g1", "widget" ]
     thickness = 25
@@ -82,8 +83,8 @@ order = [ "default", "side", "laptop" ]
 
     [bar.laptop]
     background_opacity = 0.8
-    border = "on_secondary"
-    border_width = 3.0
+    border = "outline_variant"
+    border_width = 1.0
     capsule_radius = 0
     capsule_thickness = 0.7
     center = [ "active_window" ]
@@ -94,6 +95,7 @@ order = [ "default", "side", "laptop" ]
     padding = 20
     radius = 0
     reserve_space = true
+    shadow = false
     show_on_workspace_switch = false
     start = [ "status_2", "group:g1", "group:g6", "media" ]
     thickness = 25
@@ -180,6 +182,8 @@ order = [ "default", "side", "laptop" ]
 
     [bar.side]
     background_opacity = 0.7
+    border = "outline_variant"
+    border_width = 1.0
     capsule_radius = 0
     capsule_thickness = 0.7
     center = [ "group:g4" ]
@@ -189,6 +193,7 @@ order = [ "default", "side", "laptop" ]
     margin_ends = 10
     padding = 6
     radius = 0
+    shadow = false
     start = [ "group:g5", "group:g2", "group:g3" ]
     thickness = 45
 
@@ -340,12 +345,13 @@ widget_order = [ "desktop-widget-0000000000000001", "desktop-widget-000000000000
 
 [dock]
 background_opacity = 0.8
-border = "on_secondary"
-border_width = 3.0
+border = "outline_variant"
+border_width = 1.0
 concave_edge_corners = false
 enabled = true
 pinned = [ "org.gnome.Nautilus", "steam", "zen-twilight", "dev.zed.Zed", "kitty" ]
 radius = 0
+shadow = false
 show_dots = true
 
     [dock.monitor.DP-1]
@@ -446,10 +452,10 @@ widget_order = [
         [lockscreen_widgets.widget."lockscreen-login-box@DP-2".settings]
         background_color = "surface_container"
         background_opacity = 0.88
-        background_radius = 12.0
+        background_radius = 0.0
         center_password_text = false
         input_opacity = 1.0
-        input_radius = 6.0
+        input_radius = 0.0
         layout = "regular"
         show_caps_lock = true
         show_keyboard_layout = true
@@ -475,10 +481,10 @@ widget_order = [
         [lockscreen_widgets.widget."lockscreen-login-box@DP-3".settings]
         background_color = "surface_container"
         background_opacity = 0.88
-        background_radius = 12.0
+        background_radius = 0.0
         center_password_text = false
         input_opacity = 1.0
-        input_radius = 6.0
+        input_radius = 0.0
         layout = "regular"
         show_caps_lock = true
         show_keyboard_layout = true
@@ -504,10 +510,10 @@ widget_order = [
         [lockscreen_widgets.widget."lockscreen-login-box@DP-4".settings]
         background_color = "surface_container"
         background_opacity = 0.88
-        background_radius = 12.0
+        background_radius = 0.0
         center_password_text = false
         input_opacity = 1.0
-        input_radius = 6.0
+        input_radius = 0.0
         layout = "regular"
         show_caps_lock = true
         show_keyboard_layout = true
@@ -533,10 +539,10 @@ widget_order = [
         [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1".settings]
         background_color = "surface_container"
         background_opacity = 0.88
-        background_radius = 12.0
+        background_radius = 0.0
         center_password_text = false
         input_opacity = 1.0
-        input_radius = 6.0
+        input_radius = 0.0
         layout = "regular"
         show_caps_lock = true
         show_keyboard_layout = true
@@ -562,10 +568,10 @@ widget_order = [
         [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-2".settings]
         background_color = "surface_container"
         background_opacity = 0.88
-        background_radius = 12.0
+        background_radius = 0.0
         center_password_text = false
         input_opacity = 1.0
-        input_radius = 6.0
+        input_radius = 0.0
         layout = "regular"
         show_caps_lock = true
         show_keyboard_layout = true
@@ -591,10 +597,10 @@ widget_order = [
         [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
         background_color = "surface_container"
         background_opacity = 0.88
-        background_radius = 12.0
+        background_radius = 0.0
         center_password_text = false
         input_opacity = 1.0
-        input_radius = 6.0
+        input_radius = 0.0
         layout = "regular"
         show_caps_lock = true
         show_keyboard_layout = true
@@ -627,13 +633,17 @@ widget_order = [
         font_family = "Iosevka NF Thin"
 
 [notification]
-background_opacity = 0.5999999865889549
-border = false
+background_opacity = 0.88
+border = true
+border_color = "outline_variant"
+border_width = 1.0
 monitors = [ "HDMI-A-1", "eDP-1" ]
 
 [osd]
-background_opacity = 0.5999999865889549
-border = false
+background_opacity = 0.86
+border = true
+border_color = "outline_variant"
+border_width = 1.0
 monitors = [ "DP-1", "eDP-1" ]
 offset_y = 40
 
@@ -684,13 +694,16 @@ enabled = [
 [shell]
 app_icon_color = "secondary"
 avatar_path = "/home/jadee/Pictures/Images/L1410618-crop.jpeg"
-card_borders = false
+card_borders = true
 corner_radius_scale = 0.0
-input_borders = false
+input_borders = true
 password_style = "random"
+popup_borders = true
+popup_shadows = false
 
     [shell.animation]
-    speed = 1.5000000223517418
+    enabled = true
+    speed = 3.0000000447034836
 
     [shell.greeter_sync]
     auto_sync = true
@@ -700,22 +713,25 @@ password_style = "random"
     German = "de"
 
     [shell.panel]
-    borders = false
+    border_color = "outline_variant"
+    border_width = 1.0
+    borders = true
     clipboard_placement = "attached"
     floating_offset = 10
     polkit_placement = "attached"
+    shadow = false
     transparency_mode = "glass"
     wallpaper_placement = "attached"
 
     [shell.screen_corners]
-    enabled = true
+    enabled = false
     size = 15
 
     [shell.session]
     grid = true
 
     [shell.shadow]
-    alpha = 0.29999999329447746
+    alpha = 0.0
 
 [theme]
 builtin = "Gruvbox"
@@ -774,35 +790,49 @@ mirrored = false
 width = 150
 
 [widget.bar]
+font_family = "Iosevka Nerd Font"
 type = "icefish/phone-connect:bar"
 
 [widget.bar_2]
+font_family = "Iosevka Nerd Font"
 type = "icefish/phone-connect:bar"
 
 [widget.bar_3]
+font_family = "Iosevka Nerd Font"
 type = "icefish/phone-connect:bar"
 
 [widget.bar_4]
+font_family = "Iosevka Nerd Font"
 type = "icefish/phone-connect:bar"
 
 [widget.bar_5]
+font_family = "Iosevka Nerd Font"
 type = "icefish/phone-connect:bar"
 
+[widget.battery]
+font_family = "Iosevka Nerd Font"
+
 [widget.brightness]
+font_family = "Iosevka Nerd Font"
 show_label = false
 
 [widget.cat]
 type = "dotnetrob/cat:cat"
 
+[widget.clock]
+font_family = "Iosevka Nerd Font"
+
 [widget.control-center]
 glyph = "snowflake"
 
 [widget.cpu]
+font_family = "Iosevka Nerd Font"
 label_min_width = 30
 stat = "cpu_temp"
 visualization = "none"
 
 [widget.keyboard_layout]
+font_family = "Iosevka Nerd Font"
 
 [widget.launcher_2]
 type = "alexander/game-launcher:launcher"
@@ -820,10 +850,12 @@ show_label = false
 vpn_status = "both"
 
 [widget.network_rx]
+font_family = "Iosevka Nerd Font"
 label_min_width = 60
 visualization = "graph"
 
 [widget.network_tx]
+font_family = "Iosevka Nerd Font"
 label_min_width = 60
 visualization = "graph"
 
@@ -831,6 +863,7 @@ visualization = "graph"
 hide_inactive = true
 
 [widget.ram]
+font_family = "Iosevka Nerd Font"
 visualization = "none"
 
 [widget.recorder]
@@ -855,6 +888,7 @@ minimal = true
 workspace_label_placement = "inside"
 
 [widget.temp]
+font_family = "Iosevka Nerd Font"
 stat = "gpu_temp"
 visualization = "graph"
 
@@ -865,10 +899,12 @@ drawer_item_size = 20.0
 hidden = [ "Network" ]
 
 [widget.volume]
+font_family = "Iosevka Nerd Font"
 mute_color = "secondary"
 show_label = false
 
 [widget.weather]
+font_family = "Iosevka Nerd Font"
 show_condition = false
 
 [widget.widget]
