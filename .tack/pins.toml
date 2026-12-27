@@ -91,16 +91,8 @@ url = "github:0xc000022070/zen-browser-flake"
 nixpkgs = "nixpkgs"
 home-manager = "home-manager"
 
-# Patch: add spirv-headers to the whisper-cpp override used by with-local-ai.
-# nixpkgs added strictDeps to whisper-cpp, so shaderc's propagated
-# glslang/spirv-headers no longer reach CMake's SPIRV-Headers lookup.
-# Drop when Vicinae supplies spirv-headers itself.
 [inputs.vicinae]
 url = "github:vicinaehq/vicinae"
-patches = ["patches/vicinae/vicinae-spirv.patch"]
-
-[inputs.vicinae.follows]
-nixpkgs = "nixpkgs"
 
 [inputs.vicinae-extensions]
 url = "github:vicinaehq/extensions"
