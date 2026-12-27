@@ -12,6 +12,7 @@ dotfilesLib.mkProfile {
         icon = "pear-desktop";
         terminal = false;
         categories = [
+          "AudioVideo"
           "Audio"
           "Music"
           "Player"
