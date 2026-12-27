@@ -22,7 +22,7 @@ Use this skill for agent-facing files: `.agents/skills/`, `data/agents/**` (incl
 - Repo-specific skill bundles, such as `mattpocock/skills`, are not global. Each repo declares them in its own project setup. omp reads a project's `.claude/skills` by default (`skills.enableClaudeProject`). Do not install such a bundle as a global plugin: omp would load it in every repo.
 - omp does not see the claude.ai-synced plugins and skills (`~/.claude/plugins/synced/`, `~/.claude/skills/synced/`). They are not in `installed_plugins.json`.
 - Skillshare deploys `~/git/flake-agents/skills/` through the host profile. Linux writes the omp target (`~/.omp/agent/skills`), `universal` (`~/.agents/skills` for ardia and cua-driver), and claude (`~/.claude/skills` for ardia and cua-driver). Caya writes claude (all skills), omp (all skills except ardia and cua-driver), and universal (ardia and cua-driver).
-- Package-shipped skills stay owned by the flake packages. `modules/profiles/devenv/agents/skillshare.nix` links `terminal-browser` and `tuicr` into `~/.claude/skills`, `~/.agents/skills`, and `~/.omp/agent/skills`. Do not copy them into `~/git/flake-agents`.
+- Package-shipped skills stay owned by the flake packages. `modules/profiles/devenv/agents/skillshare.nix` links `herdr-core`, `terminal-browser`, and `tuicr` into `~/.claude/skills`, `~/.agents/skills`, and `~/.omp/agent/skills`. Do not copy them into `~/git/flake-agents`.
 - Never edit installed copies under `~/.claude/skills/`, `~/.agents/skills/`, or `~/.omp/agent/skills/`. Skillshare and the flake activation own them.
 
 ## Skill shape
@@ -54,7 +54,7 @@ Ask: must this skill follow the user into unrelated repos?
 
 - `pkgs.skillshare` comes from the `skillshare` pin (`github:runkids/skillshare`) in `.tack/pins.toml` and its overlay in `parts/overlays/default.nix`. It is not in nixpkgs.
 - The module sets `SKILLSHARE_CONFIG` to `~/git/flake-agents/profiles/linux/config.yaml` on Linux and `.../profiles/caya/config.yaml` on Darwin.
-- `skillshare-sync` pulls `~/git/flake-agents` when it has a remote and runs `skillshare sync --all --plugins`. On Linux a systemd user service runs it at login and a daily timer runs it again. On Darwin a launchd agent runs it at login and every 86400 seconds. A flake switch does not run skillshare.
+- `skillshare-sync` clones the public `jadeezomg/flake-agents` repo into `~/git/flake-agents` when missing, adds `origin` when absent, pulls, and runs `skillshare sync --all --plugins`. On Linux a systemd user service runs it at login and a daily timer runs it again. On Darwin a launchd agent runs it at login and every 86400 seconds. A flake switch does not run skillshare.
 - The sync script detects the old APM lock (`~/.apm/apm.lock.yaml`) once. On that first run it replaces APM's unmanaged MCP entries with `skillshare sync mcp --replace-entry`, runs `skillshare sync --all --plugins --force` to replace APM skill copies, and writes `~/.local/state/skillshare/apm-cutover`. Skillshare keeps backups of replaced files.
 - The package-skill activation moves old APM package-skill copies, including hashed tuicr directories, into `~/.local/state/skillshare/apm-backup` before it creates the new store links.
 - `tuicrSkill` patches the herdr launcher inside the tuicr package skill for nu and carries a `dotfilesLib.expiry` guard in `skillshare.nix`. Check its reason when tuicr changes.

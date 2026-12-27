@@ -1,9 +1,10 @@
 # Skillshare deploys global skills and MCP servers from ~/git/flake-agents.
 #
 # The repo owns the skills and profiles. The flake owns the skillshare binary,
-# SKILLSHARE_CONFIG, and the login/daily sync. A flake switch does not deploy
-# the repo's skills itself. The first sync after the APM cutover also replaces
-# APM's MCP entries and skill copies; skillshare backs up what it replaces.
+# SKILLSHARE_CONFIG, the login/daily sync, and bootstraps the checkout from the
+# public repo when missing. A flake switch does not deploy the repo's skills
+# itself. The first sync after the APM cutover also replaces APM's MCP entries
+# and skill copies; skillshare backs up what it replaces.
 {
   config,
   dotfilesLib,
@@ -15,6 +16,7 @@
 let
   home = config.home.homeDirectory;
   agentsRepo = "${home}/git/flake-agents";
+  agentsRepoUrl = "https://github.com/jadeezomg/flake-agents.git";
   profile = if isDarwin then "caya" else "linux";
   skillshareConfig = "${agentsRepo}/profiles/${profile}/config.yaml";
 
@@ -62,6 +64,7 @@ let
   # setup links them into the global skill directories next to skillshare's
   # links; skillshare merge mode preserves these local links.
   packageSkills = {
+    herdr-core = "${pkgs.herdr-core}/share/skills/herdr-core/herdr-core";
     terminal-browser = "${pkgs.llm-agents.terminal-browser}/lib/terminal-browser/skills/default/terminal-browser";
     # A bare store path would name the skill after its hash, so the skill sits in $out/tuicr.
     tuicr = "${tuicrSkill}/tuicr";
@@ -115,12 +118,29 @@ let
     text = ''
       set -euo pipefail
       repo=${lib.escapeShellArg agentsRepo}
+      url=${lib.escapeShellArg agentsRepoUrl}
       config=${lib.escapeShellArg skillshareConfig}
       marker=${lib.escapeShellArg apmCutoverMarker}
 
-      if [ ! -d "$repo/.git" ]; then
-        echo "skillshare: missing git checkout at $repo; skipping sync" >&2
-        exit 0
+      if ! git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then
+        if [ -d "$repo" ] && [ -n "$(ls -A "$repo" 2>/dev/null || true)" ]; then
+          echo "skillshare: $repo exists but is not a git checkout; skipping sync" >&2
+          exit 0
+        fi
+        mkdir -p "$(dirname "$repo")"
+        echo "skillshare: cloning $url into $repo"
+        git clone --quiet "$url" "$repo"
+      fi
+
+      if ! git -C "$repo" remote get-url origin >/dev/null 2>&1; then
+        git -C "$repo" remote add origin "$url"
+        echo "skillshare: added origin $url"
+      fi
+
+      branch=$(git -C "$repo" symbolic-ref --quiet --short HEAD || true)
+      if [ -n "$branch" ] && ! git -C "$repo" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' >/dev/null 2>&1; then
+        git -C "$repo" fetch --quiet origin "$branch" || true
+        git -C "$repo" branch --quiet --set-upstream-to="origin/$branch" "$branch" 2>/dev/null || true
       fi
 
       export SKILLSHARE_CONFIG="$config"

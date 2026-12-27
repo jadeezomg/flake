@@ -104,6 +104,16 @@ flake/
 
 `parts/overlays/local-packages.nix` picks up each `packages/*` folder that has a `default.nix`.
 
+## Global agent skills
+
+Global agent skills, MCP servers, and skillshare profiles live in the public
+[jadeezomg/flake-agents](https://github.com/jadeezomg/flake-agents) repo. Each
+host keeps a checkout at `~/git/flake-agents`. The flake installs skillshare and
+its login/daily `skillshare-sync` timer. A switch does not run skillshare, but
+the sync script clones the repo on its first run if the checkout is missing and
+adds `origin` if it is absent. After that, each host pulls and syncs on login
+and on the daily timer.
+
 ## Scripts
 
 The Bash scripts in `scripts/shell/` back the Justfile, including the host-ops helpers (`flatten-dir.bash`, …). The `mini` command also runs `mini-*.bash` and `dns-sync.bash` from this checkout. `scripts/` is also a uv Python project. Its console entry points are in `pyproject.toml`: `symlink-check`, `update-packages`, `zen-sync` and `vorssaint-sync`. `scripts/README.md` has the details.
