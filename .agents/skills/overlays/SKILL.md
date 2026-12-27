@@ -31,6 +31,16 @@ Match the mechanism to what you are changing; an overlay only rewrites packages.
 
 Guards are independent of that choice: anything above except the last can carry one.
 
+## Check the other branches before writing a workaround
+
+Before cherry-picking an upstream fix or writing a local one, check whether a fixed build is already in the binary cache on another nixpkgs branch the flake pins:
+
+- `nixpkgs` -> `nixos-unstable`
+- `nixpkgs-small` -> `nixos-unstable-small`
+- `nixpkgs-stable` -> `nixos-26.11`
+
+Check each branch tip, not only the locked rev. Find the upstream fix, see whether a tip contains it (`gh api repos/NixOS/nixpkgs/compare/<fix>...<branch>`), evaluate the package from that rev, and query `https://cache.nixos.org/<hash>.narinfo` for its output path. A fix in a branch is not enough: the package's own output must be cached, and `nixos-unstable-small` does not build every package. If one is cached, bump that pin (`tack update <pin>`) and use `pkgs-small.<pkg>` or `pkgs-stable.<pkg>` instead of an overlay, with an expiry guard where applicable (see `flake-update`). If no cached branch has it, a local overlay is justified; keep its expiry guard and check the branches again when the pin moves.
+
 ## Every workaround expires
 
 A workaround exists because of some upstream state — an old version, a missing patch, a `broken` flag, a stale test. That state will change, and nothing tells us when. Overlays therefore rot: they stay in the tree years after nixpkgs fixed the thing, and one day the patch they apply actively breaks the build.
@@ -169,7 +179,7 @@ When one condition covers several packages, evaluate it per package (a small `gu
 
 1. `git add parts/overlays` before any eval — flakes only see tracked files.
 2. `flake fmt` after editing `.nix` files.
-3. **Before writing a workaround, check whether it is still needed.** Cheapest first: is the _unpatched_ upstream output already in the binary cache? If yes, Hydra built it — tests and all — and our override only forces a needless local rebuild.
+3. **Before writing a workaround, check whether it is still needed.** Cheapest first: is the _unpatched_ upstream output already in the binary cache, on this pin or another branch (see "Check the other branches")? If yes, Hydra built it — tests and all — and our override only forces a needless local rebuild.
 
 ```bash
 nix path-info --store https://cache.nixos.org "$(nix eval --raw <upstream drv>.outPath)"
