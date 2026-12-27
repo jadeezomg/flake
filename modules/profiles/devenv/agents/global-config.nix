@@ -54,6 +54,7 @@ in
 
     ".omp/agent/config.yml" = mkLiveSymlink agentFiles.ompConfig;
     ".omp/agent/themes/birds-of-paradise.json" = mkLiveSymlink agentFiles.ompTheme;
+    ".omp/agent/extensions/tool-gap" = mkLiveSymlink agentFiles.ompToolGap;
   };
 
   home.activation = {

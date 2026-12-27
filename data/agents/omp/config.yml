@@ -41,6 +41,8 @@ display:
       - request.rate
   toolActivity: concise
   stepSummaries: true
+extensionRenderers:
+  transcriptPresenters: true
 autoResume: true
 startup:
   checkUpdate: false

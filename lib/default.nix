@@ -97,6 +97,7 @@ in
     claudeTheme = "${root}/global/themes/dark-ansi-dock.json";
     ompConfig = "${root}/omp/config.yml";
     ompTheme = "${root}/omp/themes/birds-of-paradise.json";
+    ompToolGap = "${root}/omp/extensions/tool-gap";
   };
   sopsFile = ../secrets/secrets.yaml;
 }
