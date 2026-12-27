@@ -30,7 +30,6 @@ in
       "google-chrome"
 
       # --- Utilities ---
-      "handy" # Offline speech-to-text desktop app
       "soirihiroka/tap/shrimply" # Video editor (own tap)
     ];
 

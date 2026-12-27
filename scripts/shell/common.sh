@@ -126,15 +126,35 @@ clipboard_copy() {
 }
 
 # run_logged <title> <cmd...> — stream the command's output while capturing
-# it to a temp log. On failure, copy the cleaned log tail (ANSI/CR stripped)
-# to the clipboard for easy pasting, print the log path, and return the
-# command's exit code.
+# it to a temp log. On an interactive terminal, run the command inside a PTY
+# so terminal-aware tools such as nh's rom keep rendering their live tree;
+# the transcript is still teed to the log. On failure, copy the cleaned log
+# tail (ANSI/CR stripped) to the clipboard for easy pasting, print the log
+# path, and return the command's exit code.
 run_logged() {
   local title="$1"
   shift
   local log rc=0
   log="$(mktemp -t flake-log.XXXXXX)"
-  "$@" 2>&1 | tee "$log" || rc=$?
+  if [[ -t 1 && -t 2 && "${TERM:-}" != dumb ]] && command -v script >/dev/null 2>&1; then
+    local wrapper
+    wrapper="$(mktemp -t flake-cmd.XXXXXX)"
+    {
+      printf '#!/usr/bin/env bash\n'
+      printf 'exec'
+      printf ' %q' "$@"
+      printf '\n'
+    } >"$wrapper"
+    chmod 700 "$wrapper"
+    if [[ "$(uname -s 2>/dev/null)" == Darwin ]]; then
+      script -q /dev/null "$wrapper" 2>&1 | tee "$log" || rc=$?
+    else
+      script -q -e -c "$wrapper" /dev/null 2>&1 | tee "$log" || rc=$?
+    fi
+    rm -f "$wrapper"
+  else
+    "$@" 2>&1 | tee "$log" || rc=$?
+  fi
   if [[ $rc -ne 0 ]]; then
     local clean='cat'
     command -v sd >/dev/null 2>&1 && clean="sd '\x1b\[[0-9;?]*[a-zA-Z]' '' | sd '\r' ''"

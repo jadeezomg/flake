@@ -80,16 +80,6 @@ in
         libnotify
         nautilus
         xwayland-satellite
-        (symlinkJoin {
-          name = "handy";
-          # nixpkgs, not llm-agents: the llm-agents build pins an older glibc, so
-          # WebKit cannot load the host Mesa driver and the window stays blank.
-          paths = [ pkgs.handy ];
-          buildInputs = [ makeWrapper ];
-          postBuild = ''
-            wrapProgram $out/bin/handy --set GTK_THEME Adwaita:dark
-          '';
-        })
         (pkgs.stdenv.mkDerivation {
           pname = "wow-send-key";
           version = "0.1.0";

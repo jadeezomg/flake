@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   isDarwin ? false,
   lib,
   pkgs,
@@ -39,9 +40,11 @@ in
       {
         # The upstream module defaults this privileged wrapper on. Tie it to
         # the apps profile so headless hosts neither build nor install Vicinae.
+        # Match programs.vicinae.localAI.enable so the wrapper uses the same
+        # cached upstream package as the HM module.
         programs.vicinae.input-server = {
           inherit (cfg) enable;
-          package = pkgs.vicinae;
+          package = inputs.vicinae.packages.${pkgs.stdenv.hostPlatform.system}.with-local-ai;
         };
         programs.kdeconnect.enable = cfg.enable;
       }

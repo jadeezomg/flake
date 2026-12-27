@@ -31,8 +31,8 @@ stdenv.mkDerivation (finalAttrs: {
     # from this package. The glib setup hook moves it to gsettings-schemas.
     substituteInPlace nautilus_my_computer/main.py \
       --replace-fail \
-        'return Gio.Settings.new(SCHEMA_ID)' \
-        'return Gio.Settings.new_full(Gio.SettingsSchemaSource.new_from_directory("${placeholder "out"}/share/gsettings-schemas/${finalAttrs.finalPackage.name}/glib-2.0/schemas", Gio.SettingsSchemaSource.get_default(), False).lookup(SCHEMA_ID, False), None, None)'
+        'source = Gio.SettingsSchemaSource.get_default()' \
+        'source = Gio.SettingsSchemaSource.new_from_directory("${placeholder "out"}/share/gsettings-schemas/${finalAttrs.finalPackage.name}/glib-2.0/schemas", Gio.SettingsSchemaSource.get_default(), False)'
   '';
 
   nativeBuildInputs = [

@@ -17,11 +17,11 @@ binds {
     Mod+P hotkey-overlay-title="Proton Pass" { spawn "proton-pass"; }
     Mod+B hotkey-overlay-title="Blueman Manager" { spawn "blueman-manager"; }
 
-    Mod3+Space repeat=false hotkey-overlay-title="Handy: Toggle Transcription" {
-        spawn "handy" "--toggle-transcription";
+    Mod3+Space repeat=false hotkey-overlay-title="Vicinae: Toggle Dictation" {
+        spawn "vicinae" "dictation" "toggle";
     }
-    Mod3+Shift+Space repeat=false hotkey-overlay-title="Handy: Toggle Post-Processing" {
-        spawn "handy" "--toggle-post-process";
+    Mod+Shift+Space repeat=false hotkey-overlay-title="Vicinae: Toggle Dictation" {
+        spawn "vicinae" "dictation" "toggle";
     }
     // Whisp is a Flathub app, so there is no `whisp` binary.
     // `flatpak kill` exits 1 when the app is not running, so `||` launches it.

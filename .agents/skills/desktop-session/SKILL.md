@@ -108,7 +108,7 @@ Before a commit, follow these rules:
 - `noctalia/extra-packages.nix` holds plugin runtime dependencies only. They reach Noctalia through `programs.noctalia.extraPackages`, not `home.packages`. A tool needed in an interactive shell belongs in a shell profile instead.
 - `noctalia/default.nix`: an app that saves with write-temp-then-rename replaces a live link with a plain file. `symlink-check` then reports a regular file.
 - `gnome/home.nix`: do not add `Environment=PATH=...` to the `noctalia` unit. systemd does not expand `$PATH` there, and the session buttons stop working.
-- `desktop/default.nix`: keep `handy` from nixpkgs, not llm-agents (the window stays blank). Keep `KITTY_WAYLAND_DETECT_MODIFIERS`, because the herdr Hyper prefix needs it.
+- `desktop/default.nix`: keep `KITTY_WAYLAND_DETECT_MODIFIERS`, because the herdr Hyper prefix needs it.
 
 ## Test the change
 

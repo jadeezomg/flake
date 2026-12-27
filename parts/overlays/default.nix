@@ -27,12 +27,40 @@ in
   # nixpkgs (the pin follows nixpkgs).
   inputs.skillshare.overlays.default
   (import ./local-packages.nix { inherit lib system; })
+  (import ./devenv-nix-components.nix {
+    inherit lib;
+    expiry = expiryFor "devenv-nix-components";
+  })
+  (import ./fastmcp-issuer-test.nix {
+    inherit lib;
+    expiry = expiryFor "fastmcp-issuer-test";
+  })
+  (import ./nix-du-rustc-test.nix {
+    inherit lib;
+    expiry = expiryFor "nix-du-rustc-test";
+  })
+  (import ./python-doc-tools-path.nix {
+    inherit lib;
+    expiry = expiryFor "python-doc-tools-path";
+  })
+  (import ./television-man-page.nix {
+    inherit lib;
+    expiry = expiryFor "television-man-page";
+  })
   (import ./nix-update-flake-store-path.nix {
     inherit lib;
     expiry = expiryFor "nix-update-flake-store-path";
   })
 ]
 ++ lib.optionals isLinux [
+  (import ./mission-center-nvtop-path.nix {
+    inherit lib;
+    expiry = expiryFor "mission-center-nvtop-path";
+  })
+  (import ./proton-vpn-metadata.nix {
+    inherit lib;
+    expiry = expiryFor "proton-vpn-metadata";
+  })
   (import ./showtime-mpris-volume-deadlock.nix {
     inherit lib;
     expiry = expiryFor "showtime-mpris-volume-deadlock";

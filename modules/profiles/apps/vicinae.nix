@@ -43,6 +43,13 @@ let
         ignorePasswords = false;
         monitoring = true;
       };
+      dictation.preferences = {
+        model = "local:whisper-large-v3-turbo-q5_0";
+        language = "auto";
+        sound = true;
+        pauseMedia = true;
+        dictationAction = "paste";
+      };
       core.entrypoints = {
         "report-bug".enabled = false;
         sponsor.enabled = false;
@@ -82,15 +89,50 @@ in
     mode = "0600";
   };
 
+  # Quick AI uses the OpenCode Go subscription through OMP's ACP server.
+  # OpenRouter remains available as a second provider. OMP reuses its own
+  # stored login, so no extra secret is needed.
+  # ACP means each request runs a full OMP agent session (session/new +
+  # session/prompt with OMP's tools, skills, and config), not a bare chat
+  # completion. If that is too heavy later, the lightweight option is an
+  # OpenAI-compatible provider pointed at https://opencode.ai/inference/go
+  # through a small proxy that adds Go's required x-opencode-session header;
+  # Vicinae's generic OpenAI-compatible client does not send that header.
+  sops.templates."vicinae-ai.json" = lib.mkIf (config.sops.secrets ? "openrouter-api-key") {
+    content = builtins.toJSON {
+      providers.ai.preferences = {
+        defaultModel = "omp:opencode-go/deepseek-v4.1-flash";
+        providers = {
+          omp = {
+            type = "acp";
+            fields = {
+              name = "OMP (OpenCode Go)";
+              command = "omp acp";
+            };
+          };
+          openrouter = {
+            type = "openrouter";
+            fields.apiKey = "${config.sops.placeholder."openrouter-api-key"}";
+          };
+        };
+      };
+    };
+    mode = "0600";
+  };
+
   programs.vicinae = {
     enable = true;
-    package = pkgs.vicinae;
+    # The upstream module picks the cached flake package; with-local-ai is
+    # cached as well and includes whisper.cpp/parakeet support for dictation.
+    localAI.enable = true;
     # Zen native-messaging host wiring lives in apps.browsers/zen.
     enableFirefoxIntegration = false;
     extensions = vicinaeExtensions;
-    settingOverrides = lib.mkIf (config.sops.secrets ? "github-token") [
-      config.sops.templates."vicinae-github.json".path
-    ];
+    settingOverrides =
+      lib.optional (config.sops.secrets ? "github-token") config.sops.templates."vicinae-github.json".path
+      ++ lib.optional (
+        config.sops.secrets ? "openrouter-api-key"
+      ) config.sops.templates."vicinae-ai.json".path;
     systemd = {
       enable = true;
       autoStart = true;

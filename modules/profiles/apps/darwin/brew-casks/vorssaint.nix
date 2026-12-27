@@ -20,7 +20,7 @@ in
   # - middleClick, superKey, screenshot, screenOCR and mediaTools replace the
   #   MiddleClick, Hyperkey and Shottr casks.
   # - The mouse features replace LinearMouse.
-  # - superKeyModifiers must keep all four modifiers: Handy uses Hyper+Space.
+  # - Keep superKeyModifiers on all four modifiers so Hyper remains distinct.
   # - clipboardHistory and musicBlock stay on: Vorssaint owns clipboard history
   #   and Music launch blocking on caya. Vicinae is disabled on Darwin and
   #   noTunes is removed.

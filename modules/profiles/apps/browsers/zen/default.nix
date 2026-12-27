@@ -1,5 +1,4 @@
 {
-  config,
   host,
   inputs,
   lib,
@@ -86,8 +85,11 @@ let
         builtins.toJSON {
           name = "com.vicinae.vicinae";
           description = "Vicinae Native Messaging Host";
-          # Follow the enabled Vicinae package.
-          path = "${config.programs.vicinae.package}/libexec/vicinae/vicinae-browser-link";
+          # Matches programs.vicinae.localAI.enable = true; the upstream HM
+          # module keeps programs.vicinae.package null and resolves internally.
+          path = "${
+            inputs.vicinae.packages.${pkgs.stdenv.hostPlatform.system}.with-local-ai
+          }/libexec/vicinae/vicinae-browser-link";
           type = "stdio";
           allowed_extensions = [ "firefox@vicinae.com" ];
         }

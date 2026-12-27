@@ -1,7 +1,7 @@
 # Port of niri/keybinds-default.kdl. Shell binds (panels, media keys, Print,
 # Mod+Tab) live in shell-*.toml and override binds here.
-# Umbriel has no Hyper modifier, so the Handy binds (niri Mod3+Space) are not
-# ported. Umbriel also has no reset-window-height,
+# Umbriel has no Hyper modifier, so niri's Mod3+Space bind is not ported;
+# Mod+Shift+Space handles dictation here. Umbriel also has no reset-window-height,
 # expand-column-to-available-width, or center-visible-columns.
 # Defining [keybinds] replaces the built-in bind set.
 
@@ -15,6 +15,7 @@
 # Proton Pass window open, it starts the app, which opens in the scratchpad.
 "Mod+P" = { action = '''spawn if umbriel windows --json | jq -e '(.windows? // .) | any(.app_id == "proton-pass")' >/dev/null; then umbriel msg scratchpad-toggle pass; else proton-pass; fi''', repeat = false }
 "Mod+B" = { action = "spawn blueman-manager", repeat = false }
+"Mod+Shift+Space" = { action = "spawn vicinae dictation toggle", repeat = false }
 "Mod+Period" = { action = "spawn flatpak kill io.github.tanaybhomia.Whisp || flatpak run io.github.tanaybhomia.Whisp", repeat = false }
 "Super+Alt+S" = { action = "spawn pkill orca || exec orca", allow_when_locked = true }
 

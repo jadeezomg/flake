@@ -58,14 +58,14 @@ host doesn't invalidate the others' `/etc/shadow` on next switch.
 
 ### Session-env API keys (flat keys, auto-exported)
 
-| Path                 | Source                                                                      | Consumed by                                                                                                   | Consumed on |
-| -------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------- |
-| `github_token`       | https://github.com/settings/tokens (fine-grained, read-only, `public_repo`) | `NIX_CONFIG` access-tokens for flake fetching (not exported as `GITHUB_TOKEN`, so `gh` uses `gh auth`)        | NixOS hosts |
-| `agent_pat`          | GitHub PAT with `repo` + `workflow` scope for AFK agents                    | shell env `AGENT_PAT`, and mini-nix `services/hermes.nix` → `GITHUB_TOKEN` in hermes env                      | NixOS hosts |
-| `openrouter_api_key` | https://openrouter.ai/keys                                                  | shell env `OPENROUTER_API_KEY` and nono OpenRouter broker (NixOS only; never caya)                            | NixOS hosts |
-| `context7_api_key`   | https://context7.com/dashboard                                              | `ctx7` CLI via env `CONTEXT7_API_KEY`                                                                         | NixOS hosts |
-| `inception_api_key`  | (project-specific; document at point of use)                                | shell env `INCEPTION_API_KEY`                                                                                 | NixOS hosts |
-| `hf_token`           | https://huggingface.co/settings/tokens                                      | shell env `HF_TOKEN` and `HUGGING_FACE_HUB_TOKEN`, mini-nix `secrets.nix` → `mini-llm-hf.env`, and hermes env | NixOS hosts |
+| Path                 | Source                                                                      | Consumed by                                                                                                                  | Consumed on |
+| -------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `github_token`       | https://github.com/settings/tokens (fine-grained, read-only, `public_repo`) | `NIX_CONFIG` access-tokens for flake fetching (not exported as `GITHUB_TOKEN`, so `gh` uses `gh auth`)                       | NixOS hosts |
+| `agent_pat`          | GitHub PAT with `repo` + `workflow` scope for AFK agents                    | shell env `AGENT_PAT`, and mini-nix `services/hermes.nix` → `GITHUB_TOKEN` in hermes env                                     | NixOS hosts |
+| `openrouter_api_key` | https://openrouter.ai/keys                                                  | shell env `OPENROUTER_API_KEY`, nono OpenRouter broker, and Vicinae AI provider (`vicinae-ai.json`) (NixOS only; never caya) | NixOS hosts |
+| `context7_api_key`   | https://context7.com/dashboard                                              | `ctx7` CLI via env `CONTEXT7_API_KEY`                                                                                        | NixOS hosts |
+| `inception_api_key`  | (project-specific; document at point of use)                                | shell env `INCEPTION_API_KEY`                                                                                                | NixOS hosts |
+| `hf_token`           | https://huggingface.co/settings/tokens                                      | shell env `HF_TOKEN` and `HUGGING_FACE_HUB_TOKEN`, mini-nix `secrets.nix` → `mini-llm-hf.env`, and hermes env                | NixOS hosts |
 
 > Add new flat keys here in **lower_snake_case**; the session-env layer
 > uppercases and underscores them automatically.

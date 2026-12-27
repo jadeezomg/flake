@@ -50,6 +50,7 @@ Use this for `secrets/`, `.sops.yaml`, secret-consuming Nix modules, `Justfile` 
    - `networkmanager-yukikaze.env` (`modules/nixos/home-wifi.nix`): `wifi/yukikaze_psk`.
    - `kagi.toml` (`minimal/linux/security.nix`, HM): `kagi-api-key`, `kagi-session-token` -> `~/.kagi.toml`.
    - `vicinae-github.json` (`modules/profiles/apps/vicinae.nix`, HM): `github-token`, only if that attribute exists.
+   - `vicinae-ai.json` (`modules/profiles/apps/vicinae.nix`, HM): `openrouter-api-key`, only if that attribute exists.
 
 ## Procedure: add a secret
 
