@@ -27,10 +27,6 @@ in
   # nixpkgs (the pin follows nixpkgs).
   inputs.skillshare.overlays.default
   (import ./local-packages.nix { inherit lib system; })
-  (import ./devenv-nix-components.nix {
-    inherit lib;
-    expiry = expiryFor "devenv-nix-components";
-  })
   (import ./fastmcp-issuer-test.nix {
     inherit lib;
     expiry = expiryFor "fastmcp-issuer-test";
@@ -53,9 +49,10 @@ in
   })
 ]
 ++ lib.optionals isLinux [
-  # Noctalia comes from its flake input so the package matches the pinned home
-  # module; nixpkgs' copy lags at 5.7.0. The next overlay patches the controls.
-  inputs.noctalia.overlays.default
+  # Noctalia comes from the flake input's own build (its pinned nixpkgs) so
+  # the noctalia.cachix.org cache matches; nixpkgs' copy lags at 5.7.0. The
+  # next overlay patches the controls.
+  (_final: _prev: { noctalia = inputs.noctalia.packages.${system}.default; })
   (import ./noctalia-control-radii.nix {
     inherit lib;
     expiry = expiryFor "noctalia-control-radii";

@@ -78,11 +78,11 @@ url = "github:danth/stylix"
 nixpkgs = "nixpkgs"
 systems = "systems"
 
+# Noctalia's cachix branch only moves to commits already in
+# noctalia.cachix.org. Keep no nixpkgs follow: the follow changes the
+# derivation hash and misses that cache.
 [inputs.noctalia]
-url = "github:noctalia-dev/noctalia"
-
-[inputs.noctalia.follows]
-nixpkgs = "nixpkgs"
+url = "github:noctalia-dev/noctalia/cachix"
 
 [inputs.zen-browser]
 url = "github:0xc000022070/zen-browser-flake"
