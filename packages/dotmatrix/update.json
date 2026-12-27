@@ -1,0 +1,7 @@
+{
+	"type": "fetchzip",
+	"version_url": "https://api.github.com/repos/Gissio/font_DotMatrix/releases/latest",
+	"version_jsonpath": "tag_name",
+	"url_template": "https://github.com/Gissio/font_DotMatrix/archive/refs/tags/{version}.tar.gz",
+	"hash_field": "sha256"
+}

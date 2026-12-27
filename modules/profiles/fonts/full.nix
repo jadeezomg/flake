@@ -16,6 +16,7 @@ in
 {
   config = lib.mkIf (cfg.enable && cfg.full.enable) {
     fonts.packages = with pkgs; [
+      dotmatrix
       ibm-plex
       input-fonts
       iosevka-aile
