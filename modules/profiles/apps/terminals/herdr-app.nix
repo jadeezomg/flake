@@ -17,7 +17,7 @@ in
   # Herdr checks which agents are installed by running a POSIX script (`2>&1`)
   # with $SHELL. The user's shell is nushell (modules/nixos/user.nix), which
   # rejects that syntax, so the + menu reports every agent as not installed.
-  # Give the app bash; herdr-core still starts terminals with the OS login shell.
+  # Give the app bash; herdr-core's terminal shell is pinned below.
   # Verified 2026-12-03 with herdr-app 0.1.15: knownAgents() failed under nu and
   # found claude/codex/pi under bash.
   xdg = {
@@ -31,10 +31,17 @@ in
       settings.StartupWMClass = "herdr-app";
     };
 
-    # Herdr's built-in program table has no omp entry, so its + menu never
-    # offers omp even though herdr-core detects the process. Add it through the
-    # table's own extension file.
     configFile = {
+      # The desktop entry sets SHELL=bash only for Herdr.app's agent detection
+      # above. Pin herdr-core's shell to nushell by name so new terminals and keep
+      # recovery use whatever nu is on PATH (the current system version).
+      "herdr-core/config.toml".text = ''
+        shell = [ "nu" ]
+
+        # Scrollback per live terminal in MB. 10 matches the removed Herdr TUI.
+        history_mb = 10
+      '';
+
       "herdr-app/layouts/noctalia.json" = mkLiveSymlink "${herdrDir}/layouts/noctalia.json";
 
       "herdr-app/mods/sheet-tabs-noctalia/main.js" =
@@ -46,15 +53,13 @@ in
       "herdr-app/mods/sheet-tabs-noctalia/sidebar.js" =
         mkLiveSymlink "${herdrDir}/mods/sheet-tabs-noctalia/sidebar.js";
 
+      # Herdr's built-in program table now includes omp with its icon, tile,
+      # colors and match entry. Keep only the local short display name.
       "herdr-app/programs.json".text = builtins.toJSON {
         programs = {
           omp = {
             name = "omp";
-            icon = "icons/agent.svg";
             run = [ "omp" ];
-            tint = true;
-            tile = "#1c1d21";
-            color = "#ffffff";
           };
           # Herdr's built-in Cursor entry runs `agent`, which collides with the
           # nono dispatcher (`agent` in lib/nono-profiles.nix). Point Cursor at
@@ -99,4 +104,27 @@ in
       };
     };
   };
+
+  # Herdr owns settings.json (zoom, fonts, saved layout choices), so merge
+  # only policy keys instead of linking the file. Turn off telemetry, and
+  # updates because Nix owns both herdr-app and herdr-core.
+  home.activation.herdrAppSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    export PATH=${
+      lib.makeBinPath [
+        pkgs.jq
+        pkgs.coreutils
+      ]
+    }:$PATH
+    settings=${lib.escapeShellArg "${config.xdg.configHome}/herdr-app/settings.json"}
+    mkdir -p "$(dirname "$settings")"
+    if [ ! -e "$settings" ]; then
+      printf '%s\n' '{}' >"$settings"
+    fi
+    if jq -e . "$settings" >/dev/null 2>&1; then
+      tmp=$(mktemp)
+      jq '.telemetry = false | .updates = "off"' "$settings" >"$tmp" && mv "$tmp" "$settings"
+    else
+      echo "herdr-app: $settings is not valid JSON; skipping policy defaults" >&2
+    fi
+  '';
 }
