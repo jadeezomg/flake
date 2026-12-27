@@ -1,0 +1,17 @@
+--- a/nix/vicinae.nix
++++ b/nix/vicinae.nix
+@@ -13,6 +13,7 @@
+   whisper-cpp,
+   shaderc,
++  spirv-headers,
+   vulkan-headers,
+   vulkan-loader,
+   pulseaudio ? null,
+@@ -51,7 +52,7 @@
+       propagatedBuildInputs = [];
+       nativeBuildInputs = old.nativeBuildInputs ++ lib.optionals isLinux [shaderc];
+-      buildInputs = old.buildInputs ++ lib.optionals isLinux [vulkan-headers vulkan-loader];
++      buildInputs = old.buildInputs ++ lib.optionals isLinux [spirv-headers vulkan-headers vulkan-loader];
+       cmakeFlags =
+         (lib.filter (flag: !(lib.hasPrefix "-DWHISPER_USE_SYSTEM_LLAMA" flag || lib.hasPrefix "-DWHISPER_BUILD_EXAMPLES" flag)) old.cmakeFlags)
+         ++ [

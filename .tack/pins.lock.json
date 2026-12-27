@@ -342,7 +342,20 @@
 		"rev": "fb4934cdb1c563474922fd84aa406a8da1ac27dc",
 		"narHash": "sha256-nTI9U0DPHthUwVdtFQdreR8saDO5zpzMKbVkN/ITPyk=",
 		"lastModified": 1798240141,
-		"public": true
+		"public": true,
+		"patched": {
+			"path": "/nix/store/4g9vq2qp7c5zdxarhhxppnsvj976rrls-source",
+			"narHash": "sha256-2Fix3fYm5jmMO+gPVol0s8+v4whQQN04TobT2zxncjQ=",
+			"lastModified": 1798240141,
+			"patches": [
+				{
+					"source": "patches/vicinae/vicinae-spirv.patch",
+					"file": "patches/vicinae/vicinae-spirv.patch",
+					"sha256": "a84afef2a105b3fdc081815ecca268236918e3f81b315874945c73155e413aa5"
+				}
+			],
+			"diff": "544edb65fcf43a5ba37d046c1aca32d298a485318276412575d73a73b2552fc3"
+		}
 	},
 	"vicinae-extensions": {
 		"type": "github",
